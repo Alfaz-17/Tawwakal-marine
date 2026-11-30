@@ -8,13 +8,18 @@ async function generate() {
 
   console.log('Generating multi-resolution icons from user-provided custom icon (1254x1254)...');
 
-  // 1. Render PNGs at all standard sizes
-  const png16 = await sharp(iconBuffer).resize(16, 16).png().toBuffer();
-  const png32 = await sharp(iconBuffer).resize(32, 32).png().toBuffer();
-  const png48 = await sharp(iconBuffer).resize(48, 48).png().toBuffer();
-  const png180 = await sharp(iconBuffer).resize(180, 180).png().toBuffer();
-  const png192 = await sharp(iconBuffer).resize(192, 192).png().toBuffer();
-  const png512 = await sharp(iconBuffer).resize(512, 512).png().toBuffer();
+  // 1. Render PNGs at all standard sizes with ensureAlpha() for guaranteed 32-bit RGBA (colorType: 6)
+  const png16 = await sharp(iconBuffer).ensureAlpha().resize(16, 16).png().toBuffer();
+  const png32 = await sharp(iconBuffer).ensureAlpha().resize(32, 32).png().toBuffer();
+  const png48 = await sharp(iconBuffer).ensureAlpha().resize(48, 48).png().toBuffer();
+  const png180 = await sharp(iconBuffer).ensureAlpha().resize(180, 180).png().toBuffer();
+  const png192 = await sharp(iconBuffer).ensureAlpha().resize(192, 192).png().toBuffer();
+  const png512 = await sharp(iconBuffer).ensureAlpha().resize(512, 512).png().toBuffer();
+
+  // Verify byte 25 is colorType 6 (RGBA)
+  if (png16[25] !== 6 || png32[25] !== 6 || png48[25] !== 6) {
+    throw new Error('PNG frame is not RGBA colorType 6!');
+  }
 
   // Save Apple Touch Icons, Standard Icons & PWA icons
   fs.writeFileSync(path.join(__dirname, '..', 'public', 'apple-icon.png'), png180);
