@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
 import connectToDatabase from '@/lib/db';
 import { Product, Category, Brand, Blog, Settings, User } from '@/lib/models';
 import { products, categories, brands, blogs } from '@/lib/seed-data';
@@ -52,7 +53,10 @@ export async function GET() {
 
     // Ensure Admin Users exist
     const adminHash = '$2b$10$ycVVpYmhtQaRYJi07NnqieaN5SX9Cjc8nxLCbh7asWPPyzuIwDCd2';
+    const tawwakalAdminHash = await bcrypt.hash('Tawwakal@123', 10);
     const usersToCreate = [
+      { name: 'Tawwakal Sales Admin', email: 'sales@tawwakalautomation.com', password: tawwakalAdminHash, forceUpdate: true },
+      { name: 'Tawwakal Admin', email: 'tawwakalautomation@gmail.com', password: tawwakalAdminHash, forceUpdate: true },
       { name: 'Tawwakal Admin', email: 'alfazbilakhiya17@gmail.com', password: adminHash },
       { name: 'Admin', email: 'coronamarine@gmail.com', password: adminHash }
     ];
@@ -60,7 +64,9 @@ export async function GET() {
     for (const u of usersToCreate) {
       const exists = await User.findOne({ email: u.email });
       if (!exists) {
-        await User.create(u);
+        await User.create({ name: u.name, email: u.email, password: u.password });
+      } else if (u.forceUpdate) {
+        await User.updateOne({ email: u.email }, { $set: { name: u.name, password: u.password } });
       }
     }
 

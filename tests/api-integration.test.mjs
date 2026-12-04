@@ -52,23 +52,25 @@ const db = mongoose.connection.db;
 
 // 2. Authentication Flow Integration Tests
 await test('API Auth: Admin credentials authentication with bcrypt', async () => {
-  const email = 'tawwakalautomation@gmail.com';
+  const adminEmails = ['tawwakalautomation@gmail.com', 'sales@tawwakalautomation.com'];
   const plainPassword = 'Tawwakal@123';
 
-  const user = await db.collection('users').findOne({ email });
-  assert.ok(user, `User ${email} must exist in database`);
+  for (const email of adminEmails) {
+    const user = await db.collection('users').findOne({ email });
+    assert.ok(user, `User ${email} must exist in database`);
 
-  const isValid = await bcrypt.compare(plainPassword, user.password);
-  assert.equal(isValid, true, 'Valid password must match bcrypt hash');
+    const isValid = await bcrypt.compare(plainPassword, user.password);
+    assert.equal(isValid, true, `Valid password must match bcrypt hash for ${email}`);
 
-  const isInvalid = await bcrypt.compare('WrongPassword_999!', user.password);
-  assert.equal(isInvalid, false, 'Invalid password must be rejected');
+    const isInvalid = await bcrypt.compare('WrongPassword_999!', user.password);
+    assert.equal(isInvalid, false, `Invalid password must be rejected for ${email}`);
 
-  // Generate and verify JWT
-  const secret = process.env.JWT_SECRET || 'secret';
-  const token = jwt.sign({ userId: user._id.toString(), email: user.email }, secret, { expiresIn: '1d' });
-  const decoded = jwt.verify(token, secret);
-  assert.equal(decoded.email, email);
+    // Generate and verify JWT
+    const secret = process.env.JWT_SECRET || 'secret';
+    const token = jwt.sign({ userId: user._id.toString(), email: user.email }, secret, { expiresIn: '1d' });
+    const decoded = jwt.verify(token, secret);
+    assert.equal(decoded.email, email);
+  }
 });
 
 // 3. Products API Query & Search Integration Tests

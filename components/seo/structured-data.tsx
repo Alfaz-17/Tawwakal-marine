@@ -14,7 +14,13 @@ export default function StructuredData() {
       "Tawwakal Automation Alang"
     ],
     "url": "https://tawwakalautomation.com",
-    "logo": "https://tawwakalautomation.com/icon-512.png",
+    "foundingDate": "2023",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://tawwakalautomation.com/icon-512.png",
+      "width": 512,
+      "height": 512
+    },
     "image": "https://tawwakalautomation.com/og-image.png",
     "description": "Global stockist and exporter of marine and industrial automation equipment, PLCs, HMIs, VFD drives, navigation electronics, and genuine surplus spare parts.",
     "email": "sales@tawwakalautomation.com",

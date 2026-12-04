@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const dns = require('dns');
 const fs = require('fs');
 const path = require('path');
+
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+} catch (_) {}
 
 // Read .env to get the active DB_URI
 const envContent = fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8');
@@ -139,7 +145,10 @@ async function runSeed() {
 
     console.log("Verifying Admin Users...");
     const adminHash = '$2b$10$ycVVpYmhtQaRYJi07NnqieaN5SX9Cjc8nxLCbh7asWPPyzuIwDCd2';
+    const tawwakalAdminHash = await bcrypt.hash('Tawwakal@123', 10);
     const usersToCreate = [
+      { name: 'Tawwakal Sales Admin', email: 'sales@tawwakalautomation.com', password: tawwakalAdminHash, forceUpdate: true },
+      { name: 'Tawwakal Admin', email: 'tawwakalautomation@gmail.com', password: tawwakalAdminHash, forceUpdate: true },
       { name: 'Tawwakal Admin', email: 'alfazbilakhiya17@gmail.com', password: adminHash },
       { name: 'Admin', email: 'coronamarine@gmail.com', password: adminHash }
     ];
@@ -147,8 +156,11 @@ async function runSeed() {
     for (const u of usersToCreate) {
       const exists = await User.findOne({ email: u.email });
       if (!exists) {
-        await User.create(u);
+        await User.create({ name: u.name, email: u.email, password: u.password });
         console.log(` - Admin user created: ${u.email}`);
+      } else if (u.forceUpdate) {
+        await User.updateOne({ email: u.email }, { $set: { name: u.name, password: u.password } });
+        console.log(` - Admin user updated: ${u.email}`);
       }
     }
 
