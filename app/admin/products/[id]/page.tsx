@@ -483,8 +483,6 @@ export default function AdminProductEditPage() {
                     <option value="All">All Sectors ({categories.length} categories)</option>
                     <option value="Industrial Automation">Industrial Automation</option>
                     <option value="Marine Automation">Marine Automation</option>
-                    <option value="Instrumentation & Sensors">Instrumentation &amp; Sensors</option>
-                    <option value="Electrical & Switchgear">Electrical &amp; Switchgear</option>
                   </select>
                 </div>
 

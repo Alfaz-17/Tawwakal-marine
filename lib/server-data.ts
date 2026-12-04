@@ -1,5 +1,6 @@
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
+import { getCache, setCache } from '@/lib/cache'
 import mongoose from 'mongoose'
 
 function serialize<T>(data: T): T {
@@ -48,6 +49,10 @@ export async function getProducts(options?: {
   featured?: boolean
   limit?: number
 }) {
+  const cacheKey = `products:server:${options?.categoryId || ''}:${options?.division || ''}:${options?.featured ? '1' : ''}:${options?.limit || 0}`
+  const cached = getCache<any[]>(cacheKey)
+  if (cached) return cached
+
   try {
     await connectToDatabase()
     const query: Record<string, any> = {}
@@ -72,8 +77,9 @@ export async function getProducts(options?: {
       cursor = cursor.limit(options.limit)
     }
 
-    const products = await cursor.lean()
-    return serialize(products)
+    const products = serialize(await cursor.lean())
+    setCache(cacheKey, products, 30)
+    return products
   } catch (error) {
     console.error('Error fetching products in server-data:', error)
     return []
@@ -124,10 +130,15 @@ export async function getCategoryBySlug(slugOrName: string) {
 }
 
 export async function getAllCategories() {
+  const cacheKey = 'categories:server:all'
+  const cached = getCache<any[]>(cacheKey)
+  if (cached) return cached
+
   try {
     await connectToDatabase()
-    const categories = await Category.find({}).sort({ displayOrder: 1, name: 1 }).lean()
-    return serialize(categories)
+    const categories = serialize(await Category.find({}).sort({ displayOrder: 1, name: 1 }).lean())
+    setCache(cacheKey, categories, 30)
+    return categories
   } catch (error) {
     console.error('Error fetching all categories in server-data:', error)
     return []
@@ -135,10 +146,15 @@ export async function getAllCategories() {
 }
 
 export async function getAllBrands() {
+  const cacheKey = 'brands:server:all'
+  const cached = getCache<any[]>(cacheKey)
+  if (cached) return cached
+
   try {
     await connectToDatabase()
-    const brands = await Brand.find({}).sort({ name: 1 }).lean()
-    return serialize(brands)
+    const brands = serialize(await Brand.find({}).sort({ name: 1 }).lean())
+    setCache(cacheKey, brands, 30)
+    return brands
   } catch (error) {
     console.error('Error fetching all brands in server-data:', error)
     return []

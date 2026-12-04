@@ -13,7 +13,7 @@ const CategorySchema = new Schema({
   slug: { type: String, unique: true, sparse: true },
   coreCategory: { 
     type: String, 
-    enum: ['Industrial Automation', 'Marine Automation', 'Electrical & Switchgear', 'Instrumentation & Sensors'],
+    enum: ['Industrial Automation', 'Marine Automation'],
     default: 'Industrial Automation',
     index: true 
   },

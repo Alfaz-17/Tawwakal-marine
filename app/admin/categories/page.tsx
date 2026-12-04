@@ -1,18 +1,17 @@
 "use client"
 
 import React, { useState } from 'react';
-import { Plus, Trash2, Edit2, LayoutGrid, Image as ImageIcon, Sparkles, Check } from 'lucide-react';
+import { Plus, Trash2, Edit2, Image as ImageIcon, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import api from '@/lib/api';
+import { uploadToCloudinary } from '@/lib/utils/cloudinary';
 import useSWR from 'swr';
 
 const fetcher = (url: string) => api.get(url).then(res => res.data);
 
 const CORE_CATEGORIES = [
   'Industrial Automation',
-  'Marine Automation',
-  'Electrical & Switchgear',
-  'Instrumentation & Sensors'
+  'Marine Automation'
 ];
 
 export default function AdminCategoryPage() {
@@ -23,38 +22,88 @@ export default function AdminCategoryPage() {
   const [coreCategory, setCoreCategory] = useState(CORE_CATEGORIES[0]);
   const [division, setDivision] = useState('industrial');
   const [image, setImage] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState('');
   const [description, setDescription] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('All');
 
+  const [isUploading, setIsUploading] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<any>({});
+  const [editImageFile, setEditImageFile] = useState<File | null>(null);
+  const [editImagePreview, setEditImagePreview] = useState('');
 
   const isLoading = !error && categoriesData === undefined;
+
+  const revokePreview = (previewUrl: string) => {
+    if (previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewUrl);
+    }
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      revokePreview(imagePreview);
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+      setImage('');
+    }
+    e.target.value = '';
+  };
+
+  const clearSelectedImage = () => {
+    revokePreview(imagePreview);
+    setImageFile(null);
+    setImagePreview('');
+    setImage('');
+  };
+
+  const handleEditImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      revokePreview(editImagePreview);
+      setEditImageFile(file);
+      setEditImagePreview(URL.createObjectURL(file));
+    }
+    e.target.value = '';
+  };
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
+    setIsUploading(true);
+    setMessage({ type: '', text: '' });
     try {
+      let imageUrl = image.trim() || '/categories/plc-systems.webp';
+      if (imageFile) {
+        imageUrl = await uploadToCloudinary(imageFile, 'categories');
+      }
+
       await api.post('/categories', {
         name: name.trim(),
         coreCategory,
         division,
-        image: image.trim() || '/categories/plc-systems.webp',
+        image: imageUrl,
         description: description.trim()
       });
       mutate();
       setName('');
-      setImage('');
+      clearSelectedImage();
       setDescription('');
       setMessage({ type: 'success', text: 'Category added successfully.' });
     } catch (error: any) {
-      setMessage({ type: 'error', text: error.response?.data?.error || 'Could not add category.' });
+      setMessage({ type: 'error', text: error.response?.data?.error || error.message || 'Could not add category.' });
+    } finally {
+      setIsUploading(false);
     }
   };
 
   const handleStartEdit = (cat: any) => {
+    revokePreview(editImagePreview);
     setEditingId(cat._id);
     setEditData({
       name: cat.name,
@@ -62,17 +111,39 @@ export default function AdminCategoryPage() {
       image: cat.image || '',
       description: cat.description || ''
     });
+    setEditImageFile(null);
+    setEditImagePreview('');
+  };
+
+  const handleCancelEdit = () => {
+    revokePreview(editImagePreview);
+    setEditingId(null);
+    setEditData({});
+    setEditImageFile(null);
+    setEditImagePreview('');
   };
 
   const handleUpdateCategory = async (id: string) => {
     if (!editData.name?.trim()) return;
+    setIsUpdating(true);
+    setMessage({ type: '', text: '' });
     try {
-      await api.put(`/categories/${id}`, editData);
+      let imageUrl = typeof editData.image === 'string' ? editData.image.trim() : '';
+      if (editImageFile) {
+        imageUrl = await uploadToCloudinary(editImageFile, 'categories');
+      }
+
+      await api.put(`/categories/${id}`, {
+        ...editData,
+        image: imageUrl
+      });
       mutate();
-      setEditingId(null);
+      handleCancelEdit();
       setMessage({ type: 'success', text: 'Category updated successfully.' });
     } catch (error: any) {
-      setMessage({ type: 'error', text: 'Could not update category.' });
+      setMessage({ type: 'error', text: error.response?.data?.error || error.message || 'Could not update category.' });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -119,7 +190,7 @@ export default function AdminCategoryPage() {
         </h2>
         
         <form onSubmit={handleAddCategory} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             
             {/* Core Category */}
             <div>
@@ -130,9 +201,7 @@ export default function AdminCategoryPage() {
                 value={coreCategory}
                 onChange={(e) => {
                   setCoreCategory(e.target.value);
-                  if (e.target.value === 'Marine Automation') setDivision('marine');
-                  else if (e.target.value === 'Industrial Automation') setDivision('industrial');
-                  else setDivision('general');
+                  setDivision(e.target.value === 'Marine Automation' ? 'marine' : 'industrial');
                 }}
                 className="w-full px-3.5 py-2.5 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold rounded-lg"
               >
@@ -157,20 +226,6 @@ export default function AdminCategoryPage() {
               />
             </div>
 
-            {/* Image Path */}
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5">
-                Image Path (e.g. /categories/hmi.png)
-              </label>
-              <input 
-                type="text" 
-                placeholder="/categories/plc-systems.png" 
-                className="w-full px-3.5 py-2.5 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-mono rounded-lg"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-              />
-            </div>
-
             {/* Division */}
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5">
@@ -189,26 +244,92 @@ export default function AdminCategoryPage() {
 
           </div>
 
-          <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5">
-              Description (Optional)
-            </label>
-            <input 
-              type="text" 
-              placeholder="Short description of equipment in this subcategory..." 
-              className="w-full px-3.5 py-2.5 bg-muted/20 border border-border focus:border-accent outline-none text-xs rounded-lg"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            {/* Category Image Upload + Optional Path */}
+            <div className="space-y-2">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-primary">
+                Category Image
+              </label>
+              {imagePreview || image.trim() ? (
+                <div className="flex items-center justify-between gap-3 p-2.5 bg-[#FAF8F5] border border-border rounded-lg">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded bg-white border border-border flex items-center justify-center overflow-hidden shrink-0">
+                      <img
+                        src={imagePreview || image}
+                        alt="Category preview"
+                        className="w-full h-full object-contain p-1"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-primary truncate">
+                        {imageFile ? imageFile.name : image}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {imageFile ? 'Ready to upload' : 'Image path / URL'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <label className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider bg-white border border-border hover:border-accent text-primary rounded-md cursor-pointer transition-colors">
+                      Change
+                      <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={clearSelectedImage}
+                      className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
+                      title="Remove image"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <label className="flex items-center justify-center gap-2.5 w-full px-4 py-3 border-2 border-dashed border-border hover:border-accent bg-muted/10 rounded-lg cursor-pointer transition-colors">
+                  <Upload className="w-4 h-4 text-accent" />
+                  <span className="text-xs font-bold text-primary">Upload Category Image</span>
+                  <span className="text-[10px] text-muted-foreground">(PNG, JPG, WEBP)</span>
+                  <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+                </label>
+              )}
+              <input
+                type="text"
+                placeholder="Or enter image path / URL (e.g. /categories/hmi.png)"
+                className="w-full px-3.5 py-2 bg-muted/20 border border-border focus:border-accent outline-none text-[11px] font-mono rounded-lg"
+                value={image}
+                onChange={(e) => {
+                  if (imageFile) {
+                    revokePreview(imagePreview);
+                    setImageFile(null);
+                    setImagePreview('');
+                  }
+                  setImage(e.target.value);
+                }}
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
+                Description (Optional)
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Short description of equipment in this subcategory..." 
+                className="w-full px-3.5 py-2.5 bg-muted/20 border border-border focus:border-accent outline-none text-xs rounded-lg resize-none"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
           </div>
 
           <div className="pt-2 text-right">
             <button 
               type="submit" 
-              className="px-6 py-2.5 bg-primary hover:bg-accent text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm inline-flex items-center gap-2"
+              disabled={isUploading}
+              className="px-6 py-2.5 bg-primary hover:bg-accent disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm inline-flex items-center gap-2"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Save Subcategory</span>
+              <span>{isUploading ? 'Uploading & Saving...' : 'Save Subcategory'}</span>
             </button>
           </div>
         </form>
@@ -261,20 +382,50 @@ export default function AdminCategoryPage() {
               <tr key={cat._id} className="hover:bg-muted/20 transition-colors">
                 
                 {/* Image */}
-                <td className="py-3 px-6 w-20">
-                  <div className="w-12 h-12 relative rounded-lg bg-[#FAF8F5] border border-border overflow-hidden flex items-center justify-center">
-                    {cat.image ? (
-                      <Image 
-                        src={cat.image} 
-                        alt={cat.name} 
-                        fill 
-                        className="object-contain p-1"
-                        onError={(e: any) => { e.target.style.display = 'none'; }}
-                      />
-                    ) : (
-                      <ImageIcon className="w-5 h-5 text-muted-foreground/40" />
-                    )}
-                  </div>
+                <td className="py-3 px-6 w-28">
+                  {editingId === cat._id ? (
+                    <div className="space-y-1.5">
+                      <div className="w-12 h-12 relative rounded-lg bg-[#FAF8F5] border border-border overflow-hidden flex items-center justify-center">
+                        {editImagePreview || editData.image ? (
+                          <img
+                            src={editImagePreview || editData.image}
+                            alt={editData.name || cat.name}
+                            className="w-full h-full object-contain p-1"
+                          />
+                        ) : (
+                          <ImageIcon className="w-5 h-5 text-muted-foreground/40" />
+                        )}
+                      </div>
+                      <label className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-white border border-border hover:border-accent text-primary rounded cursor-pointer transition-colors">
+                        <Upload className="w-3 h-3 text-accent" />
+                        <span>Upload</span>
+                        <input type="file" accept="image/*" onChange={handleEditImageChange} className="hidden" />
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 relative rounded-lg bg-[#FAF8F5] border border-border overflow-hidden flex items-center justify-center">
+                      {cat.image ? (
+                        cat.image.startsWith('/') || cat.image.startsWith('https://res.cloudinary.com/') ? (
+                          <Image 
+                            src={cat.image} 
+                            alt={cat.name} 
+                            fill 
+                            className="object-contain p-1"
+                            onError={(e: any) => { e.target.style.display = 'none'; }}
+                          />
+                        ) : (
+                          <img
+                            src={cat.image}
+                            alt={cat.name}
+                            className="w-full h-full object-contain p-1"
+                            onError={(e: any) => { e.target.style.display = 'none'; }}
+                          />
+                        )
+                      ) : (
+                        <ImageIcon className="w-5 h-5 text-muted-foreground/40" />
+                      )}
+                    </div>
+                  )}
                 </td>
 
                 {/* Name */}
@@ -312,10 +463,6 @@ export default function AdminCategoryPage() {
                     <span className={`inline-block px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full ${
                       cat.coreCategory === 'Marine Automation'
                         ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                        : cat.coreCategory === 'Electrical & Switchgear'
-                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                        : cat.coreCategory === 'Instrumentation & Sensors'
-                        ? 'bg-purple-50 text-purple-800 border border-purple-200'
                         : 'bg-blue-50 text-blue-800 border border-blue-200'
                     }`}>
                       {cat.coreCategory || 'Industrial Automation'}
@@ -337,12 +484,14 @@ export default function AdminCategoryPage() {
                       <>
                         <button 
                           onClick={() => handleUpdateCategory(cat._id)} 
-                          className="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-[10px] font-bold uppercase"
+                          disabled={isUpdating}
+                          className="px-2.5 py-1 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white rounded text-[10px] font-bold uppercase"
                         >
-                          Save
+                          {isUpdating ? 'Saving...' : 'Save'}
                         </button>
                         <button 
-                          onClick={() => setEditingId(null)} 
+                          onClick={handleCancelEdit} 
+                          disabled={isUpdating}
                           className="px-2.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-[10px] font-bold uppercase"
                         >
                           Cancel
