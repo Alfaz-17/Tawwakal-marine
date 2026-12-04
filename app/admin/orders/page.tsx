@@ -17,13 +17,14 @@ interface Order {
   customerPhone: string
   customerEmail?: string
   items: OrderItem[]
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
+  status: 'pending' | 'quoted' | 'confirmed' | 'completed' | 'cancelled'
   notes?: string
   createdAt: string
 }
 
-const statusConfig = {
+const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: "Pending", color: "bg-yellow-100 text-yellow-800", icon: Clock },
+  quoted: { label: "Quoted", color: "bg-teal-100 text-teal-800", icon: AlertCircle },
   confirmed: { label: "Confirmed", color: "bg-blue-100 text-blue-800", icon: AlertCircle },
   completed: { label: "Completed", color: "bg-green-100 text-green-800", icon: CheckCircle },
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-800", icon: XCircle }
@@ -33,6 +34,7 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     fetchOrders()
@@ -51,13 +53,15 @@ export default function AdminOrdersPage() {
 
   const updateStatus = async (orderId: string, newStatus: string) => {
     setUpdating(orderId)
+    setErrorMsg('')
     try {
       await api.put(`/orders/${orderId}`, { status: newStatus })
       setOrders(orders.map(order => 
         order._id === orderId ? { ...order, status: newStatus as Order['status'] } : order
       ))
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to update order:", err)
+      setErrorMsg(err.response?.data?.error || 'Failed to update order status.')
     } finally {
       setUpdating(null)
     }
@@ -65,12 +69,13 @@ export default function AdminOrdersPage() {
 
   const deleteOrder = async (orderId: string) => {
     if (!confirm("Are you sure you want to delete this order?")) return
-    
+    setErrorMsg('')
     try {
       await api.delete(`/orders/${orderId}`)
       setOrders(orders.filter(order => order._id !== orderId))
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to delete order:", err)
+      setErrorMsg(err.response?.data?.error || 'Failed to delete order.')
     }
   }
 
@@ -106,6 +111,12 @@ export default function AdminOrdersPage() {
           </div>
         </div>
 
+        {errorMsg && (
+          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-xs font-bold uppercase tracking-wider">
+            {errorMsg}
+          </div>
+        )}
+
         {orders.length === 0 ? (
           <div className="bg-white border border-border p-12 text-center">
             <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -115,16 +126,17 @@ export default function AdminOrdersPage() {
         ) : (
           <div className="space-y-4">
             {orders.map((order) => {
-              const StatusIcon = statusConfig[order.status].icon
+              const statusMeta = statusConfig[order.status] || statusConfig.pending
+              const StatusIcon = statusMeta.icon
               return (
                 <div key={order._id} className="bg-white border border-border p-6">
                   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                     {/* Customer Info */}
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
-                        <span className={`px-3 py-1 text-xs font-bold uppercase flex items-center gap-1 ${statusConfig[order.status].color}`}>
+                        <span className={`px-3 py-1 text-xs font-bold uppercase flex items-center gap-1 ${statusMeta.color}`}>
                           <StatusIcon className="w-3 h-3" />
-                          {statusConfig[order.status].label}
+                          {statusMeta.label}
                         </span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
@@ -174,6 +186,7 @@ export default function AdminOrdersPage() {
                         className="w-full px-3 py-2 border border-border text-sm focus:border-accent focus:outline-none"
                       >
                         <option value="pending">Pending</option>
+                        <option value="quoted">Quoted</option>
                         <option value="confirmed">Confirmed</option>
                         <option value="completed">Completed</option>
                         <option value="cancelled">Cancelled</option>

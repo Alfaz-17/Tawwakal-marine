@@ -11,25 +11,38 @@ import { motion } from "framer-motion"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 import { ProductCard } from "@/components/product-card"
 
-export default function ProductDetailContent({ slug, initialProduct }: { slug: string; initialProduct?: any }) {
+export default function ProductDetailContent({
+  slug,
+  initialProduct,
+  initialRelatedProducts,
+}: {
+  slug: string
+  initialProduct?: any
+  initialRelatedProducts?: any[]
+}) {
   const [product, setProduct] = useState<any>(initialProduct || null)
-  const [relatedProducts, setRelatedProducts] = useState<any[]>([])
+  const [relatedProducts, setRelatedProducts] = useState<any[]>(initialRelatedProducts || [])
   const [loading, setLoading] = useState(!initialProduct)
-  const [openAccordion, setOpenAccordion] = useState<string | null>("specs")
   const [lightboxImage, setLightboxImage] = useState<string | null>(null)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
 
   useEffect(() => {
+    setSelectedImageIndex(0)
+  }, [slug])
+
+  useEffect(() => {
+    let isMounted = true
     const fetchProduct = async () => {
       try {
         if (!initialProduct) setLoading(true);
         const currentData = initialProduct || (await api.get(`/products/${slug}`)).data;
+        if (!isMounted) return;
         if (!initialProduct) setProduct(currentData);
 
-        if (currentData?.category?._id || currentData?.category) {
+        if ((!initialRelatedProducts || initialRelatedProducts.length === 0) && (currentData?.category?._id || currentData?.category)) {
           const catId = currentData.category._id || currentData.category;
           const relatedRes = await api.get(`/products?category=${catId}`);
-          if (Array.isArray(relatedRes.data)) {
+          if (isMounted && Array.isArray(relatedRes.data)) {
             const related = relatedRes.data
               .filter((p: any) => p._id !== currentData._id)
               .slice(0, 4);
@@ -39,19 +52,13 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
       } catch (err) {
         console.error("Error fetching product:", err);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
 
     if (slug) fetchProduct();
-  }, [slug, initialProduct]);
-
-  useEffect(() => {
-    if (product && product.slug && slug === product._id) {
-      const newPath = `/product/${product.slug}`;
-      window.history.replaceState({ ...window.history.state, as: newPath, url: newPath }, '', newPath);
-    }
-  }, [product, slug]);
+    return () => { isMounted = false }
+  }, [slug, initialProduct, initialRelatedProducts]);
 
   if (loading) return <MarineLoader />;
   if (!product) return (
@@ -79,6 +86,25 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
 
   const brandName = product.brandName || product.brand?.name || null
   const categoryName = product.category?.name || "Marine & Industrial Equipment"
+  const categorySlug = product.category?.slug || product.category?._id
+  const primaryPartNumber = product.partNumber || product.sku || ''
+
+  const formatCondition = (cond?: string) => {
+    switch (cond) {
+      case 'new':
+      case 'brand-new-sealed':
+        return 'Brand New (Sealed)'
+      case 'new-open-box':
+        return 'New Surplus'
+      case 'refurbished':
+      case 'refurbished-tested':
+        return 'Refurbished'
+      case 'reconditioned':
+        return 'Reconditioned'
+      default:
+        return 'Tested & Working'
+    }
+  }
 
   return (
     <main className="min-h-screen pb-16 pt-6 sm:pt-8">
@@ -88,7 +114,7 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
         <Breadcrumbs 
           items={[
             { label: 'Products', href: '/products' },
-            { label: categoryName, href: `/products?category=${product.category?.slug || product.category?._id}` },
+            ...(categorySlug ? [{ label: categoryName, href: `/products/${categorySlug}` }] : []),
             { label: product.title, href: `/product/${slug}` }
           ]} 
         />
@@ -220,11 +246,11 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
                   </span>
                 )}
                 <span className="px-2.5 py-0.5 rounded-full bg-[#061D45]/10 text-[#061D45] border border-[#061D45]/20 text-[11px] font-bold uppercase tracking-wider">
-                  {product.condition === 'new' ? 'Brand New' : product.condition === 'refurbished' ? 'Refurbished' : 'Used & Bench Tested'}
+                  {formatCondition(product.condition)}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {product.availability === 'out-of-stock' ? 'Lead Time on Request' : 'Ready Stock • Alang Hub'}
+                  {product.availability === 'out-of-stock' ? 'Lead Time on Request' : product.availability === 'on-demand' ? 'Available on Order' : 'Available'}
                 </span>
               </div>
 
@@ -232,12 +258,18 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
                 {product.title}
               </h1>
 
-              {/* Part Number & Pricing / RFQ Summary */}
+              {/* Part Number, Model & Pricing / RFQ Summary */}
               <div className="flex flex-wrap items-center gap-4 py-2.5 border-y border-[#E2E8F0] my-3">
-                {product.sku && (
+                {primaryPartNumber && (
                   <div className="text-xs">
                     <span className="text-slate-500 font-semibold uppercase tracking-wider">Part Number: </span>
-                    <span className="font-mono font-black text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{product.sku}</span>
+                    <span className="font-mono font-black text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{primaryPartNumber}</span>
+                  </div>
+                )}
+                {product.modelNumber && product.modelNumber !== primaryPartNumber && (
+                  <div className="text-xs">
+                    <span className="text-slate-500 font-semibold uppercase tracking-wider">Model: </span>
+                    <span className="font-semibold text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{product.modelNumber}</span>
                   </div>
                 )}
                 <div className="text-xs flex items-center gap-1.5">
@@ -251,7 +283,7 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
               {/* Quick Action Buttons: WhatsApp & Direct Call */}
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
                 <a
-                  href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, I need an urgent quotation and availability check for: ${product.title} (Part No: ${product.sku || product.partNumber || slug}). Please share FOB / CIF price and lead time.`)}`}
+                  href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, I need a quotation and availability check for: ${product.title} (Part No: ${primaryPartNumber || product.modelNumber || slug}). Please share pricing and delivery timeline.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
@@ -291,7 +323,7 @@ export default function ProductDetailContent({ slug, initialProduct }: { slug: s
                   RFQ
                 </span>
               </div>
-              <OrderForm productId={product._id} productTitle={product.title} />
+              <OrderForm productId={product._id} productTitle={product.title} partNumber={primaryPartNumber || undefined} />
             </div>
 
             {/* Technical Specifications Table */}

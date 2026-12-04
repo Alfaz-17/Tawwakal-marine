@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/db';
 import { Order } from '@/lib/models';
 import { getSession } from '@/lib/auth';
+import { isValidObjectId } from 'mongoose';
+
+const ALLOWED_STATUSES = ['pending', 'quoted', 'confirmed', 'completed', 'cancelled'];
 
 // Get single order
 export async function GET(
@@ -15,9 +18,13 @@ export async function GET(
     }
 
     const { id } = await params;
+    if (!isValidObjectId(id)) {
+      return NextResponse.json({ error: 'Invalid order ID' }, { status: 400 });
+    }
+
     await connectToDatabase();
-    const order = await Order.findById(id).populate('items.product');
-    
+    const order = await Order.findById(id).populate('items.product', 'title slug partNumber').lean();
+
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
@@ -41,10 +48,28 @@ export async function PUT(
     }
 
     const { id } = await params;
+    if (!isValidObjectId(id)) {
+      return NextResponse.json({ error: 'Invalid order ID' }, { status: 400 });
+    }
+
     await connectToDatabase();
     const body = await req.json();
-    
-    const updatedOrder = await Order.findByIdAndUpdate(id, body, { new: true });
+
+    const updatePayload: Record<string, any> = {};
+    if (body.status) {
+      if (!ALLOWED_STATUSES.includes(body.status)) {
+        return NextResponse.json({ error: 'Invalid order status' }, { status: 400 });
+      }
+      updatePayload.status = body.status;
+    }
+    if (typeof body.notes === 'string') {
+      updatePayload.notes = body.notes;
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(id, updatePayload, {
+      new: true,
+      runValidators: true,
+    });
 
     if (!updatedOrder) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
@@ -69,6 +94,10 @@ export async function DELETE(
     }
 
     const { id } = await params;
+    if (!isValidObjectId(id)) {
+      return NextResponse.json({ error: 'Invalid order ID' }, { status: 400 });
+    }
+
     await connectToDatabase();
     const deletedOrder = await Order.findByIdAndDelete(id);
 

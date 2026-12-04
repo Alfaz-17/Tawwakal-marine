@@ -10,16 +10,28 @@ import { ProductCard } from '@/components/product-card';
 import Breadcrumbs from '@/components/seo/breadcrumbs';
 import { FileText, ArrowRight } from 'lucide-react';
 
-export default function BrandDetailContent() {
+interface BrandDetailContentProps {
+  initialProducts?: any[]
+  initialBrandInfo?: any
+}
+
+export default function BrandDetailContent({ initialProducts, initialBrandInfo }: BrandDetailContentProps) {
   const params = useParams();
   const brandName = params.brandName as string;
-  const [products, setProducts] = useState<any[]>([]);
-  const [brandInfo, setBrandInfo] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const hasInitial = Array.isArray(initialProducts);
+  const [products, setProducts] = useState<any[]>(initialProducts || []);
+  const [brandInfo, setBrandInfo] = useState<any>(initialBrandInfo || null);
+  const [loading, setLoading] = useState(!hasInitial);
 
-  const displayName = decodeURIComponent(brandName).replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  const displayName = brandInfo?.name || decodeURIComponent(brandName).replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
   useEffect(() => {
+    if (hasInitial) {
+      setProducts(initialProducts || []);
+      setBrandInfo(initialBrandInfo || null);
+      setLoading(false);
+      return;
+    }
     const fetchBrandProducts = async () => {
       try {
         setLoading(true);
@@ -27,14 +39,14 @@ export default function BrandDetailContent() {
         const targetBrand = Array.isArray(brandsRes.data) ? brandsRes.data.find((b: any) => 
           b._id === brandName || 
           b.name.toLowerCase().replace(/\s+/g, '-') === brandName.toLowerCase() ||
-          b.name === decodeURIComponent(brandName)
+          b.name.toLowerCase() === decodeURIComponent(brandName).toLowerCase()
         ) : null;
 
         if (targetBrand) {
           setBrandInfo(targetBrand);
         }
 
-        const res = await api.get(`/products?brand=${targetBrand ? targetBrand._id : brandName}`);
+        const res = await api.get(`/products?brand=${encodeURIComponent(targetBrand ? targetBrand._id : brandName)}`);
         if (Array.isArray(res.data)) {
           setProducts(res.data);
         }
@@ -45,7 +57,7 @@ export default function BrandDetailContent() {
       }
     };
     if (brandName) fetchBrandProducts();
-  }, [brandName]);
+  }, [brandName, hasInitial, initialProducts, initialBrandInfo]);
 
   if (loading) return <MarineLoader />;
 

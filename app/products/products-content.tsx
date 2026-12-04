@@ -2,56 +2,79 @@
 
 import { useState, useEffect, useMemo } from "react"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import Image from "next/image"
-import { Search, SlidersHorizontal, X, FileText, CheckCircle2 } from "lucide-react"
+import { Search, SlidersHorizontal, X, FileText, Cpu, Anchor, Layers } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { motion, AnimatePresence } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
+import Breadcrumbs from "@/components/seo/breadcrumbs"
 
-export default function ProductsContent() {
+interface ProductsContentProps {
+  initialProducts?: any[]
+  initialCategories?: any[]
+}
+
+export default function ProductsContent({ initialProducts, initialCategories }: ProductsContentProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
-  
-  const [products, setProducts] = useState<any[]>([])
-  const [categories, setCategories] = useState<any[]>([])
+
+  const hasInitialProducts = Array.isArray(initialProducts)
+  const hasInitialCategories = Array.isArray(initialCategories)
+
+  const [products, setProducts] = useState<any[]>(initialProducts || [])
+  const [categories, setCategories] = useState<any[]>(initialCategories || [])
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || "")
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || "all")
-  const [loading, setLoading] = useState(true)
+  const [selectedDivision, setSelectedDivision] = useState(searchParams.get('division') || "all")
+  const [loading, setLoading] = useState(!(hasInitialProducts && hasInitialCategories))
   const [showFilters, setShowFilters] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 12
 
   useEffect(() => {
     const categoryFromUrl = searchParams.get('category') || "all"
-    if (categoryFromUrl !== selectedCategory) {
-      setSelectedCategory(categoryFromUrl)
-      setCurrentPage(1)
-    }
-  }, [searchParams, selectedCategory])
+    const divisionFromUrl = searchParams.get('division') || "all"
+    const qFromUrl = searchParams.get('q') || ""
 
-  useEffect(() => {
+    setSelectedCategory(categoryFromUrl)
+    setSelectedDivision(divisionFromUrl)
+    setSearchTerm(qFromUrl)
     setCurrentPage(1)
-  }, [searchTerm])
+  }, [searchParams])
+
+  const updateUrlParam = (updates: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams.toString())
+    for (const [key, val] of Object.entries(updates)) {
+      if (!val || val === "all") {
+        params.delete(key)
+      } else {
+        params.set(key, val)
+      }
+    }
+    const qs = params.toString()
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+  }
 
   const handleCategoryChange = (slugOrId: string) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (slugOrId === "all") {
-      params.delete('category')
-    } else {
-      params.set('category', slugOrId)
-    }
-    router.push(`${pathname}?${params.toString()}`, { scroll: false })
+    updateUrlParam({ category: slugOrId })
+  }
+
+  const handleDivisionChange = (division: string) => {
+    updateUrlParam({ division })
   }
 
   useEffect(() => {
+    if (hasInitialProducts && hasInitialCategories) {
+      setLoading(false)
+      return
+    }
     const fetchData = async () => {
       try {
         const [productsRes, categoriesRes] = await Promise.all([
           api.get("/products"),
           api.get("/categories")
-        ]);
+        ])
         if (Array.isArray(productsRes.data)) setProducts(productsRes.data)
         if (Array.isArray(categoriesRes.data)) setCategories(categoriesRes.data)
       } catch (error) {
@@ -59,94 +82,149 @@ export default function ProductsContent() {
       } finally {
         setLoading(false)
       }
-    };
-    fetchData();
-  }, []);
+    }
+    fetchData()
+  }, [hasInitialProducts, hasInitialCategories])
 
   const filteredProducts = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase()
+    const categoryObj = selectedCategory !== "all"
+      ? categories.find(c => c.slug === selectedCategory || c._id === selectedCategory)
+      : null
+    const targetCategoryId = categoryObj ? categoryObj._id : selectedCategory
+
     return products.filter((product) => {
-      const matchesSearch =
-        product.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.brandName?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = !q ||
+        product.title?.toLowerCase().includes(q) ||
+        product.partNumber?.toLowerCase().includes(q) ||
+        product.modelNumber?.toLowerCase().includes(q) ||
+        product.sku?.toLowerCase().includes(q) ||
+        product.brandName?.toLowerCase().includes(q) ||
+        product.brand?.name?.toLowerCase().includes(q) ||
+        product.description?.toLowerCase().includes(q) ||
+        (Array.isArray(product.keywords) && product.keywords.some((kw: string) => kw?.toLowerCase().includes(q)))
 
       const matchesCategory =
         selectedCategory === "all" ||
-        (() => {
-          const categoryObj = categories.find(c => c.slug === selectedCategory || c._id === selectedCategory);
-          const targetId = categoryObj ? categoryObj._id : selectedCategory;
-          
-          return (
-            product.category?._id === targetId ||
-            product.category === targetId ||
-            product.category?.slug === selectedCategory ||
-            product.category?.name?.toLowerCase() === selectedCategory.toLowerCase()
-          );
-        })();
+        product.category?._id === targetCategoryId ||
+        product.category === targetCategoryId ||
+        product.category?.slug === selectedCategory ||
+        product.category?.name?.toLowerCase() === selectedCategory.toLowerCase()
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [products, searchTerm, selectedCategory, categories]);
+      const prodDiv = product.division || "both"
+      const catDiv = product.category?.division
+      const matchesDivision =
+        selectedDivision === "all" ||
+        prodDiv === selectedDivision ||
+        prodDiv === "both" ||
+        catDiv === selectedDivision
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+      return matchesSearch && matchesCategory && matchesDivision
+    })
+  }, [products, searchTerm, selectedCategory, selectedDivision, categories])
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage)
   const currentItems = useMemo(() => {
-    const indexOfLastItem = currentPage * itemsPerPage;
-    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    return filteredProducts.slice(indexOfFirstItem, indexOfLastItem);
-  }, [filteredProducts, currentPage]);
+    const indexOfLastItem = currentPage * itemsPerPage
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage
+    return filteredProducts.slice(indexOfFirstItem, indexOfLastItem)
+  }, [filteredProducts, currentPage])
 
-  if (loading) return <MarineLoader />;
+  if (loading) return <MarineLoader />
+
+  const pageHeading =
+    selectedDivision === "industrial-automation"
+      ? "INDUSTRIAL AUTOMATION PARTS"
+      : selectedDivision === "marine-automation"
+        ? "MARINE AUTOMATION & SHIP SPARES"
+        : "EQUIPMENT & PARTS INVENTORY"
 
   return (
     <main className="min-h-screen pb-20">
       {/* Page Hero Header */}
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2"
           >
             <span>Supply Inventory &amp; Sourcing</span>
-            </motion.div>
-          <motion.h1 
+          </motion.div>
+          <motion.h1
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
             className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto"
           >
-            EQUIPMENT &amp; PARTS INVENTORY
+            {pageHeading}
           </motion.h1>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
             className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed"
           >
-            Browse verified marine machinery, ship spare parts, industrial automation modules, and electrical components.
+            Browse marine machinery, ship spare parts, industrial automation modules, and electrical components.
           </motion.p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-        
+        <Breadcrumbs items={[{ label: 'Products', href: '/products' }]} />
+
+        {/* Sector Division Quick Switcher */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <button
+            onClick={() => handleDivisionChange("all")}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+              selectedDivision === "all"
+                ? "bg-[#061D45] text-white shadow-xs"
+                : "bg-white border border-border text-[#061D45]/75 hover:border-[#0095A8]"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>All Sectors</span>
+          </button>
+          <button
+            onClick={() => handleDivisionChange("industrial-automation")}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+              selectedDivision === "industrial-automation"
+                ? "bg-[#0095A8] text-white shadow-xs"
+                : "bg-white border border-border text-[#061D45]/75 hover:border-[#0095A8]"
+            }`}
+          >
+            <Cpu className="w-3.5 h-3.5" />
+            <span>Industrial Automation</span>
+          </button>
+          <button
+            onClick={() => handleDivisionChange("marine-automation")}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+              selectedDivision === "marine-automation"
+                ? "bg-[#0095A8] text-white shadow-xs"
+                : "bg-white border border-border text-[#061D45]/75 hover:border-[#0095A8]"
+            }`}
+          >
+            <Anchor className="w-3.5 h-3.5" />
+            <span>Marine Automation</span>
+          </button>
+        </div>
+
         {/* Search and Filters Bar */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-border shadow-2xs mb-6 flex flex-col md:flex-row gap-3 items-center justify-between">
-          
           {/* Search Box */}
           <div className="relative w-full md:max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input 
+            <input
               type="text"
               placeholder="Search by part number, model, brand, or name..."
-              className="w-full pl-10 pr-4 py-2.5 bg-muted/30 border border-border focus:border-accent outline-hidden text-xs sm:text-sm font-medium rounded-xl transition-colors"
+              className="w-full pl-10 pr-14 py-2.5 bg-muted/30 border border-border focus:border-accent outline-hidden text-xs sm:text-sm font-medium rounded-xl transition-colors"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             />
             {searchTerm && (
-              <button 
-                onClick={() => setSearchTerm("")} 
+              <button
+                onClick={() => { setSearchTerm(""); updateUrlParam({ q: null }); }}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
               >
                 Clear
@@ -157,12 +235,12 @@ export default function ProductsContent() {
           {/* Desktop Categories Filter Chips */}
           <div className="hidden lg:flex items-center gap-2 flex-wrap">
             <button
-               onClick={() => handleCategoryChange("all")}
-               className={`px-4 py-2 uppercase text-[11px] tracking-wider font-bold rounded-full transition-all ${
-                 selectedCategory === "all" 
-                   ? "bg-primary text-white shadow-sm" 
-                   : "bg-muted/40 text-foreground/80 hover:bg-muted"
-               }`}
+              onClick={() => handleCategoryChange("all")}
+              className={`px-4 py-2 uppercase text-[11px] tracking-wider font-bold rounded-full transition-all ${
+                selectedCategory === "all"
+                  ? "bg-primary text-white shadow-sm"
+                  : "bg-muted/40 text-foreground/80 hover:bg-muted"
+              }`}
             >
               All
             </button>
@@ -193,12 +271,12 @@ export default function ProductsContent() {
         {/* Results Counter */}
         <div className="flex items-center justify-between mb-6 text-xs text-muted-foreground">
           <span>Showing <strong>{filteredProducts.length}</strong> equipment records</span>
-          {selectedCategory !== "all" && (
-            <button 
-              onClick={() => handleCategoryChange("all")} 
+          {(selectedCategory !== "all" || selectedDivision !== "all" || searchTerm) && (
+            <button
+              onClick={() => { setSearchTerm(""); updateUrlParam({ category: null, division: null, q: null }); }}
               className="text-accent hover:underline font-semibold"
             >
-              Reset filter
+              Reset all filters
             </button>
           )}
         </div>
@@ -212,7 +290,7 @@ export default function ProductsContent() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.25, delay: index * 0.03 }}
+                transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.2) }}
               >
                 <ProductCard product={product} />
               </motion.div>
@@ -225,10 +303,10 @@ export default function ProductsContent() {
           <div className="text-center py-24 border border-dashed border-border rounded bg-white p-8">
             <h3 className="text-base font-bold text-[#0B153B] uppercase mb-2">No Matching Products Found</h3>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-6">
-              If the item or spare part you are seeking is not currently in the catalog, submit your specifications directly. We handle requirement-based sourcing.
+              If the item or spare part you are seeking is not currently in the catalog, submit your part number directly. We handle custom sourcing.
             </p>
             <a
-              href="/contact"
+              href={searchTerm ? `/contact?partNumber=${encodeURIComponent(searchTerm)}` : "/contact"}
               className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white text-xs font-bold uppercase tracking-wider rounded"
             >
               <FileText className="w-4 h-4" />
@@ -239,20 +317,20 @@ export default function ProductsContent() {
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="mt-16 flex items-center justify-center gap-2">
+          <div className="mt-16 flex items-center justify-center gap-2 flex-wrap">
             <button
-              onClick={() => { setCurrentPage(prev => Math.max(1, prev - 1)); window.scrollTo({ top: 350, behavior: 'smooth' }); }}
+              onClick={() => { setCurrentPage(prev => Math.max(1, prev - 1)); window.scrollTo({ top: 300, behavior: 'smooth' }); }}
               disabled={currentPage === 1}
               className="px-4 py-2 border border-border text-xs font-bold uppercase rounded hover:bg-[#0B153B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current transition-colors"
             >
               Prev
             </button>
-            
-            <div className="flex items-center gap-1">
+
+            <div className="flex items-center gap-1 flex-wrap justify-center">
               {[...Array(totalPages)].map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => { setCurrentPage(i + 1); window.scrollTo({ top: 350, behavior: 'smooth' }); }}
+                  onClick={() => { setCurrentPage(i + 1); window.scrollTo({ top: 300, behavior: 'smooth' }); }}
                   className={`w-9 h-9 flex items-center justify-center text-xs font-bold rounded transition-colors ${
                     currentPage === i + 1 ? "bg-accent text-white" : "border border-border hover:bg-muted"
                   }`}
@@ -263,7 +341,7 @@ export default function ProductsContent() {
             </div>
 
             <button
-              onClick={() => { setCurrentPage(prev => Math.min(totalPages, prev + 1)); window.scrollTo({ top: 350, behavior: 'smooth' }); }}
+              onClick={() => { setCurrentPage(prev => Math.min(totalPages, prev + 1)); window.scrollTo({ top: 300, behavior: 'smooth' }); }}
               disabled={currentPage === totalPages}
               className="px-4 py-2 border border-border text-xs font-bold uppercase rounded hover:bg-[#0B153B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current transition-colors"
             >
@@ -277,33 +355,33 @@ export default function ProductsContent() {
       <AnimatePresence>
         {showFilters && (
           <>
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowFilters(false)}
               className="fixed inset-0 bg-[#0B153B]/70 z-50"
             />
-            <motion.div 
+            <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              className="fixed right-0 top-0 h-full w-[280px] bg-white z-50 p-6 shadow-2xl flex flex-col justify-between"
+              className="fixed right-0 top-0 h-full w-[280px] bg-white z-50 p-6 shadow-2xl flex flex-col justify-between overflow-y-auto"
             >
               <div>
                 <div className="flex justify-between items-center mb-6 pb-3 border-b border-border">
                   <h3 className="text-sm font-bold uppercase text-[#0B153B]">Filter Categories</h3>
                   <button onClick={() => setShowFilters(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
                 </div>
-                <div className="space-y-2">
-                  <button 
+                <div className="space-y-2 max-h-[68vh] overflow-y-auto pr-1">
+                  <button
                     onClick={() => { handleCategoryChange("all"); setShowFilters(false); }}
                     className={`w-full text-left py-2 px-3 uppercase text-xs tracking-wider font-bold rounded ${selectedCategory === "all" ? "bg-[#0B153B] text-white" : "hover:bg-muted"}`}
                   >
                     All Categories
                   </button>
                   {categories.map((cat) => (
-                    <button 
+                    <button
                       key={cat._id}
                       onClick={() => { handleCategoryChange(cat.slug || cat._id); setShowFilters(false); }}
                       className={`w-full text-left py-2 px-3 uppercase text-xs tracking-wider font-bold rounded ${(selectedCategory === cat.slug || selectedCategory === cat._id) ? "bg-accent text-white" : "hover:bg-muted"}`}
@@ -333,13 +411,13 @@ export default function ProductsContent() {
           <div className="p-6 bg-white rounded border border-border">
             <h3 className="text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">Technical Sourcing Support</h3>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              When sourcing marine and industrial components, specification fidelity is paramount. Tawwakal Automation assists engineering and procurement teams in reviewing nameplates, manufacturer model codes, and compatibility parameters.
+              When sourcing marine and industrial components, specification accuracy matters. Tawwakal Automation helps procurement teams verify part numbers, manufacturer model codes, and compatibility before shipping.
             </p>
           </div>
           <div className="p-6 bg-[#0B153B] text-white rounded">
             <h3 className="text-base font-bold uppercase tracking-wider mb-2 text-white">Quotation Process</h3>
             <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-              All listed equipment is available via B2B quotation. Submit your desired items with required quantity and delivery location to receive detailed pricing and availability terms.
+              All listed equipment is available via B2B quotation. Submit your desired items with required quantity and delivery location to receive pricing and dispatch timelines.
             </p>
           </div>
         </div>

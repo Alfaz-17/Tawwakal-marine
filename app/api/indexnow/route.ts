@@ -21,7 +21,10 @@ async function handleIndexNow(req: Request) {
     try {
       const body = await req.json().catch(() => null)
       if (body && Array.isArray(body.urls) && body.urls.length > 0) {
-        urlList = body.urls
+        urlList = body.urls.filter(
+          (u: unknown): u is string =>
+            typeof u === 'string' && u.startsWith(`https://${HOST}`)
+        )
       }
     } catch {
       // ignore

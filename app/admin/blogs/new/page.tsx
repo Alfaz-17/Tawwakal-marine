@@ -118,7 +118,7 @@ export default function AdminBlogFormPage() {
                   {imagePreview ? (
                      <div className="relative aspect-video bg-muted border border-border overflow-hidden">
                         <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                        <button onClick={() => { setImageFile(null); setImagePreview(''); }} className="absolute top-2 right-2 bg-red-600 text-white p-2">
+                        <button type="button" onClick={() => { setImageFile(null); setImagePreview(''); }} className="absolute top-2 right-2 bg-red-600 text-white p-2">
                            <X className="w-4 h-4" />
                         </button>
                      </div>

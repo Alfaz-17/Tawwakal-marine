@@ -2,6 +2,14 @@ import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
 import mongoose from 'mongoose'
 
+function serialize<T>(data: T): T {
+  return JSON.parse(JSON.stringify(data))
+}
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export async function getProductBySlug(slug: string) {
   try {
     await connectToDatabase()
@@ -11,12 +19,12 @@ export async function getProductBySlug(slug: string) {
       : { slug }
 
     const product = await Product.findOne(query)
-      .populate('category', 'name slug _id')
-      .populate('brand', 'name slug _id')
+      .populate('category', 'name slug division _id')
+      .populate('brand', 'name logo _id')
       .lean()
 
     if (!product) return null
-    return JSON.parse(JSON.stringify(product))
+    return serialize(product)
   } catch (error) {
     console.error('Error fetching product by slug in server-data:', error)
     return null
@@ -34,20 +42,81 @@ export async function getAllProductSlugs() {
   }
 }
 
+export async function getProducts(options?: {
+  categoryId?: string
+  division?: string
+  featured?: boolean
+  limit?: number
+}) {
+  try {
+    await connectToDatabase()
+    const query: Record<string, any> = {}
+
+    if (options?.categoryId) {
+      query.category = options.categoryId
+    }
+    if (options?.division) {
+      query.$or = [{ division: options.division }, { division: 'both' }]
+    }
+    if (options?.featured) {
+      query.featured = true
+    }
+
+    let cursor = Product.find(query)
+      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku')
+      .populate('category', 'name slug division')
+      .populate('brand', 'name logo')
+      .sort({ featured: -1, createdAt: -1 })
+
+    if (options?.limit && options.limit > 0) {
+      cursor = cursor.limit(options.limit)
+    }
+
+    const products = await cursor.lean()
+    return serialize(products)
+  } catch (error) {
+    console.error('Error fetching products in server-data:', error)
+    return []
+  }
+}
+
+export async function getFeaturedProductsOrLatest(limit = 8) {
+  const featured = await getProducts({ featured: true, limit })
+  if (featured.length > 0) return featured
+  return getProducts({ limit })
+}
+
+export async function getProductCount() {
+  try {
+    await connectToDatabase()
+    return await Product.countDocuments()
+  } catch {
+    return 0
+  }
+}
+
 export async function getCategoryBySlug(slugOrName: string) {
   try {
     await connectToDatabase()
-    const isObjectId = mongoose.isValidObjectId(slugOrName)
     const decoded = decodeURIComponent(slugOrName)
-    const regex = new RegExp(`^${decoded.replace(/-/g, '[ -]')}$`, 'i')
+    const isObjectId = mongoose.isValidObjectId(decoded)
+    const escaped = escapeRegex(decoded)
+    const regex = new RegExp(`^${escaped.replace(/-/g, '[ -]')}$`, 'i')
 
     const query = isObjectId
-      ? { $or: [{ slug: decoded }, { _id: slugOrName }, { name: regex }] }
+      ? { $or: [{ slug: decoded }, { _id: decoded }, { name: regex }] }
       : { $or: [{ slug: decoded }, { name: regex }] }
 
-    const category = await Category.findOne(query).lean()
-    if (!category) return null
-    return JSON.parse(JSON.stringify(category))
+    let category = await Category.findOne(query).lean()
+    if (category) return serialize(category)
+
+    // Fallback: hyphenated name comparison
+    const allCategories = await Category.find({}).lean()
+    const matched = allCategories.find(
+      (c: any) =>
+        c.name?.toLowerCase().trim().replace(/[^\w ]+/g, '').replace(/ +/g, '-') === decoded.toLowerCase()
+    )
+    return matched ? serialize(matched) : null
   } catch (error) {
     console.error('Error fetching category in server-data:', error)
     return null
@@ -58,7 +127,7 @@ export async function getAllCategories() {
   try {
     await connectToDatabase()
     const categories = await Category.find({}).sort({ displayOrder: 1, name: 1 }).lean()
-    return JSON.parse(JSON.stringify(categories))
+    return serialize(categories)
   } catch (error) {
     console.error('Error fetching all categories in server-data:', error)
     return []
@@ -69,10 +138,50 @@ export async function getAllBrands() {
   try {
     await connectToDatabase()
     const brands = await Brand.find({}).sort({ name: 1 }).lean()
-    return JSON.parse(JSON.stringify(brands))
+    return serialize(brands)
   } catch (error) {
     console.error('Error fetching all brands in server-data:', error)
     return []
+  }
+}
+
+export async function getBrandInfoAndProducts(brandParam: string) {
+  try {
+    await connectToDatabase()
+    const decoded = decodeURIComponent(brandParam)
+    const normalized = decoded.replace(/-/g, ' ')
+    const brands = await Brand.find({}).lean()
+
+    const targetBrand = brands.find(
+      (b: any) =>
+        String(b._id) === brandParam ||
+        b.name?.toLowerCase() === decoded.toLowerCase() ||
+        b.name?.toLowerCase().replace(/\s+/g, '-') === brandParam.toLowerCase() ||
+        b.name?.toLowerCase() === normalized.toLowerCase()
+    )
+
+    const searchName = (targetBrand as any)?.name || normalized
+    const brandNameRegex = new RegExp(`^${escapeRegex(searchName)}$`, 'i')
+
+    const orConditions: Record<string, any>[] = [{ brandName: brandNameRegex }]
+    if (targetBrand) {
+      orConditions.push({ brand: (targetBrand as any)._id })
+    }
+
+    const products = await Product.find({ $or: orConditions })
+      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku')
+      .populate('category', 'name slug division')
+      .populate('brand', 'name logo')
+      .sort({ featured: -1, createdAt: -1 })
+      .lean()
+
+    return {
+      brandInfo: targetBrand ? serialize(targetBrand) : null,
+      products: serialize(products),
+    }
+  } catch (error) {
+    console.error('Error fetching brand info and products in server-data:', error)
+    return { brandInfo: null, products: [] }
   }
 }
 
@@ -86,7 +195,7 @@ export async function getBlogBySlug(slug: string) {
 
     const blog = await Blog.findOne(query).lean()
     if (!blog) return null
-    return JSON.parse(JSON.stringify(blog))
+    return serialize(blog)
   } catch (error) {
     console.error('Error fetching blog in server-data:', error)
     return null
@@ -97,7 +206,7 @@ export async function getAllBlogs() {
   try {
     await connectToDatabase()
     const blogs = await Blog.find({}).sort({ date: -1, createdAt: -1 }).lean()
-    return JSON.parse(JSON.stringify(blogs))
+    return serialize(blogs)
   } catch (error) {
     console.error('Error fetching all blogs in server-data:', error)
     return []

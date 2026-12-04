@@ -6,6 +6,10 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, Calendar, User, Share2, Mail } from 'lucide-react';
 
 export default function BlogDetailContent({ blog }: { blog: any }) {
+  const formattedDate = blog?.date && !isNaN(new Date(blog.date).getTime())
+    ? new Date(blog.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+    : 'Technical Briefing';
+
   return (
     <main className="min-h-screen pb-16">
       {/* Blog Hero Header */}
@@ -20,7 +24,7 @@ export default function BlogDetailContent({ blog }: { blog: any }) {
           <div className="flex flex-wrap items-center gap-5 text-white/70 text-xs font-semibold uppercase tracking-wider border-t border-white/10 pt-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[#008C95]" />
-              {new Date(blog.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+              {formattedDate}
             </div>
             <div className="flex items-center gap-2">
               <User className="w-4 h-4 text-[#008C95]" />

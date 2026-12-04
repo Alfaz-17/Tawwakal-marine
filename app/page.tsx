@@ -7,22 +7,24 @@ import { AboutSection } from "@/components/boty/about-section"
 import { GlobalCustomers } from "@/components/boty/global-customers"
 import { FAQSection } from "@/components/boty/faq-section"
 import { HomeContactSection } from "@/components/boty/home-contact-section"
+import ItemListStructuredData from "@/components/seo/item-list-structured-data"
+import { getAllBrands, getAllCategories, getFeaturedProductsOrLatest, getProductCount } from "@/lib/server-data"
 import { Metadata } from 'next'
+
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Tawwakal Marine & Automation | Global Marine Equipment, Ship Spares & Industrial Automation',
-  description: 'Tawwakal Marine is a leading global supplier and stockist of marine equipment, ship spare parts, and industrial automation based in Bhavnagar/Alang. 100% bench-tested PLCs, HMIs, VFD drives, navigation electronics, and marine spares with 24-48h express worldwide air dispatch.',
+  description: 'Tawwakal Marine is a leading global supplier and stockist of marine equipment, ship spare parts, and industrial automation based in Bhavnagar, India. Quality-tested PLCs, HMIs, VFD drives, navigation electronics, and marine spares with 24-48h worldwide dispatch.',
   keywords: [
     'Tawwakal Marine',
     'Tawwakal Marine Automation',
     'Tawwakal Marine Bhavnagar',
-    'Tawwakal Marine Alang',
     'Tawwakal Automation',
     'marine equipment supplier',
     'ship spare parts',
     'industrial automation products',
     'electrical components',
-    'Alang ship breaking spare parts',
     'marine PLC systems',
     'Siemens S7-300',
     'Danfoss VLT drives',
@@ -35,7 +37,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Tawwakal Marine & Automation | Global Marine Equipment & Ship Spares',
-    description: 'Tawwakal Marine: B2B supplier of marine equipment, ship spare parts, industrial automation products, and electrical/mechanical components from Alang.',
+    description: 'Tawwakal Marine: B2B supplier of marine equipment, ship spare parts, industrial automation products, and electrical/mechanical components.',
     url: 'https://tawwakalautomation.com',
     type: 'website',
     images: [{
@@ -48,28 +50,52 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Tawwakal Marine & Automation | Marine Equipment & Ship Spares',
-    description: 'Tested PLCs, HMIs, VFD drives, and marine spares in stock in Bhavnagar / Alang. Express worldwide air dispatch.',
+    description: 'Tested PLCs, HMIs, VFD drives, and marine spares in stock in India. Express worldwide air dispatch.',
     images: ['https://tawwakalautomation.com/og-image.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [initialProducts, initialCategories, initialBrands, totalProductsCount] = await Promise.all([
+    getFeaturedProductsOrLatest(8),
+    getAllCategories(),
+    getAllBrands(),
+    getProductCount(),
+  ])
+
   return (
     <main>
+      <ItemListStructuredData
+        products={initialProducts}
+        listName="Tawwakal Marine Featured Equipment & Spares"
+        listUrl="https://tawwakalautomation.com/"
+      />
+
       {/* 1. Hero Section */}
       <Hero />
 
       {/* 2. Shop by Categories */}
-      <CategorySection />
+      <CategorySection initialCategories={initialCategories} />
 
       {/* 3. Featured Products & Equipment */}
-      <ProductGrid />
+      <ProductGrid initialProducts={initialProducts} totalProductsCount={totalProductsCount} />
 
-      {/* 4. Why Choose Us (Simple & Clear Benefits) */}
+      {/* 4. Why Choose Us */}
       <WhyChooseUs />
 
       {/* 5. Brands & Technology Platforms */}
-      <BrandGrid />
+      <BrandGrid initialBrands={initialBrands} />
 
       {/* 6. About Tawwakal Marine */}
       <AboutSection />

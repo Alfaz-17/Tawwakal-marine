@@ -8,10 +8,11 @@ import api from "@/lib/api"
 interface OrderFormProps {
   productId: string
   productTitle: string
+  partNumber?: string
   onClose?: () => void
 }
 
-export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) {
+export function OrderForm({ productId, productTitle, partNumber, onClose }: OrderFormProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -32,15 +33,16 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
 
     try {
       await api.post("/orders", {
-        customerName: formData.customerName,
-        customerPhone: formData.customerPhone,
-        customerEmail: formData.customerEmail,
+        customerName: formData.customerName.trim(),
+        customerPhone: formData.customerPhone.trim(),
+        customerEmail: formData.customerEmail.trim(),
         items: [{
           product: productId,
           productTitle: productTitle,
+          ...(partNumber ? { partNumber } : {}),
           quantity: formData.quantity
         }],
-        notes: formData.notes
+        notes: formData.notes.trim()
       })
 
       setSuccess(true)
@@ -148,7 +150,7 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
                           value={formData.customerPhone}
                           onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
                           className="w-full px-3.5 py-2.5 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="+971 XX XXX XXXX"
+                          placeholder="+91 / International Number"
                         />
                       </div>
                       <div>

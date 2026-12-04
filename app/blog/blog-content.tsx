@@ -7,12 +7,18 @@ import { Search, Calendar, ArrowRight, BookOpen } from 'lucide-react';
 import api from '@/lib/api';
 import { MarineLoader } from '@/components/common/marine-loader';
 
-export default function BlogContent() {
+export default function BlogContent({ initialBlogs }: { initialBlogs?: any[] }) {
+  const hasInitial = Array.isArray(initialBlogs);
   const [searchTerm, setSearchTerm] = useState('');
-  const [blogs, setBlogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [blogs, setBlogs] = useState<any[]>(initialBlogs || []);
+  const [loading, setLoading] = useState(!hasInitial);
 
   useEffect(() => {
+    if (hasInitial) {
+      setBlogs(initialBlogs || []);
+      setLoading(false);
+      return;
+    }
     const fetchBlogs = async () => {
       try {
         const { data } = await api.get('/blogs');
@@ -26,7 +32,7 @@ export default function BlogContent() {
       }
     };
     fetchBlogs();
-  }, []);
+  }, [hasInitial, initialBlogs]);
 
   const filteredBlogs = useMemo(() => {
     return blogs.filter(blog =>
@@ -105,7 +111,9 @@ export default function BlogContent() {
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2 text-accent text-xs font-bold uppercase tracking-wider">
                   <Calendar className="w-3.5 h-3.5" />
-                  {new Date(filteredBlogs[0].date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                  {filteredBlogs[0].date && !isNaN(new Date(filteredBlogs[0].date).getTime())
+                    ? new Date(filteredBlogs[0].date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+                    : 'Technical Guide'}
                 </div>
                 <h2 className="text-lg sm:text-xl font-bold text-[#0B153B] uppercase tracking-tight">
                   {filteredBlogs[0].title}
@@ -148,7 +156,9 @@ export default function BlogContent() {
                     <div className="p-5">
                       <div className="flex items-center gap-1.5 text-accent text-[11px] font-bold uppercase tracking-wider mb-2">
                         <Calendar className="w-3 h-3" />
-                        {new Date(blog.date).toLocaleDateString()}
+                        {blog.date && !isNaN(new Date(blog.date).getTime())
+                          ? new Date(blog.date).toLocaleDateString()
+                          : 'Technical Guide'}
                       </div>
                       <h3 className="text-xs sm:text-sm font-bold text-[#0B153B] uppercase tracking-tight line-clamp-2 mb-2">
                         <Link href={`/blog/${blog.slug || blog._id}`} className="hover:text-accent transition-colors">

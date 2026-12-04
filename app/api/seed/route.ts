@@ -3,9 +3,15 @@ import bcrypt from 'bcryptjs';
 import connectToDatabase from '@/lib/db';
 import { Product, Category, Brand, Blog, Settings, User } from '@/lib/models';
 import { products, categories, brands, blogs } from '@/lib/seed-data';
+import { getSession } from '@/lib/auth';
 
 export async function GET() {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectToDatabase();
 
     // Clear existing data in the current database

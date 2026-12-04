@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
 import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export async function GET(req: Request) {
   try {
@@ -13,8 +18,10 @@ export async function GET(req: Request) {
     const featured = searchParams.get('featured');
     const division = searchParams.get('division');
     const q = searchParams.get('q') || searchParams.get('search');
-    const limit = parseInt(searchParams.get('limit') || '0', 10);
-    const page = parseInt(searchParams.get('page') || '1', 10);
+    const parsedLimit = parseInt(searchParams.get('limit') || '0', 10);
+    const parsedPage = parseInt(searchParams.get('page') || '1', 10);
+    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 500) : 0;
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
     const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${q || ''}:${limit}:${page}`;
     const cachedData = getCache(cacheKey);
@@ -29,14 +36,17 @@ export async function GET(req: Request) {
 
     await connectToDatabase();
 
-    const query: any = {};
+    const query: Record<string, any> = {};
+    const andConditions: Record<string, any>[] = [];
 
     // Filter by Division (industrial-automation vs marine-automation)
     if (division) {
-      query.$or = [
-        { division: division },
-        { division: 'both' }
-      ];
+      andConditions.push({
+        $or: [
+          { division },
+          { division: 'both' },
+        ],
+      });
     }
 
     // Filter by Category (slug or ObjectId)
@@ -53,19 +63,29 @@ export async function GET(req: Request) {
       }
     }
 
-    // Filter by Brand (slug, name, or ObjectId)
+    // Filter by Brand (slug, name, or ObjectId) - matches both Brand ObjectId ref and brandName string
     if (brand) {
       if (isValidObjectId(brand)) {
-        query.brand = brand;
-      } else {
-        const foundBrand = await Brand.findOne({ 
-          name: { $regex: new RegExp(`^${brand}$`, 'i') } 
-        }).select('_id').lean();
-        if (foundBrand) {
-          query.brand = (foundBrand as any)._id;
-        } else {
-          query.brandName = { $regex: new RegExp(brand, 'i') };
+        const foundBrand = await Brand.findById(brand).select('_id name').lean() as any;
+        const brandOr: Record<string, any>[] = [{ brand }];
+        if (foundBrand?.name) {
+          brandOr.push({ brandName: new RegExp(`^${escapeRegex(foundBrand.name)}$`, 'i') });
         }
+        andConditions.push({ $or: brandOr });
+      } else {
+        const decoded = decodeURIComponent(brand);
+        const normalizedPattern = escapeRegex(decoded).replace(/-/g, '[ -]');
+        const foundBrand = await Brand.findOne({
+          name: { $regex: new RegExp(`^${normalizedPattern}$`, 'i') },
+        }).select('_id name').lean() as any;
+
+        const brandOr: Record<string, any>[] = [
+          { brandName: new RegExp(`^${normalizedPattern}$`, 'i') },
+        ];
+        if (foundBrand) {
+          brandOr.push({ brand: foundBrand._id });
+        }
+        andConditions.push({ $or: brandOr });
       }
     }
 
@@ -73,36 +93,29 @@ export async function GET(req: Request) {
       query.featured = true;
     }
 
-    // High-performance search for Part Number, Model Number, Title, Brand, SKU
+    // Search across Part Number, Model Number, Title, Brand, SKU, Keywords
     if (q && q.trim()) {
-      const cleanQ = q.trim();
-      const escapedQ = cleanQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const escapedQ = escapeRegex(q.trim());
       const searchRegex = new RegExp(escapedQ, 'i');
 
-      const searchQuery = {
+      andConditions.push({
         $or: [
           { partNumber: searchRegex },
           { modelNumber: searchRegex },
           { title: searchRegex },
           { brandName: searchRegex },
           { sku: searchRegex },
-          { keywords: searchRegex }
-        ]
-      };
-
-      if (query.$or) {
-        query.$and = [
-          { $or: query.$or },
-          searchQuery
-        ];
-        delete query.$or;
-      } else {
-        query.$or = searchQuery.$or;
-      }
+          { keywords: searchRegex },
+        ],
+      });
     }
 
-    // Project only necessary fields for high-speed listing payload
-    // Sort featured first, then newest, eliminating need for fallback roundtrips
+    if (andConditions.length === 1) {
+      Object.assign(query, andConditions[0]);
+    } else if (andConditions.length > 1) {
+      query.$and = andConditions;
+    }
+
     let productsQuery = Product.find(query)
       .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division originLocation warranty testingStatus sku')
       .populate('category', 'name slug division')
@@ -119,7 +132,6 @@ export async function GET(req: Request) {
 
     const products = await productsQuery.lean();
 
-    // Cache results (shorter TTL for searches, longer for catalog)
     setCache(cacheKey, products, q ? 30 : 120);
 
     return NextResponse.json(products, {
@@ -143,16 +155,49 @@ export async function POST(req: Request) {
 
     await connectToDatabase();
     const body = await req.json();
-    
+
+    if (!body?.title?.trim()) {
+      return NextResponse.json({ error: 'Product name is required' }, { status: 400 });
+    }
+
+    // Auto-resolve Brand ObjectId from brandName so brand filters & pages always match
+    if (body.brandName && !body.brand) {
+      const matchedBrand = await Brand.findOne({
+        name: new RegExp(`^${escapeRegex(body.brandName.trim())}$`, 'i'),
+      }).select('_id').lean() as any;
+      if (matchedBrand) {
+        body.brand = matchedBrand._id;
+      }
+    }
+
+    // Ensure unique slug before insert
+    const baseSlug = (body.slug?.trim() || body.title)
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w ]+/g, '')
+      .replace(/ +/g, '-');
+    if (baseSlug) {
+      const existingSlug = await Product.findOne({ slug: baseSlug }).select('_id').lean();
+      body.slug = existingSlug ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
+    }
+
     const product = await Product.create(body);
     invalidateCache('products');
     invalidateCache('product');
-    
-    return NextResponse.json(product);
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/brands');
+    if (product.slug) revalidatePath(`/product/${product.slug}`);
+
+    return NextResponse.json(product, { status: 201 });
   } catch (error: any) {
     console.error('Products POST error details:', error);
-    return NextResponse.json({ 
-      error: error.message || 'Internal Server Error'
+    if (error?.name === 'ValidationError' || error?.code === 11000) {
+      return NextResponse.json({ error: error.message || 'Invalid product data' }, { status: 400 });
+    }
+    return NextResponse.json({
+      error: error.message || 'Internal Server Error',
     }, { status: 500 });
   }
 }

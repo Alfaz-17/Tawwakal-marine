@@ -1,9 +1,11 @@
 import { Metadata } from 'next'
+import { Suspense } from 'react'
 import ContactFormSection from './contact-form-section'
+import { MarineLoader } from '@/components/common/marine-loader'
 
 export const metadata: Metadata = {
   title: 'Request a Quote & Contact Us | Tawwakal Marine & Automation',
-  description: 'Submit technical RFQ enquiries to Tawwakal Marine for industrial & marine automation spare parts: PLCs, drives, HMIs, and marine radar electronics. Rapid commercial quotes within 2 hours with worldwide air freight options from Bhavnagar / Alang.',
+  description: 'Submit technical RFQ enquiries to Tawwakal Marine for industrial & marine automation spare parts: PLCs, drives, HMIs, and marine radar electronics. Rapid commercial quotes with worldwide air freight options.',
   keywords: [
     'Tawwakal Marine contact',
     'Tawwakal Marine RFQ',
@@ -38,5 +40,9 @@ export const metadata: Metadata = {
 }
 
 export default function ContactPage() {
-  return <ContactFormSection />
+  return (
+    <Suspense fallback={<MarineLoader />}>
+      <ContactFormSection />
+    </Suspense>
+  )
 }

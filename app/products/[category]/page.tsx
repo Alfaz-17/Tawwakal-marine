@@ -2,7 +2,8 @@ import { Metadata } from 'next'
 import { Suspense } from 'react'
 import CategoryContent from './category-content'
 import { MarineLoader } from '@/components/common/marine-loader'
-import { getCategoryBySlug, getAllCategories } from '@/lib/server-data'
+import ItemListStructuredData from '@/components/seo/item-list-structured-data'
+import { getCategoryBySlug, getAllCategories, getProducts } from '@/lib/server-data'
 
 export const revalidate = 3600
 
@@ -10,45 +11,96 @@ type Props = {
   params: Promise<{ category: string }>
 }
 
+const categorySeoDescriptions: Record<string, { title: string; description: string; keywords: string[] }> = {
+  'plc-systems': {
+    title: 'PLC Systems & CPU Modules (Siemens, Allen-Bradley, Omron)',
+    description: 'Global supplier of tested PLC CPU modules, racks, and I/O cards including Siemens Simatic S7-300/400, Allen-Bradley ControlLogix, and Mitsubishi MELSEC.',
+    keywords: ['Siemens S7-300 CPU', 'Allen-Bradley PLC modules', 'Omron PLC spares', 'industrial PLC supplier India'],
+  },
+  'hmi-panels': {
+    title: 'HMI Touch Panels & Operator Displays',
+    description: 'Buy genuine Pro-face, Siemens Comfort, Beijer, and Hakko industrial HMI operator touch panels tested and ready for express global dispatch.',
+    keywords: ['Pro-face HMI panels', 'Siemens SIMATIC HMI', 'marine operator panel', 'industrial touch screen'],
+  },
+  'vfd-inverters': {
+    title: 'VFD Drives & Frequency Inverters (Danfoss, ABB, Yaskawa)',
+    description: 'Stockist of genuine variable frequency drives including Danfoss VLT, ABB ACS800/ACS550, Yaskawa, and Siemens Sinamics with worldwide delivery.',
+    keywords: ['Danfoss VLT inverter', 'ABB ACS800 drive', 'marine VFD supplier', 'variable frequency drive spares'],
+  },
+  'engine-room-controls': {
+    title: 'Engine Room Controls & Alarm Monitoring Systems (AMS)',
+    description: 'Marine engine room automation spares, alarm monitoring panels, generator power management modules, and telemetry systems for commercial fleets.',
+    keywords: ['marine alarm monitoring system', 'ship engine room controls', 'Kongsberg Norcontrol spares'],
+  },
+  'marine-radar': {
+    title: 'Marine Radar Systems, Scanners & Navigation Spares',
+    description: 'Furuno, JRC, and Sperry Marine radar displays, magnetrons, transceivers, and ARPA bridge navigation electronics shipped worldwide.',
+    keywords: ['Furuno marine radar', 'Sperry Marine VisionMaster', 'JRC radar parts', 'ship navigation electronics'],
+  },
+  'oil-mist-detectors': {
+    title: 'Oil Mist Detectors (OMD) — Graviner, Schaller, Daihatsu',
+    description: 'Genuine crankcase oil mist detector sensors, control heads, and measuring tubes (Graviner Mark 5/Mark 6, Schaller Visatron) with global air freight.',
+    keywords: ['Graviner Mark 6 OMD', 'oil mist detector spares', 'Schaller Visatron', 'marine engine protection'],
+  },
+  'circuit-breakers': {
+    title: 'Circuit Breakers & Switchgear (ABB, Siemens, Schneider)',
+    description: 'Industrial & marine molded case (MCCB), air circuit breakers (ACB), and vacuum switchgear ready for immediate worldwide dispatch.',
+    keywords: ['ABB circuit breaker', 'marine air circuit breaker', 'Siemens switchgear', 'Schneider MCCB'],
+  },
+  'marine-fire-alarms': {
+    title: 'Marine Fire Alarm Systems & Smoke Detectors (Consilium, Salwico)',
+    description: 'Consilium Salwico, Tyco, and Apollo marine fire detection loops, optical smoke detectors, heat sensors, and addressable fire control panels.',
+    keywords: ['Consilium Salwico fire alarm', 'marine smoke detector', 'ship fire alarm panel'],
+  },
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params
   const decodedCategory = decodeURIComponent(category)
-  
+
   try {
     const categoryObj = await getCategoryBySlug(decodedCategory)
-
+    const canonicalSlug = (categoryObj as any)?.slug || category
     const categoryName = categoryObj?.name || decodedCategory.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
-    
-    const title = `${categoryName} Supplier & Stockist | Tawwakal Automation`
-    const description = `Global supplier and stockist of genuine ${categoryName}. Verified surplus, used & new marine & industrial parts with 100% bench testing, technical warranty, and worldwide express air dispatch from Alang hub.`
+    const seoMeta = categorySeoDescriptions[canonicalSlug] || categorySeoDescriptions[decodedCategory.toLowerCase()]
+
+    const title = seoMeta?.title
+      ? `${seoMeta.title} | Tawwakal Automation`
+      : `${categoryName} Supplier & Stockist | Tawwakal Automation`
+    const description = seoMeta?.description || (categoryObj as any)?.description ||
+      `Global supplier and stockist of genuine ${categoryName} marine and industrial automation spare parts with worldwide express air dispatch.`
     const keywords = [
       categoryName,
       `${categoryName} supplier`,
       `${categoryName} stockist`,
-      `${categoryName} used`,
-      `${categoryName} surplus`,
       `${categoryName} spare parts`,
+      ...(seoMeta?.keywords || []),
       'Tawwakal Automation',
       'marine automation spares',
       'industrial equipment India',
-      'Alang ship breaking spare parts',
     ]
+
+    const resolvedImg = categoryObj?.image
+      ? (categoryObj.image.startsWith('http')
+          ? categoryObj.image
+          : `https://tawwakalautomation.com${categoryObj.image.startsWith('/categories/') ? categoryObj.image.replace(/\.png$/i, '.webp') : categoryObj.image}`)
+      : 'https://tawwakalautomation.com/og-image.png'
 
     return {
       title,
       description,
       keywords,
       alternates: {
-        canonical: `https://tawwakalautomation.com/products/${category}`,
+        canonical: `https://tawwakalautomation.com/products/${canonicalSlug}`,
       },
       openGraph: {
         title,
         description,
-        url: `https://tawwakalautomation.com/products/${category}`,
+        url: `https://tawwakalautomation.com/products/${canonicalSlug}`,
         type: 'website',
         siteName: 'Tawwakal Automation',
         images: [{
-          url: categoryObj?.image ? (categoryObj.image.startsWith('http') ? categoryObj.image : `https://tawwakalautomation.com${categoryObj.image}`) : 'https://tawwakalautomation.com/og-image.png',
+          url: resolvedImg,
           width: 1200,
           height: 630,
           alt: `${categoryName} - Tawwakal Automation`,
@@ -58,11 +110,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         card: 'summary_large_image',
         title,
         description,
-        images: [categoryObj?.image ? (categoryObj.image.startsWith('http') ? categoryObj.image : `https://tawwakalautomation.com${categoryObj.image}`) : 'https://tawwakalautomation.com/og-image.png'],
+        images: [resolvedImg],
       },
       robots: {
         index: true,
         follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
       },
     }
   } catch {
@@ -86,10 +144,33 @@ export async function generateStaticParams() {
   }
 }
 
-export default function CategoryPage() {
+export default async function CategoryPage({ params }: Props) {
+  const { category } = await params
+  const [categoryObj, allCategories] = await Promise.all([
+    getCategoryBySlug(category),
+    getAllCategories(),
+  ])
+  const products = categoryObj
+    ? await getProducts({ categoryId: String((categoryObj as any)._id) })
+    : []
+
+  const canonicalSlug = (categoryObj as any)?.slug || category
+  const categoryName = (categoryObj as any)?.name || decodeURIComponent(category).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
+
   return (
-    <Suspense fallback={<MarineLoader />}>
-      <CategoryContent />
-    </Suspense>
+    <>
+      <ItemListStructuredData
+        products={products}
+        listName={`${categoryName} - Tawwakal Marine & Automation`}
+        listUrl={`https://tawwakalautomation.com/products/${canonicalSlug}`}
+      />
+      <Suspense fallback={<MarineLoader />}>
+        <CategoryContent
+          initialProducts={products}
+          initialCategory={categoryObj}
+          initialAllCategories={allCategories}
+        />
+      </Suspense>
+    </>
   )
 }

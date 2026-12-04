@@ -1,5 +1,8 @@
 import { Metadata } from 'next'
 import BlogContent from './blog-content'
+import { getAllBlogs } from '@/lib/server-data'
+
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Marine & Industrial Automation Blog | Tawwakal Automation',
@@ -9,7 +12,6 @@ export const metadata: Metadata = {
     'industrial automation guides',
     'PLC troubleshooting',
     'VFD drive maintenance',
-    'Alang ship breaking insights',
     'ship automation maintenance',
   ],
   alternates: {
@@ -33,8 +35,19 @@ export const metadata: Metadata = {
     description: 'Expert technical guides on marine and industrial automation equipment maintenance and sourcing.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 }
 
-export default function BlogPage() {
-  return <BlogContent />
+export default async function BlogPage() {
+  const blogs = await getAllBlogs()
+  return <BlogContent initialBlogs={blogs} />
 }

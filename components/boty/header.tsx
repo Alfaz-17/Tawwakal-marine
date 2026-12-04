@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Menu, X, Search, ChevronDown, ArrowRight, FileText, HelpCircle, Phone, Mail, ShieldCheck } from "lucide-react"
 import api from "@/lib/api"
 import { motion, AnimatePresence } from "framer-motion"
@@ -11,6 +11,7 @@ import { Logo } from "@/components/common/logo"
 
 export function Header() {
   const pathname = usePathname()
+  const router = useRouter()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [categories, setCategories] = useState<any[]>([])
@@ -53,9 +54,12 @@ export function Header() {
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-    const query = formData.get('q')
+    const query = String(formData.get('q') || '').trim()
+    setIsMenuOpen(false)
     if (query) {
-      window.location.href = `/products?q=${encodeURIComponent(query.toString())}`
+      router.push(`/products?q=${encodeURIComponent(query)}`)
+    } else {
+      router.push('/products')
     }
   }
 
@@ -65,61 +69,61 @@ export function Header() {
     { 
       name: "PLC Systems & Modules", 
       href: "/products?category=plc-systems", 
-      image: "/categories/plc-systems.png",
+      image: "/categories/plc-systems.webp",
       desc: "Siemens Simatic, Allen-Bradley, Omron, Mitsubishi" 
     },
     { 
       name: "HMI Touch Panels & Displays", 
       href: "/products?category=hmi-panels", 
-      image: "/categories/hmi.png",
+      image: "/categories/hmi.webp",
       desc: "Pro-face, Siemens Comfort, Beijer, Hakko" 
     },
     { 
       name: "VFD & Inverters", 
       href: "/products?category=vfd-inverters", 
-      image: "/categories/vfd.png",
+      image: "/categories/vfd.webp",
       desc: "Danfoss VLT, ABB ACS, Yaskawa, Siemens Sinamics" 
     },
     { 
       name: "Industrial AC & DC Drives", 
       href: "/products?category=ac-dc-drives", 
-      image: "/categories/drives.png",
+      image: "/categories/drives.webp",
       desc: "Modular frequency drives & heavy-duty motor control" 
     },
     { 
       name: "Servo Drives & Amplifiers", 
       href: "/products?category=servo-drives", 
-      image: "/categories/servo-drive.png",
+      image: "/categories/servo-drive.webp",
       desc: "Multi-axis motion & precision servo controllers" 
     },
     { 
       name: "Servo Motors & Encoders", 
       href: "/products?category=servo-motors", 
-      image: "/categories/servo-motor.png",
+      image: "/categories/servo-motor.webp",
       desc: "AC synchronous servo motors & resolvers" 
     },
     { 
       name: "Controllers & Control Units", 
       href: "/products?category=controllers", 
-      image: "/categories/controller.png",
+      image: "/categories/controller.webp",
       desc: "PID controllers, embedded & process units" 
     },
     { 
       name: "I/O Modules & Expansion", 
       href: "/products?category=io-modules", 
-      image: "/categories/i-o-modules.png",
+      image: "/categories/i-o-modules.webp",
       desc: "Digital, analog, communication & rack cards" 
     },
     { 
       name: "Circuit Breakers & Switchgear", 
       href: "/products?category=circuit-breakers", 
-      image: "/categories/circuit-breaker.png",
+      image: "/categories/circuit-breaker.webp",
       desc: "Molded case, vacuum & air circuit breakers" 
     },
     { 
       name: "Power Supplies & Relays", 
       href: "/products?category=power-supplies", 
-      image: "/categories/power-supply.png",
+      image: "/categories/power-supply.webp",
       desc: "24V DC DIN-rail supplies & safety relays" 
     },
   ]
@@ -128,61 +132,61 @@ export function Header() {
     { 
       name: "Engine Room Controls & AMS", 
       href: "/products?category=engine-room-controls", 
-      image: "/categories/marine-automation.png",
+      image: "/categories/marine-automation.webp",
       desc: "Alarm monitoring systems (AMS) & telemetry" 
     },
     { 
       name: "Bridge Navigation & Telecom", 
       href: "/products?category=bridge-navigation", 
-      image: "/categories/telecom-and-communication.png",
+      image: "/categories/telecom-and-communication.webp",
       desc: "VHF/MF transceivers, GPS, AIS & gyro spares" 
     },
     { 
       name: "Marine Radar Systems", 
       href: "/products?category=marine-radar", 
-      image: "/categories/radar.png",
+      image: "/categories/radar.webp",
       desc: "S-Band & X-Band scanners, displays & magnetrons" 
     },
     { 
       name: "Oil Mist Detectors (OMD)", 
       href: "/products?category=oil-mist-detectors", 
-      image: "/categories/oil-mist-detector.png",
+      image: "/categories/oil-mist-detector.webp",
       desc: "Graviner, Daihatsu & Schaller crankcase safety" 
     },
     { 
       name: "Pressure & Level Transmitters", 
       href: "/products?category=transmitters", 
-      image: "/categories/transmitter.png",
+      image: "/categories/transmitter.webp",
       desc: "Danfoss, Rosemount 4-20mA marine sensors" 
     },
     { 
-      name: "Flame & Heat Detectors", 
-      href: "/products?category=flame-detectors", 
-      image: "/categories/detector.png",
+      name: "Flame & Boiler Scanners", 
+      href: "/products?category=flame-scanners", 
+      image: "/categories/detector.webp",
       desc: "Boiler burner scanners & combustion safeties" 
     },
     { 
       name: "Control Valves & Actuators", 
       href: "/products?category=control-valves", 
-      image: "/categories/control-valve.png",
+      image: "/categories/control-valve.webp",
       desc: "Pneumatic, motorized & hydraulic throttle valves" 
     },
     { 
       name: "Solenoid Valves", 
       href: "/products?category=solenoid-valves", 
-      image: "/categories/solenoid-valve.png",
+      image: "/categories/solenoid-valve.webp",
       desc: "Danfoss, ASCO marine high-pressure valves" 
     },
     { 
       name: "Marine Fire Alarm Systems", 
-      href: "/products?category=alarm", 
-      image: "/categories/alarm.png",
+      href: "/products?category=marine-fire-alarms", 
+      image: "/categories/alarm.webp",
       desc: "Consilium, Salwico marine smoke/fire units" 
     },
     { 
       name: "Marine Sensors & Pickups", 
       href: "/products?category=sensors", 
-      image: "/categories/sensors.png",
+      image: "/categories/sensors.webp",
       desc: "Danfoss KPI/KPS series & RPM sensors" 
     },
   ]
@@ -369,7 +373,7 @@ export function Header() {
                           </div>
                           <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#008C95] bg-[#008C95]/10 px-2.5 py-0.5 rounded-full border border-[#008C95]/20">
                             <ShieldCheck className="w-3 h-3" />
-                            <span>Ready Stock &bull; Tested Spares</span>
+                            <span>Quality Checked Spares</span>
                           </div>
                         </div>
 
@@ -379,6 +383,7 @@ export function Header() {
                             <Link 
                               key={`${link.name}-${idx}-${item.name}`} 
                               href={item.href}
+                              onClick={() => setActiveDropdown(null)}
                               className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#F4F7FA] border border-transparent hover:border-[#DDE4EC] transition-all group/item"
                             >
                               <div className="w-11 h-11 rounded-xl bg-[#FAF8F5] border border-black/[0.06] p-1.5 shrink-0 flex items-center justify-center group-hover/item:border-[#008C95]/40 group-hover/item:bg-white group-hover/item:shadow-2xs transition-all">
@@ -406,10 +411,11 @@ export function Header() {
                         {/* Dropdown Footer CTA */}
                         <div className="bg-[#FAF8F5] px-4 py-2.5 border-t border-[#E6E2D8] flex items-center justify-between">
                           <span className="text-[11px] text-muted-foreground hidden sm:inline">
-                            Direct surplus from Alang Ship Breaking Yard & OEM Overstock
+                            Worldwide Express Dispatch &bull; OEM Genuine Spares
                           </span>
                           <Link 
-                            href={link.href} 
+                            href={link.href}
+                            onClick={() => setActiveDropdown(null)}
                             className="text-xs font-bold text-[#008C95] hover:text-[#00767E] flex items-center gap-1.5 ml-auto group/btn"
                           >
                             <span>View All {link.name} Inventory</span>

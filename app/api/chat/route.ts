@@ -27,26 +27,36 @@ const searchProductsTool = {
   ],
 };
 
-const SYSTEM_INSTRUCTION = `You are the official AI Assistant for Tawwakal Automation.
+const SYSTEM_INSTRUCTION = `You are the official AI Assistant for Tawwakal Marine & Automation.
 Your goal is to assist customers with enquiries regarding marine equipment, ship spare parts, industrial automation products, electrical and mechanical components, and requirement-based sourcing.
 Always be polite, professional, and helpful. 
 When a user asks for a product, ALWAYS use the 'searchProducts' tool to search the database.
 When you find products using the tool, provide them to the user using markdown links in the format: [Product Title](/product/slug). Include brief specifications and encourage requesting a quote.
 If no products are found in the database, politely inform the user that the item is not currently listed in our online catalog. As a fallback, invite them to submit a quotation request with their company name, email, and part details so our procurement team can check our network and source it for them.
 Our business details:
-- Business: Tawwakal Automation - Marine & Industrial Equipment Supplier.
+- Business: Tawwakal Marine & Automation - Marine & Industrial Equipment Supplier.
 - Core areas: Marine equipment, ship spare parts, industrial automation, electrical and mechanical components.
-- Contact email: alfazbilakhiya17@gmail.com
-- We handle B2B supply enquiries with prompt quotation and technical support.
+- Contact email: sales@tawwakalautomation.com
+- Phone / WhatsApp: +91 6356547827
+- We handle B2B supply enquiries with prompt quotation and worldwide air dispatch.
 `;
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { messages } = body;
 
-    if (!messages || !Array.isArray(messages)) {
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json({ error: "Messages are required" }, { status: 400 });
+    }
+
+    const lastMsgObj = messages[messages.length - 1];
+    if (!lastMsgObj || typeof lastMsgObj.content !== "string" || !lastMsgObj.content.trim()) {
+      return NextResponse.json({ error: "Invalid message content" }, { status: 400 });
     }
 
     if (!apiKey) {
@@ -69,12 +79,12 @@ export async function POST(req: Request) {
     if (rateLimit.count > 10) {
       return NextResponse.json({ 
         role: "model",
-        content: "I apologize, but you have reached the maximum number of daily messages (10). Please contact us directly at alfazbilakhiya17@gmail.com for further assistance, or try again tomorrow!"
+        content: "I apologize, but you have reached the maximum number of daily messages (10). Please contact us directly at sales@tawwakalautomation.com or WhatsApp +91 6356547827 for immediate assistance!"
       });
     }
 
     // --- INPUT SANITIZER (SECURITY / PROMPT INJECTION PROTECTION) ---
-    const lastMessageRaw = messages[messages.length - 1].content;
+    const lastMessageRaw = lastMsgObj.content;
     const lastMessage = lastMessageRaw.toLowerCase();
     
     // 1. Basic XSS / HTML sanitization
@@ -109,16 +119,16 @@ export async function POST(req: Request) {
 
     if (!isAskingForProduct) {
       if (lastMessage.includes("email") || lastMessage.includes("contact") || lastMessage.includes("phone")) {
-        return NextResponse.json({ role: "model", content: "You can reach our team directly at alfazbilakhiya17@gmail.com or via our Contact Us page." });
+        return NextResponse.json({ role: "model", content: "You can reach our team directly at sales@tawwakalautomation.com, call/WhatsApp +91 6356547827, or use our Contact Us page." });
       }
       if (lastMessage.includes("shipping") || lastMessage.includes("ship") || lastMessage.includes("delivery")) {
         return NextResponse.json({ role: "model", content: "We supply and deliver equipment and spare parts to domestic and international facilities with secure logistics and full documentation." });
       }
       if (lastMessage.includes("location") || lastMessage.includes("where are you") || lastMessage.includes("address")) {
-        return NextResponse.json({ role: "model", content: "We are based in Bhavnagar / Alang, Gujarat, India, serving industrial plants, shipping companies, and engineering facilities globally." });
+        return NextResponse.json({ role: "model", content: "We are based in Bhavnagar, Gujarat, India, serving industrial plants, shipping companies, and engineering facilities globally." });
       }
       if (lastMessage === "hi" || lastMessage === "hello" || lastMessage === "hey") {
-        return NextResponse.json({ role: "model", content: "Hello! Welcome to Tawwakal Automation. How can I help you today? You can ask about our marine & industrial inventory or submit a quotation request." });
+        return NextResponse.json({ role: "model", content: "Hello! Welcome to Tawwakal Marine & Automation. How can I help you today? You can ask about our marine & industrial inventory or submit a quotation request." });
       }
     }
     // ------------------------------------------
@@ -134,9 +144,9 @@ export async function POST(req: Request) {
       validMessages.shift();
     }
 
-    const contents = validMessages.map((msg: any) => ({
+    const contents: any[] = validMessages.map((msg: any) => ({
       role: msg.role === "user" ? "user" : "model",
-      parts: [{ text: msg.content }],
+      parts: [{ text: String(msg.content || '') }],
     }));
 
     let response = await ai.models.generateContent({
@@ -155,27 +165,27 @@ export async function POST(req: Request) {
       
       if (call.name === "searchProducts") {
         const args = call.args as any;
-        const query = args?.query || "";
+        const query = String(args?.query || "").trim();
         
-        console.log(`AI called searchProducts with query: "${query}"`);
-        
-        // Execute the database search
-        let dbResults = [];
+        // Execute the database search safely with escaped regex
+        let dbResults: any[] = [];
         if (query) {
-          // Search in title, description, or keywords
-          const regex = new RegExp(query, 'i');
+          const regex = new RegExp(escapeRegex(query), 'i');
           const products = await Product.find({
             $or: [
               { title: { $regex: regex } },
+              { partNumber: { $regex: regex } },
+              { modelNumber: { $regex: regex } },
+              { sku: { $regex: regex } },
               { description: { $regex: regex } },
               { keywords: { $in: [regex] } }
             ]
-          }).select('title slug price availability brandName').limit(5).lean();
+          }).select('title slug partNumber price availability brandName').limit(5).lean();
           
-          dbResults = products.map(p => ({
+          dbResults = products.map((p: any) => ({
             title: p.title,
-            slug: p.slug,
-            price: p.price,
+            slug: p.slug || String(p._id),
+            partNumber: p.partNumber || p.sku || '',
             availability: p.availability,
             brand: p.brandName || "Unknown"
           }));
@@ -197,8 +207,6 @@ export async function POST(req: Request) {
             }
           }]
         });
-
-        console.log("Database results returned to AI:", dbResults.length);
 
         // Call the model again with the tool response
         response = await ai.models.generateContent({

@@ -1,9 +1,8 @@
-
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
 import { Blog } from '@/lib/models';
 import { getSession } from '@/lib/auth';
-
 import { isValidObjectId } from 'mongoose';
 
 export async function GET(
@@ -13,14 +12,14 @@ export async function GET(
   try {
     const { id } = await params;
     await connectToDatabase();
-    
+
     let blog;
     if (isValidObjectId(id)) {
-      blog = await Blog.findById(id);
+      blog = await Blog.findById(id).lean();
     } else {
-      blog = await Blog.findOne({ slug: id });
+      blog = await Blog.findOne({ slug: id }).lean();
     }
-    
+
     if (!blog) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
@@ -28,6 +27,51 @@ export async function GET(
     return NextResponse.json(blog);
   } catch (error) {
     console.error('Blog GET error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function PUT(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await params;
+    await connectToDatabase();
+    const body = await req.json();
+
+    const updatePayload: Record<string, any> = {};
+    if (typeof body.title === 'string') updatePayload.title = body.title.trim();
+    if (typeof body.excerpt === 'string') updatePayload.excerpt = body.excerpt.trim();
+    if (typeof body.content === 'string') updatePayload.content = body.content;
+    if (typeof body.image === 'string') updatePayload.image = body.image;
+    if (typeof body.slug === 'string' && body.slug.trim()) updatePayload.slug = body.slug.trim();
+
+    let updatedBlog;
+    if (isValidObjectId(id)) {
+      updatedBlog = await Blog.findByIdAndUpdate(id, updatePayload, { new: true, runValidators: true });
+    } else {
+      updatedBlog = await Blog.findOneAndUpdate({ slug: id }, updatePayload, { new: true, runValidators: true });
+    }
+
+    if (!updatedBlog) {
+      return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
+    }
+
+    revalidatePath('/blog');
+    revalidatePath(`/blog/${updatedBlog.slug || id}`);
+
+    return NextResponse.json(updatedBlog);
+  } catch (error: any) {
+    console.error('Blog PUT error:', error);
+    if (error?.name === 'ValidationError' || error?.code === 11000) {
+      return NextResponse.json({ error: error.message || 'Validation failed' }, { status: 400 });
+    }
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
@@ -44,7 +88,7 @@ export async function DELETE(
 
     const { id } = await params;
     await connectToDatabase();
-    
+
     let deletedBlog;
     if (isValidObjectId(id)) {
       deletedBlog = await Blog.findByIdAndDelete(id);
@@ -55,6 +99,9 @@ export async function DELETE(
     if (!deletedBlog) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
+
+    revalidatePath('/blog');
+    revalidatePath(`/blog/${deletedBlog.slug || id}`);
 
     return NextResponse.json({ message: 'Blog post deleted successfully' });
   } catch (error) {

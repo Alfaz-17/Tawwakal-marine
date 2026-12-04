@@ -1,5 +1,7 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
+import { Plus_Jakarta_Sans, Syne } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Header } from "@/components/boty/header"
@@ -8,6 +10,20 @@ import { FloatingWhatsappButton } from "@/components/common/floating-whatsapp-bu
 import { AuthProvider } from "@/components/contexts/auth-context"
 import StructuredData from "@/components/seo/structured-data"
 import { AiChatWidget } from "@/components/chat/ai-chat-widget"
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+})
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-syne",
+  weight: ["700", "800"],
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://tawwakalautomation.com'),
@@ -100,19 +116,34 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+
   return (
-    <html lang="en">
+    <html lang="en" className={`${plusJakartaSans.variable} ${syne.variable}`}>
       <head>
         <link rel="icon" href="/icon.png?v=3" type="image/png" sizes="32x32 48x48 192x192 512x512" />
         <link rel="shortcut icon" href="/favicon.ico?v=3" />
         <link rel="apple-touch-icon" href="/apple-icon.png?v=3" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
+        {gaMeasurementId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', ${JSON.stringify(gaMeasurementId)});
+              `}
+            </Script>
+          </>
+        )}
         <StructuredData />
         <AuthProvider>
           <Header />

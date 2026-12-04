@@ -8,11 +8,17 @@ import { MarineLoader } from '@/components/common/marine-loader';
 import Breadcrumbs from '@/components/seo/breadcrumbs';
 import { ArrowRight, Layers } from 'lucide-react';
 
-export default function BrandsContent() {
-  const [brands, setBrands] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function BrandsContent({ initialBrands }: { initialBrands?: any[] }) {
+  const hasInitial = Array.isArray(initialBrands)
+  const [brands, setBrands] = useState<any[]>(initialBrands || []);
+  const [loading, setLoading] = useState(!hasInitial);
 
   useEffect(() => {
+    if (hasInitial) {
+      setBrands(initialBrands || []);
+      setLoading(false);
+      return;
+    }
     const fetchBrands = async () => {
       try {
         const res = await api.get("/brands");
@@ -26,7 +32,7 @@ export default function BrandsContent() {
       }
     };
     fetchBrands();
-  }, []);
+  }, [hasInitial, initialBrands]);
 
   if (loading) return <MarineLoader />;
 

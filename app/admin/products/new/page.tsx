@@ -18,9 +18,11 @@ import { addWatermark } from '@/lib/utils/watermark';
 import { removeBackgroundClient } from '@/lib/background-removal-client';
 import api from '@/lib/api';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import CropModal from '@/components/common/CropModal';
 
 export default function AdminProductFormPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
@@ -31,6 +33,7 @@ export default function AdminProductFormPage() {
     brandName: '',
     condition: 'refurbished-tested',
     division: 'both',
+    availability: 'in-stock',
     testingStatus: '100% Bench & I/O Tested with Video Verification',
     warranty: '12 Months Technical Warranty',
     originLocation: 'Bhavnagar / Alang Stock Hub',
@@ -58,8 +61,9 @@ export default function AdminProductFormPage() {
     watermarkText: 'Tawwakal Automation'
   });
 
-  // Cropping state
+  // Cropping state & queue for multiple gallery selections
   const [cropTarget, setCropTarget] = useState<{ type: 'main' | 'gallery', index?: number, url: string } | null>(null);
+  const [cropQueue, setCropQueue] = useState<string[]>([]);
 
   // Background removal state
   const [isRemovingBg, setIsRemovingBg] = useState(false);
@@ -185,10 +189,26 @@ export default function AdminProductFormPage() {
 
   const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    files.forEach(file => {
-      const objectUrl = URL.createObjectURL(file);
-      setCropTarget({ type: 'gallery', url: objectUrl });
-    });
+    if (files.length === 0) return;
+    const urls = files.map(file => URL.createObjectURL(file));
+    const [first, ...rest] = urls;
+    if (!cropTarget) {
+      setCropTarget({ type: 'gallery', url: first });
+      setCropQueue(prev => [...prev, ...rest]);
+    } else {
+      setCropQueue(prev => [...prev, ...urls]);
+    }
+    e.target.value = '';
+  };
+
+  const advanceCropQueue = () => {
+    if (cropQueue.length > 0) {
+      const [nextUrl, ...remaining] = cropQueue;
+      setCropQueue(remaining);
+      setCropTarget({ type: 'gallery', url: nextUrl });
+    } else {
+      setCropTarget(null);
+    }
   };
 
   const onCropComplete = async (croppedFile: File) => {
@@ -200,11 +220,14 @@ export default function AdminProductFormPage() {
     if (targetType === 'main') {
       setImageFile(croppedFile);
       setImagePreview(URL.createObjectURL(croppedFile));
+    } else if (targetIndex !== undefined) {
+      setImagesFile(prev => prev.map((f, i) => (i === targetIndex ? croppedFile : f)));
+      setImagePreviews(prev => prev.map((p, i) => (i === targetIndex ? URL.createObjectURL(croppedFile) : p)));
     } else {
       setImagesFile(prev => [...prev, croppedFile]);
       setImagePreviews(prev => [...prev, URL.createObjectURL(croppedFile)]);
     }
-    setCropTarget(null);
+    advanceCropQueue();
   };
 
   const handleRemoveBackground = async (type: 'main' | 'gallery' = 'main', index?: number, fileOverride?: File) => {
@@ -297,21 +320,27 @@ export default function AdminProductFormPage() {
         images: secondaryImageUrls
       };
 
-      console.log('Sending product payload:', JSON.stringify(payload, null, 2));
-      const response = await api.post("/products", payload);
-      console.log('Product creation response:', response.data);
+      await api.post("/products", payload);
 
       setMessage({ type: "success", text: "Product added successfully." });
-      // Reset form
       setFormData({
         title: '',
         slug: '',
+        partNumber: '',
+        modelNumber: '',
+        coreCategory: '',
+        category: '',
+        brandName: '',
+        condition: 'refurbished-tested',
+        division: 'both',
+        availability: 'in-stock',
+        testingStatus: '100% Bench & I/O Tested with Video Verification',
+        warranty: '12 Months Technical Warranty',
+        originLocation: 'Bhavnagar / Alang Stock Hub',
+        sku: '',
         metaTitle: '',
         metaDescription: '',
         description: '',
-        category: '',
-        brandName: '',
-        sku: '',
         keywords: [],
         specifications: {},
         featured: false
@@ -320,17 +349,12 @@ export default function AdminProductFormPage() {
       setImagePreview('');
       setImagesFile([]);
       setImagePreviews([]);
-      
-      setTimeout(() => window.location.href = '/admin/products', 2000);
+
+      setTimeout(() => router.push('/admin/products'), 1500);
     } catch (error: any) {
-      console.error("Error creating product details:", {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status
-      });
-      const errorDetail = error.response?.data?.error || error.message;
-      const errorStack = error.response?.data?.detail ? JSON.stringify(error.response.data.detail) : '';
-      setMessage({ type: "error", text: `Creation failed: ${errorDetail}. ${errorStack}` });
+      console.error("Error creating product details:", error);
+      const errorDetail = error.response?.data?.error || error.response?.data?.message || error.message;
+      setMessage({ type: "error", text: `Creation failed: ${errorDetail}` });
     } finally {
       setIsLoading(false);
       setIsUploading(false);
@@ -653,6 +677,20 @@ export default function AdminProductFormPage() {
                  </div>
                </div>
 
+               <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Stock Availability</label>
+                  <select
+                    name="availability"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
+                    value={formData.availability}
+                    onChange={handleChange}
+                  >
+                    <option value="in-stock">In Stock</option>
+                    <option value="on-demand">On Demand</option>
+                    <option value="out-of-stock">Out of Stock (Lead Time on Request)</option>
+                  </select>
+               </div>
+
                 <div className="flex items-center gap-4 pt-4">
                   <input
                     type="checkbox"
@@ -744,7 +782,7 @@ export default function AdminProductFormPage() {
         <CropModal
           image={cropTarget.url}
           onCropComplete={onCropComplete}
-          onCancel={() => setCropTarget(null)}
+          onCancel={advanceCropQueue}
         />
       )}
     </div>

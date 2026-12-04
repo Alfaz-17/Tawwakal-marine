@@ -9,14 +9,17 @@ import useSWR from 'swr';
 const fetcher = (url: string) => api.get(url).then(res => res.data);
 
 export default function AdminProductListPage() {
-  const { data: products = [], error: prodError, mutate: mutateProducts } = useSWR("/products", fetcher);
-  const { data: categories = [], error: catError } = useSWR("/categories", fetcher);
-  
+  const { data: productsData, error: prodError, mutate: mutateProducts } = useSWR("/products", fetcher);
+  const { data: categoriesData } = useSWR("/categories", fetcher);
+
+  const products = Array.isArray(productsData) ? productsData : [];
+  const categories = Array.isArray(categoriesData) ? categoriesData : [];
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
-  
-  const isLoading = !prodError && !products.length && products.length === 0; // Simple loading check
+
+  const isLoading = !prodError && productsData === undefined;
 
   const filteredProducts = products.filter((product: any) => {
     const term = searchTerm.toLowerCase();
@@ -34,10 +37,10 @@ export default function AdminProductListPage() {
 
   const handleToggleFeatured = async (product: any) => {
     try {
-      const updatedProduct = { ...product, featured: !product.featured };
-      await api.put(`/products/${product._id}`, updatedProduct);
+      const updatedFeatured = !product.featured;
+      await api.post(`/products/toggle/${product._id}`);
       mutateProducts();
-      setMessage({ type: 'success', text: `Product ${updatedProduct.featured ? 'marked as featured' : 'removed from featured'}.` });
+      setMessage({ type: 'success', text: `Product ${updatedFeatured ? 'marked as featured' : 'removed from featured'}.` });
     } catch (error) {
       console.error("Error toggling featured", error);
       setMessage({ type: 'error', text: 'Could not update. Please try again.' });
@@ -126,7 +129,7 @@ export default function AdminProductListPage() {
                   <td className="py-6 px-6">
                     <div className="flex items-center gap-6">
                        <div className="w-16 h-16 bg-muted relative border border-border shrink-0">
-                          <img src={product.image} alt={product.title} className="w-full h-full object-cover" />
+                          <img src={product.image || '/placeholder.svg'} alt={product.title} className="w-full h-full object-cover" />
                        </div>
                        <div>
                           <h4 className="font-bold text-primary uppercase tracking-tight text-sm mb-1">{product.title}</h4>
@@ -163,6 +166,13 @@ export default function AdminProductListPage() {
                   </td>
                 </tr>
               ))}
+              {filteredProducts.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-16 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                    No matching products found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

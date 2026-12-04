@@ -10,7 +10,7 @@ import TawakkalBackground from "@/components/TawakkalBackground"
 
 const DEFAULT_FOOTER_CATEGORIES = [
   { name: "PLC Systems & Modules", slug: "plc-systems" },
-  { name: "Variable Frequency Drives (VFD)", slug: "vfd-drives" },
+  { name: "Variable Frequency Drives (VFD)", slug: "vfd-inverters" },
   { name: "HMI & Operator Panels", slug: "hmi-panels" },
   { name: "Engine Room Controls & AMS", slug: "engine-room-controls" },
   { name: "Bridge Navigation & Telecom", slug: "bridge-navigation" },

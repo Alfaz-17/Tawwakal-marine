@@ -28,7 +28,7 @@ const CategorySchema = new Schema({
 }, { timestamps: true });
 
 CategorySchema.pre('save', function(this: any) {
-  if (this.isModified('name') && (!this.slug || this.isNew)) {
+  if (!this.slug && this.name) {
     this.slug = this.name
       .toLowerCase()
       .trim()
@@ -106,7 +106,7 @@ ProductSchema.index({ featured: 1, createdAt: -1 });
 ProductSchema.index({ createdAt: -1 });
 
 const preSaveProduct = function(this: any) {
-  if (this.isModified('title') && (!this.slug || this.isNew)) {
+  if (!this.slug && this.title) {
     this.slug = this.title
       .toLowerCase()
       .trim()
@@ -137,7 +137,7 @@ const BlogSchema = new Schema({
 }, { timestamps: true });
 
 const preSaveBlog = function(this: any) {
-  if (this.isModified('title') && (!this.slug || this.isNew)) {
+  if (!this.slug && this.title) {
     this.slug = this.title
       .toLowerCase()
       .trim()
@@ -151,10 +151,10 @@ BlogSchema.pre('save', preSaveBlog);
 export const Blog = models?.Blog || model('Blog', BlogSchema);
 
 const OrderItemSchema = new Schema({
-  product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+  product: { type: Schema.Types.ObjectId, ref: 'Product', required: false },
   productTitle: { type: String, required: true },
   partNumber: { type: String },
-  quantity: { type: Number, required: true, default: 1 }
+  quantity: { type: Number, required: true, default: 1, min: 1 }
 });
 
 const OrderSchema = new Schema({
@@ -174,7 +174,7 @@ const OrderSchema = new Schema({
   items: [OrderItemSchema],
   status: { 
     type: String, 
-    enum: ['pending', 'confirmed', 'completed', 'cancelled'],
+    enum: ['pending', 'quoted', 'confirmed', 'completed', 'cancelled'],
     default: 'pending'
   },
   notes: { type: String }

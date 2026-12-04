@@ -40,10 +40,10 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.title,
-    "image": allImages.length > 0 ? allImages : [`https://tawwakalautomation.com/placeholder.jpg`],
+    "image": allImages.length > 0 ? allImages : [`https://tawwakalautomation.com/og-image.png`],
     "description": product.description || `${product.title} - ${categoryName} supplied by Tawwakal Automation.`,
-    "sku": product.sku || `TA-${slug.toUpperCase().slice(0, 20)}`,
-    "mpn": product.mpn || product.sku || (product as any).partNumber || slug,
+    "sku": product.sku || (product as any).partNumber || `TA-${slug.toUpperCase().slice(0, 20)}`,
+    "mpn": product.mpn || (product as any).partNumber || product.sku || (product as any).modelNumber || slug,
     "category": categoryName,
     "url": `https://tawwakalautomation.com/product/${slug}`,
   };
@@ -55,17 +55,20 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
     };
   }
 
+  const resolvedItemCondition =
+    product.condition === 'new' || product.condition === 'brand-new-sealed' || product.condition === 'new-open-box'
+      ? "https://schema.org/NewCondition"
+      : product.condition === 'refurbished' || product.condition === 'refurbished-tested' || product.condition === 'reconditioned'
+        ? "https://schema.org/RefurbishedCondition"
+        : "https://schema.org/UsedCondition";
+
   const offerData: Record<string, any> = {
     "@type": "Offer",
     "url": `https://tawwakalautomation.com/product/${slug}`,
     "availability": product.availability === 'out-of-stock'
       ? "https://schema.org/OutOfStock"
       : "https://schema.org/InStock",
-    "itemCondition": product.condition === 'new' 
-      ? "https://schema.org/NewCondition" 
-      : product.condition === 'refurbished'
-        ? "https://schema.org/RefurbishedCondition"
-        : "https://schema.org/UsedCondition",
+    "itemCondition": resolvedItemCondition,
     "seller": {
       "@type": "Organization",
       "name": "Tawwakal Automation",

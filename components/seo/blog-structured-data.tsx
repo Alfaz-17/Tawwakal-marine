@@ -12,11 +12,15 @@ type BlogStructuredDataProps = {
 };
 
 export default function BlogStructuredData({ blog, slug }: BlogStructuredDataProps) {
+  const imageUrl = blog.image
+    ? (blog.image.startsWith('http') ? blog.image : `https://tawwakalautomation.com${blog.image}`)
+    : 'https://tawwakalautomation.com/og-image.png';
+
   const articleData = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": blog.title,
-    "image": [blog.image],
+    "image": [imageUrl],
     "datePublished": blog.date,
     "author": [{
         "@type": "Organization",

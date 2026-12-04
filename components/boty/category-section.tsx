@@ -25,23 +25,33 @@ const CORE_SECTORS = [
 
 const DEFAULT_CATEGORIES: CategoryItem[] = [
   { name: "PLC Systems & Modules", slug: "plc-systems", coreCategory: "Industrial Automation", image: "/categories/plc-systems.webp" },
-  { name: "Variable Frequency Drives (VFD)", slug: "vfd-drives", coreCategory: "Industrial Automation", image: "/categories/vfd-drives.webp" },
-  { name: "HMI & Operator Panels", slug: "hmi-panels", coreCategory: "Industrial Automation", image: "/categories/hmi-panels.webp" },
+  { name: "VFD & Inverters", slug: "vfd-inverters", coreCategory: "Industrial Automation", image: "/categories/vfd.webp" },
+  { name: "HMI Touch Panels & Displays", slug: "hmi-panels", coreCategory: "Industrial Automation", image: "/categories/hmi.webp" },
   { name: "Engine Room Controls & AMS", slug: "engine-room-controls", coreCategory: "Marine Automation", image: "/categories/marine-automation.webp" },
   { name: "Bridge Navigation & Telecom", slug: "bridge-navigation", coreCategory: "Marine Automation", image: "/categories/telecom-and-communication.webp" },
   { name: "Marine Radar Systems", slug: "marine-radar", coreCategory: "Marine Automation", image: "/categories/radar.webp" },
   { name: "Oil Mist Detectors (OMD)", slug: "oil-mist-detectors", coreCategory: "Marine Automation", image: "/categories/oil-mist-detector.webp" },
-  { name: "Circuit Breakers & Switchgear", slug: "circuit-breakers", coreCategory: "Industrial Automation", image: "/categories/circuit-breakers.webp" },
+  { name: "Circuit Breakers & Switchgear", slug: "circuit-breakers", coreCategory: "Industrial Automation", image: "/categories/circuit-breaker.webp" },
   { name: "Pressure & Level Transmitters", slug: "transmitters", coreCategory: "Marine Automation", image: "/categories/transmitter.webp" },
   { name: "Control Valves & Actuators", slug: "control-valves", coreCategory: "Marine Automation", image: "/categories/control-valve.webp" },
 ]
 
-export function CategorySection() {
-  const [categories, setCategories] = useState<CategoryItem[]>(DEFAULT_CATEGORIES)
-  const [loading, setLoading] = useState(false)
+function resolveCategoryImage(image?: string): string {
+  if (!image) return "/categories/plc-systems.webp"
+  if (image.startsWith("/categories/")) {
+    return image.replace(/\.png$/i, ".webp")
+  }
+  return image
+}
+
+export function CategorySection({ initialCategories }: { initialCategories?: CategoryItem[] }) {
+  const [categories, setCategories] = useState<CategoryItem[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : DEFAULT_CATEGORIES
+  )
   const [selectedSector, setSelectedSector] = useState("All")
 
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) return
     const fetchCategories = async () => {
       try {
         const res = await api.get("/categories")
@@ -50,12 +60,10 @@ export function CategorySection() {
         }
       } catch (err) {
         console.error("Failed to load categories:", err)
-      } finally {
-        setLoading(false)
       }
     }
     fetchCategories()
-  }, [])
+  }, [initialCategories])
 
   const displayList = selectedSector === "All"
     ? categories
@@ -137,7 +145,7 @@ export function CategorySection() {
                     {/* Cardless Image Container */}
                     <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full bg-white border-2 border-[#CBD5E1] shadow-[0_3px_12px_rgba(6,29,69,0.06)] p-2 sm:p-3 flex items-center justify-center relative overflow-hidden transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_10px_26px_rgba(0,149,168,0.22)] group-hover:border-[#0095A8]">
                       <Image
-                        src={(cat.image || "/categories/plc-systems.webp").replace(/\.png$/, '.webp')}
+                        src={resolveCategoryImage(cat.image)}
                         alt={cat.name}
                         fill
                         loading={index < 8 ? "eager" : "lazy"}
@@ -172,7 +180,7 @@ export function CategorySection() {
             href="/products"
             className="rounded-full bg-[#0B153B] hover:bg-[#008C95] text-white px-5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-2xs inline-flex items-center gap-1.5 sm:gap-2"
           >
-            <span>Explore All 52 Categories</span>
+            <span>Explore All {categories.length > 10 ? `${categories.length} Categories` : 'Categories'}</span>
             <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Link>
         </div>

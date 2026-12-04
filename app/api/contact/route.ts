@@ -3,10 +3,19 @@ import { sendContactEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
-    const { name, email, phone, company, message } = await req.json();
+    const body = await req.json();
+    const name = String(body.name || '').trim();
+    const email = String(body.email || '').trim();
+    const phone = body.phone ? String(body.phone).trim() : '';
+    const company = body.company ? String(body.company).trim() : '';
+    const message = String(body.message || '').trim();
 
     if (!name || !email || !message) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+      return NextResponse.json({ error: 'Name, email, and requirement message are required' }, { status: 400 });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: 'Please provide a valid email address' }, { status: 400 });
     }
 
     const emailResult = await sendContactEmail({
@@ -14,13 +23,15 @@ export async function POST(req: Request) {
       email,
       phone,
       company,
-      message
+      message,
     });
 
     if (!emailResult.success) {
       console.error('Failed to send contact email:', emailResult.error);
-      // We still return success to the user as the message is logged, 
-      // but ideally we should have a fallback or notify admin of failure.
+      return NextResponse.json(
+        { error: 'Unable to dispatch enquiry email right now. Please contact sales@tawwakalautomation.com or WhatsApp +91 6356547827.' },
+        { status: 503 }
+      );
     }
 
     return NextResponse.json({ message: 'Enquiry sent successfully' });

@@ -26,13 +26,16 @@ export default function ItemListStructuredData({ products, listName, listUrl }: 
     "name": listName || "Marine & Industrial Equipment Inventory",
     "url": listUrl || "https://tawwakalautomation.com/products",
     "numberOfItems": products.length,
-    "itemListElement": products.slice(0, 30).map((product, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "name": product.title,
-      "url": `https://tawwakalautomation.com/product/${product.slug || product._id}`,
-      "image": product.image?.startsWith('http') ? product.image : `https://tawwakalautomation.com${product.image}`,
-    })),
+    "itemListElement": products.slice(0, 30).map((product, index) => {
+      const img = product.image || '/og-image.png';
+      return {
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": product.title,
+        "url": `https://tawwakalautomation.com/product/${product.slug || product._id}`,
+        "image": img.startsWith('http') ? img : `https://tawwakalautomation.com${img}`,
+      };
+    }),
   };
 
   return (

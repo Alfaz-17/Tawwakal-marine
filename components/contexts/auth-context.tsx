@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '@/lib/api';
+import api, { clearClientApiCache } from '@/lib/api';
 
 interface AuthContextType {
   user: any;
@@ -31,10 +31,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const checkAuth = async () => {
     try {
-      const response = await api.get('/auth/me');
+      const response = await api.get('/auth/me', { bypassCache: true });
       setUser(response.data.user);
-    } catch (error) {
-      console.log('Backend server not available - running in demo mode', error);
+    } catch {
       setUser(null);
     } finally {
       setLoading(false);
@@ -45,27 +44,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const response = await api.post('/auth/login', { email, password });
 
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+      if (response.data?.token) {
+        localStorage.setItem("token", response.data.token);
+      }
+      if (response.data?.user) {
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+      }
 
+      clearClientApiCache();
       setUser(response.data.user);
 
       return { success: true };
     } catch (error: any) {
-      return { 
-        success: false, 
-        error: error.response?.data?.message || 'Login failed' 
+      return {
+        success: false,
+        error: error.response?.data?.error || error.response?.data?.message || 'Invalid credentials'
       };
     }
   };
 
   const logout = async () => {
     try {
-      localStorage.removeItem("token");
-      setUser(null);
+      await api.post('/auth/logout');
     } catch (error) {
-      console.log('Logout error');
+      console.error('Logout error:', error);
     } finally {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+      }
+      clearClientApiCache();
       setUser(null);
     }
   };

@@ -77,8 +77,12 @@ export default function AdminBlogListPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
          {filteredBlogs.map((blog, idx) => (
             <div key={blog._id} className="bg-white border border-border flex flex-col group h-full">
-               <div className="aspect-[16/10] relative overflow-hidden bg-muted">
-                  <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
+               <div className="aspect-[16/10] relative overflow-hidden bg-muted flex items-center justify-center">
+                  {blog.image ? (
+                    <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <FileText className="w-8 h-8 text-muted-foreground/40" />
+                  )}
                   <div className="absolute top-4 left-4 flex gap-2">
                      <span className="px-2 py-1 bg-primary text-white text-[8px] font-bold uppercase tracking-widest">{new Date(blog.date).toLocaleDateString()}</span>
                   </div>
@@ -102,6 +106,11 @@ export default function AdminBlogListPage() {
                </div>
             </div>
          ))}
+         {filteredBlogs.length === 0 && (
+           <div className="col-span-full py-16 bg-white border border-dashed border-border text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+             No blog posts found.
+           </div>
+         )}
       </div>
     </div>
   );

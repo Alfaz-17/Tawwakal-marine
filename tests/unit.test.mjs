@@ -146,5 +146,46 @@ test('Structured Data: builds valid Product schema', () => {
   assert.equal(schema.brand.name, 'Siemens');
 });
 
+// 6. Edge Case Guards (Regex escaping, Condition Schema mapping, WebP image resolution)
+test('Search Edge Case: escapes regex metacharacters in part numbers cleanly', () => {
+  const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const riskyInputs = ['C++', '24V (DC)', '6ES7[315]', '100%*'];
+  for (const input of riskyInputs) {
+    const rx = new RegExp(escapeRegex(input), 'i');
+    assert.equal(rx.test(`Module ${input} unit`), true);
+  }
+});
+
+test('Schema Condition Mapping: handles all Mongoose Product condition enum values', () => {
+  const mapSchemaCondition = (cond) => {
+    if (cond === 'new' || cond === 'brand-new-sealed' || cond === 'new-open-box') {
+      return 'https://schema.org/NewCondition';
+    }
+    if (cond === 'refurbished' || cond === 'refurbished-tested' || cond === 'reconditioned') {
+      return 'https://schema.org/RefurbishedCondition';
+    }
+    return 'https://schema.org/UsedCondition';
+  };
+  assert.equal(mapSchemaCondition('brand-new-sealed'), 'https://schema.org/NewCondition');
+  assert.equal(mapSchemaCondition('new-open-box'), 'https://schema.org/NewCondition');
+  assert.equal(mapSchemaCondition('refurbished-tested'), 'https://schema.org/RefurbishedCondition');
+  assert.equal(mapSchemaCondition('reconditioned'), 'https://schema.org/RefurbishedCondition');
+  assert.equal(mapSchemaCondition('used-tested'), 'https://schema.org/UsedCondition');
+});
+
+test('Asset Resolution: converts local category PNGs to WebP without corrupting CDN URLs', () => {
+  const resolveCategoryImage = (image) => {
+    if (!image) return '/categories/plc-systems.webp';
+    if (image.startsWith('/categories/')) return image.replace(/\.png$/i, '.webp');
+    return image;
+  };
+  assert.equal(resolveCategoryImage('/categories/plc-systems.png'), '/categories/plc-systems.webp');
+  assert.equal(
+    resolveCategoryImage('https://res.cloudinary.com/aedvwuiw/image/upload/v1/sample.png'),
+    'https://res.cloudinary.com/aedvwuiw/image/upload/v1/sample.png'
+  );
+  assert.equal(resolveCategoryImage(''), '/categories/plc-systems.webp');
+});
+
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

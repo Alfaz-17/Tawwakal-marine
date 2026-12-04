@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/db';
 import { Product } from '@/lib/models';
+import { getSession } from '@/lib/auth';
 
 export async function GET() {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectToDatabase();
     
     // The broken URL to find
@@ -22,8 +28,8 @@ export async function GET() {
       modifiedCount: result.modifiedCount,
       matchedCount: result.matchedCount 
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Fix DB error:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
   }
 }

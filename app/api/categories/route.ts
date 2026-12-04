@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
 import { Category } from '@/lib/models';
 import { getSession } from '@/lib/auth';
@@ -62,6 +63,8 @@ export async function POST(req: Request) {
     const body = await req.json();
     const category = await Category.create(body);
     invalidateCache('categories');
+    revalidatePath('/');
+    revalidatePath('/products');
     return NextResponse.json(category);
   } catch (error: any) {
     console.error('Categories POST error:', error);

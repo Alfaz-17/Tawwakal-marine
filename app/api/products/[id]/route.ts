@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
-import connectToDatabase from '@/lib/db';
-import { Product } from '@/lib/models';
-import { getSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
+import connectToDatabase from '@/lib/db';
+import { Product, Brand } from '@/lib/models';
+import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export async function GET(
   req: Request,
@@ -24,19 +28,19 @@ export async function GET(
     }
 
     await connectToDatabase();
-    
+
     let product;
     if (isValidObjectId(id)) {
       product = await Product.findById(id).populate('category').populate('brand').lean();
     } else {
       product = await Product.findOne({ slug: id }).populate('category').populate('brand').lean();
     }
-    
+
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    setCache(cacheKey, product, 180); // 3 minutes
+    setCache(cacheKey, product, 180);
 
     return NextResponse.json(product, {
       headers: {
@@ -62,7 +66,7 @@ export async function DELETE(
 
     const { id } = await params;
     await connectToDatabase();
-    
+
     let deletedProduct;
     if (isValidObjectId(id)) {
       deletedProduct = await Product.findByIdAndDelete(id);
@@ -77,8 +81,9 @@ export async function DELETE(
     invalidateCache('product');
     invalidateCache('products');
 
-    // Revalidate paths for SEO
+    revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/brands');
     revalidatePath(`/product/${deletedProduct.slug || id}`);
 
     return NextResponse.json({ message: 'Product deleted successfully' });
@@ -101,12 +106,22 @@ export async function PUT(
     const { id } = await params;
     await connectToDatabase();
     const body = await req.json();
-    
+
+    // Auto-resolve Brand ObjectId if brandName is provided
+    if (body.brandName) {
+      const matchedBrand = await Brand.findOne({
+        name: new RegExp(`^${escapeRegex(String(body.brandName).trim())}$`, 'i'),
+      }).select('_id').lean() as any;
+      if (matchedBrand) {
+        body.brand = matchedBrand._id;
+      }
+    }
+
     let updatedProduct;
     if (isValidObjectId(id)) {
-      updatedProduct = await Product.findByIdAndUpdate(id, body, { new: true });
+      updatedProduct = await Product.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     } else {
-      updatedProduct = await Product.findOneAndUpdate({ slug: id }, body, { new: true });
+      updatedProduct = await Product.findOneAndUpdate({ slug: id }, body, { new: true, runValidators: true });
     }
 
     if (!updatedProduct) {
@@ -116,13 +131,17 @@ export async function PUT(
     invalidateCache('product');
     invalidateCache('products');
 
-    // Revalidate paths for SEO
+    revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/brands');
     revalidatePath(`/product/${updatedProduct.slug || id}`);
 
     return NextResponse.json(updatedProduct);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Product PUT error:', error);
+    if (error?.name === 'ValidationError' || error?.code === 11000) {
+      return NextResponse.json({ error: error.message || 'Invalid product update' }, { status: 400 });
+    }
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

@@ -25,7 +25,8 @@ export async function GET() {
       const slug = p.slug || p._id.toString()
       const brandName = p.brandName || p.brand?.name || 'Tawwakal Automation'
       const categoryName = p.category?.name || 'Marine Equipment'
-      const imageUrl = p.image?.startsWith('http') ? p.image : `${baseUrl}${p.image}`
+      const rawImage = p.image || '/og-image.png'
+      const imageUrl = rawImage.startsWith('http') ? rawImage : `${baseUrl}${rawImage}`
       const description = p.description
         ? escapeXml(p.description.substring(0, 5000))
         : escapeXml(`${p.title} - ${categoryName} supplied by Tawwakal Automation.`)
@@ -34,7 +35,12 @@ export async function GET() {
       if (p.availability === 'out-of-stock') availability = 'out_of_stock'
       else if (p.availability === 'on-demand') availability = 'preorder'
 
-      const condition = p.condition === 'new' ? 'new' : p.condition === 'refurbished' ? 'refurbished' : 'used'
+      const condition =
+        p.condition === 'new' || p.condition === 'brand-new-sealed' || p.condition === 'new-open-box'
+          ? 'new'
+          : p.condition === 'refurbished' || p.condition === 'refurbished-tested' || p.condition === 'reconditioned'
+            ? 'refurbished'
+            : 'used'
 
       xml += `    <item>
       <g:id>${escapeXml(p._id.toString())}</g:id>
@@ -46,6 +52,7 @@ export async function GET() {
 
       if (p.images && Array.isArray(p.images)) {
         for (const additionalImg of p.images.slice(0, 10)) {
+          if (!additionalImg) continue
           const addUrl = additionalImg.startsWith('http') ? additionalImg : `${baseUrl}${additionalImg}`
           xml += `      <g:additional_image_link>${escapeXml(addUrl)}</g:additional_image_link>\n`
         }
@@ -61,8 +68,9 @@ export async function GET() {
         xml += `      <g:price>${p.price.toFixed(2)} USD</g:price>\n`
       }
 
-      if (p.sku) {
-        xml += `      <g:mpn>${escapeXml(p.sku)}</g:mpn>\n`
+      const mpnValue = p.partNumber || p.sku || p.modelNumber
+      if (mpnValue) {
+        xml += `      <g:mpn>${escapeXml(mpnValue)}</g:mpn>\n`
       }
 
       xml += `      <g:product_type>${escapeXml(categoryName)}</g:product_type>

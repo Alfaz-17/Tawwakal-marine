@@ -19,14 +19,19 @@ export default function AdminProductEditPage() {
 
   const [formData, setFormData] = useState({
     title: '',
+    slug: '',
     description: '',
     partNumber: '',
     modelNumber: '',
+    sku: '',
     brandName: '',
     coreCategory: '',
     category: '',
     condition: 'refurbished-tested',
     division: 'both',
+    availability: 'in-stock',
+    metaTitle: '',
+    metaDescription: '',
     testingStatus: '100% Bench & I/O Tested with Video Verification',
     warranty: '12 Months Technical Warranty',
     originLocation: 'Bhavnagar / Alang Stock Hub',
@@ -61,8 +66,9 @@ export default function AdminProductEditPage() {
   const [bgProcessingIndex, setBgProcessingIndex] = useState<{type: 'main' | 'gallery-existing' | 'gallery-new', index?: number} | null>(null);
   const [bgStatus, setBgStatus] = useState('');
 
-  // Cropping state
+  // Cropping state & queue for multiple gallery uploads
   const [cropTarget, setCropTarget] = useState<{ type: 'main' | 'gallery-existing' | 'gallery-new', index?: number, url: string } | null>(null);
+  const [cropQueue, setCropQueue] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -76,14 +82,19 @@ export default function AdminProductEditPage() {
         const prod = prodRes.data;
         setFormData({
           title: prod.title || '',
+          slug: prod.slug || '',
           description: prod.description || '',
           partNumber: prod.partNumber || '',
           modelNumber: prod.modelNumber || '',
+          sku: prod.sku || '',
           brandName: prod.brandName || prod.brand?.name || '',
           coreCategory: prod.coreCategory || prod.category?.coreCategory || '',
           category: prod.category?._id || prod.category || '',
           condition: prod.condition || 'refurbished-tested',
           division: prod.division || 'both',
+          availability: prod.availability || 'in-stock',
+          metaTitle: prod.metaTitle || '',
+          metaDescription: prod.metaDescription || '',
           testingStatus: prod.testingStatus || '100% Bench & I/O Tested with Video Verification',
           warranty: prod.warranty || '12 Months Technical Warranty',
           originLocation: prod.originLocation || 'Bhavnagar / Alang Stock Hub',
@@ -177,10 +188,26 @@ export default function AdminProductEditPage() {
 
   const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    files.forEach(file => {
-      const objectUrl = URL.createObjectURL(file);
-      setCropTarget({ type: 'gallery-new', url: objectUrl });
-    });
+    if (files.length === 0) return;
+    const urls = files.map(file => URL.createObjectURL(file));
+    const [first, ...rest] = urls;
+    if (!cropTarget) {
+      setCropTarget({ type: 'gallery-new', url: first });
+      setCropQueue(prev => [...prev, ...rest]);
+    } else {
+      setCropQueue(prev => [...prev, ...urls]);
+    }
+    e.target.value = '';
+  };
+
+  const advanceCropQueue = () => {
+    if (cropQueue.length > 0) {
+      const [nextUrl, ...remaining] = cropQueue;
+      setCropQueue(remaining);
+      setCropTarget({ type: 'gallery-new', url: nextUrl });
+    } else {
+      setCropTarget(null);
+    }
   };
 
   const onCropComplete = async (croppedFile: File) => {
@@ -197,11 +224,14 @@ export default function AdminProductEditPage() {
       setExistingImages(prev => prev.filter((_, i) => i !== targetIndex));
       setImagesFile(prev => [...prev, croppedFile]);
       setImagePreviews(prev => [...prev, URL.createObjectURL(croppedFile)]);
+    } else if (targetIndex !== undefined) {
+      setImagesFile(prev => prev.map((f, i) => (i === targetIndex ? croppedFile : f)));
+      setImagePreviews(prev => prev.map((p, i) => (i === targetIndex ? URL.createObjectURL(croppedFile) : p)));
     } else {
       setImagesFile(prev => [...prev, croppedFile]);
       setImagePreviews(prev => [...prev, URL.createObjectURL(croppedFile)]);
     }
-    setCropTarget(null);
+    advanceCropQueue();
   };
 
   const handleRemoveExistingSecondary = (index: number) => {
@@ -325,8 +355,6 @@ export default function AdminProductEditPage() {
       
       setIsUploading(false);
 
-      setIsUploading(false);
-
       const payload = {
         ...formData,
         category: formData.category || undefined,
@@ -337,11 +365,11 @@ export default function AdminProductEditPage() {
       await api.put(`/products/${id}`, payload);
 
       setMessage({ type: "success", text: "Product updated successfully." });
-      setTimeout(() => router.push('/admin/products'), 2000);
+      setTimeout(() => router.push('/admin/products'), 1500);
       
     } catch (error: any) {
       console.error("Error updating product:", error);
-      setMessage({ type: "error", text: error.response?.data?.message || "Failed to update product. Please try again." });
+      setMessage({ type: "error", text: error.response?.data?.error || error.response?.data?.message || "Failed to update product. Please try again." });
     } finally {
       setIsSaving(false);
       setIsUploading(false);
@@ -519,6 +547,67 @@ export default function AdminProductEditPage() {
                     <option value="industrial-automation">Industrial Automation Only</option>
                     <option value="marine-automation">Marine Automation Only</option>
                   </select>
+                </div>
+             </div>
+
+             {/* Availability & SKU */}
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Stock Availability</label>
+                  <select
+                    name="availability"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
+                    value={formData.availability}
+                    onChange={handleChange}
+                  >
+                    <option value="in-stock">In Stock</option>
+                    <option value="on-demand">On Demand</option>
+                    <option value="out-of-stock">Out of Stock (Lead Time on Request)</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">SKU</label>
+                  <input
+                    name="sku"
+                    placeholder="e.g. SMP-001"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                    value={formData.sku}
+                    onChange={handleChange}
+                  />
+                </div>
+             </div>
+
+             {/* SEO Slug & Meta */}
+             <div className="space-y-4 pt-2 border-t border-border">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">URL Slug</label>
+                  <input
+                    name="slug"
+                    placeholder="product-url-slug"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                    value={formData.slug}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Meta Title (SEO)</label>
+                  <input
+                    name="metaTitle"
+                    placeholder="Custom SEO title"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                    value={formData.metaTitle}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Meta Description (SEO)</label>
+                  <textarea
+                    name="metaDescription"
+                    placeholder="Short search summary (max 160 chars)"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs h-20"
+                    value={formData.metaDescription}
+                    onChange={handleChange}
+                  />
                 </div>
              </div>
 
@@ -735,7 +824,7 @@ export default function AdminProductEditPage() {
         <CropModal
           image={cropTarget.url}
           onCropComplete={onCropComplete}
-          onCancel={() => setCropTarget(null)}
+          onCancel={advanceCropQueue}
         />
       )}
     </div>

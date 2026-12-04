@@ -80,7 +80,7 @@ const CropModal: React.FC<CropModalProps> = ({
               </div>
               <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Crop Image</h2>
             </div>
-            <button onClick={onCancel} className="text-muted-foreground hover:text-red-600 transition-colors">
+            <button type="button" onClick={onCancel} className="text-muted-foreground hover:text-red-600 transition-colors">
               <X className="w-6 h-6" />
             </button>
           </div>
@@ -91,6 +91,7 @@ const CropModal: React.FC<CropModalProps> = ({
             {ASPECT_RATIOS.map((ratio) => (
               <button
                 key={ratio.label}
+                type="button"
                 onClick={() => setAspect(ratio.value)}
                 className={`px-4 py-2 text-[8px] font-bold uppercase tracking-widest transition-all shrink-0 ${
                   aspect === ratio.value 
@@ -134,12 +135,14 @@ const CropModal: React.FC<CropModalProps> = ({
             
             <div className="flex gap-4">
               <button
+                type="button"
                 onClick={onCancel}
                 className="flex-1 py-4 border border-border text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/10 transition-colors"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleCrop}
                 disabled={isCropping}
                 className="flex-1 py-4 bg-primary text-white text-[10px] font-bold uppercase tracking-widest hover:bg-accent transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"

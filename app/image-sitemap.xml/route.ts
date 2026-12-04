@@ -45,6 +45,7 @@ export async function GET() {
       <image:loc>${escapeXml(imgUrl)}</image:loc>
       <image:title>${escapeXml(imageTitle)}</image:title>
       <image:caption>${escapeXml(imageCaption)}</image:caption>
+      <image:geo_location>Bhavnagar, Gujarat, India</image:geo_location>
     </image:image>
 `
         }

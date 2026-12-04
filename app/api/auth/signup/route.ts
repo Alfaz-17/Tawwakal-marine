@@ -3,12 +3,23 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import connectToDatabase from '@/lib/db';
 import { User } from '@/lib/models';
-import { signToken } from '@/lib/auth';
+import { signToken, getSession } from '@/lib/auth';
 import { cookies } from 'next/headers';
 
 export async function POST(req: Request) {
   try {
     await connectToDatabase();
+
+    // Only allow creating additional admin accounts when authenticated,
+    // or during initial bootstrap when zero users exist in the database.
+    const existingCount = await User.countDocuments();
+    if (existingCount > 0) {
+      const session = await getSession();
+      if (!session) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+    }
+
     const { name, email, password } = await req.json();
 
     if (!name || !email || !password) {

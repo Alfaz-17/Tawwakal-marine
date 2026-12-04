@@ -87,7 +87,28 @@ export default function StructuredData() {
         "opens": "09:00",
         "closes": "20:00"
       }
-    ]
+    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Marine & Industrial Automation Spares Catalog",
+      "itemListElement": [
+        {
+          "@type": "OfferCatalog",
+          "name": "PLC Systems, HMIs & VFD Drives",
+          "url": "https://tawwakalautomation.com/products?division=industrial-automation"
+        },
+        {
+          "@type": "OfferCatalog",
+          "name": "Marine Automation, Navigation & Engine Room Spares",
+          "url": "https://tawwakalautomation.com/products?division=marine-automation"
+        },
+        {
+          "@type": "OfferCatalog",
+          "name": "OEM Spare Parts by Manufacturer",
+          "url": "https://tawwakalautomation.com/brands"
+        }
+      ]
+    }
   };
 
   const websiteData = {

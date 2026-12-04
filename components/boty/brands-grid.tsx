@@ -24,10 +24,16 @@ const DEFAULT_BRANDS = [
   { name: "Sperry Marine", logo: "/brands/sperry.svg" },
 ];
 
-export function BrandGrid() {
-  const [brands, setBrands] = useState<{ name: string; logo: string }[]>(DEFAULT_BRANDS);
+export function BrandGrid({ initialBrands }: { initialBrands?: any[] }) {
+  const initialMapped = Array.isArray(initialBrands)
+    ? initialBrands.filter((b: any) => b?.logo).map((b: any) => ({ name: b.name || "Brand", logo: b.logo }))
+    : [];
+  const [brands, setBrands] = useState<{ name: string; logo: string }[]>(
+    initialMapped.length >= 4 ? initialMapped : DEFAULT_BRANDS
+  );
 
   useEffect(() => {
+    if (initialMapped.length >= 4) return;
     const fetchBrands = async () => {
       try {
         const res = await api.get("/brands");
@@ -48,7 +54,7 @@ export function BrandGrid() {
     };
 
     fetchBrands();
-  }, []);
+  }, [initialMapped.length]);
 
   // Duplicate for seamless 50% marquee loop
   const duplicatedBrands = [...brands, ...brands];

@@ -9,12 +9,19 @@ import { ProductCard } from "@/components/product-card"
 import { SectionDecorations } from "@/components/common/section-decorations"
 import TawakkalBackground from "@/components/TawakkalBackground"
 
-export function ProductGrid() {
-  const [products, setProducts] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+export function ProductGrid({ initialProducts, totalProductsCount }: { initialProducts?: any[]; totalProductsCount?: number }) {
+  const hasInitial = Array.isArray(initialProducts) && initialProducts.length > 0
+  const [products, setProducts] = useState<any[]>(hasInitial ? initialProducts.slice(0, 8) : [])
+  const [loading, setLoading] = useState(!hasInitial)
   const [activeTab, setActiveTab] = useState<"all" | "industrial" | "marine">("all")
 
   useEffect(() => {
+    if (activeTab === "all" && hasInitial) {
+      setProducts(initialProducts.slice(0, 8))
+      setLoading(false)
+      return
+    }
+
     let isMounted = true
     const fetchProducts = async () => {
       setLoading(true)
@@ -35,7 +42,7 @@ export function ProductGrid() {
     }
     fetchProducts()
     return () => { isMounted = false }
-  }, [activeTab])
+  }, [activeTab, hasInitial, initialProducts])
 
   return (
     <section className="ta-section py-8 sm:py-20 border-b border-[#CBD5E1]" id="featured">
@@ -125,7 +132,7 @@ export function ProductGrid() {
             href="/products"
             className="rounded-full bg-[#061D45] hover:bg-[#0095A8] text-white px-5 sm:px-7 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all duration-200 shadow-2xs inline-flex items-center gap-2"
           >
-            <span>Explore All 56 Verified Products</span>
+            <span>{totalProductsCount && totalProductsCount > 0 ? `Explore All ${totalProductsCount} Products` : 'Explore Full Catalog'}</span>
             <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Link>
         </div>

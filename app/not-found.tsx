@@ -56,7 +56,7 @@ export default function NotFound() {
             <Link href="/products?category=plc-systems" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
               <span>&rarr;</span> PLC Systems &amp; Modules
             </Link>
-            <Link href="/products?category=vfd-drives" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
+            <Link href="/products?category=vfd-inverters" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
               <span>&rarr;</span> Variable Frequency Drives
             </Link>
             <Link href="/products?category=marine-radar" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">

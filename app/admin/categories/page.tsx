@@ -10,11 +10,14 @@ const fetcher = (url: string) => api.get(url).then(res => res.data);
 
 const CORE_CATEGORIES = [
   'Industrial Automation',
-  'Marine Automation'
+  'Marine Automation',
+  'Electrical & Switchgear',
+  'Instrumentation & Sensors'
 ];
 
 export default function AdminCategoryPage() {
-  const { data: categories = [], error, mutate } = useSWR('/categories', fetcher);
+  const { data: categoriesData, error, mutate } = useSWR('/categories', fetcher);
+  const categories = Array.isArray(categoriesData) ? categoriesData : [];
   
   const [name, setName] = useState('');
   const [coreCategory, setCoreCategory] = useState(CORE_CATEGORIES[0]);
@@ -27,7 +30,7 @@ export default function AdminCategoryPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<any>({});
 
-  const isLoading = !error && !categories.length && categories.length === 0;
+  const isLoading = !error && categoriesData === undefined;
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +41,7 @@ export default function AdminCategoryPage() {
         name: name.trim(),
         coreCategory,
         division,
-        image: image.trim() || '/categories/plc-systems.png',
+        image: image.trim() || '/categories/plc-systems.webp',
         description: description.trim()
       });
       mutate();

@@ -1,12 +1,13 @@
 "use client"
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion"
-import Image from "next/image"
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, FileText, Check } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, Check } from "lucide-react";
 import api from "@/lib/api";
 
 export default function ContactFormSection() {
+  const searchParams = useSearchParams();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -15,7 +16,24 @@ export default function ContactFormSection() {
     message: "",
   });
 
+  useEffect(() => {
+    const partNumber = searchParams.get("partNumber");
+    const brand = searchParams.get("brand");
+    const quantity = searchParams.get("quantity");
+    const destination = searchParams.get("destination");
+    if (partNumber || brand || destination) {
+      const parts = [
+        partNumber ? `Part Number / Model: ${partNumber}` : "",
+        brand ? `Brand: ${brand}` : "",
+        quantity ? `Quantity: ${quantity}` : "",
+        destination ? `Delivery Port / City: ${destination}` : "",
+      ].filter(Boolean);
+      setFormData(prev => (prev.message ? prev : { ...prev, message: parts.join("\n") }));
+    }
+  }, [searchParams]);
+
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle"); 
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -27,6 +45,7 @@ export default function ContactFormSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
+    setErrorMsg("");
 
     try {
       const res = await api.post("/contact", formData);
@@ -36,8 +55,9 @@ export default function ContactFormSection() {
       } else {
         setStatus("error");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error sending message:", error);
+      setErrorMsg(error?.response?.data?.error || "");
       setStatus("error");
     }
   };
@@ -46,28 +66,27 @@ export default function ContactFormSection() {
     {
       icon: Mail,
       title: "Commercial & Sourcing Enquiries",
-      details: ["info@tawwakalautomation.com", "sales@tawwakalautomation.com"],
-      action: "mailto:info@tawwakalautomation.com",
+      details: ["sales@tawwakalautomation.com"],
+      action: "mailto:sales@tawwakalautomation.com",
     },
     {
       icon: Phone,
-      title: "Technical Sourcing Desk",
-      details: ["+971 XX XXX XXXX (Primary Operations)"],
-      action: null,
+      title: "Sales & Technical Desk",
+      details: ["+91 6356547827 (Call / WhatsApp)"],
+      action: "tel:+916356547827",
     },
     {
       icon: MapPin,
       title: "Operating Location",
-      details: ["Marine & Industrial Procurement Hub"],
+      details: ["Bhavnagar, Gujarat, India · Worldwide Delivery"],
       action: null,
     },
     {
       icon: Clock,
       title: "Enquiry Response Hours",
       details: [
-        "Monday – Friday: 08:00 – 18:00",
-        "Saturday: 09:00 – 14:00",
-        "Urgent vessel enquiries: Monitored continuously",
+        "Monday – Saturday: 09:00 – 20:00 IST",
+        "Urgent vessel enquiries: Monitored 24/7 via WhatsApp",
       ],
       action: null,
     },
@@ -235,7 +254,7 @@ export default function ContactFormSection() {
                         value={formData.phone}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 border border-[#E2E8F0] focus:border-[#008C95] outline-none bg-[#FAF8F5]/50 focus:bg-white text-xs rounded-xl transition-colors"
-                        placeholder="+971 XX XXX XXXX"
+                        placeholder="+91 / International Number"
                       />
                     </div>
                     <div className="space-y-1">
@@ -282,7 +301,7 @@ export default function ContactFormSection() {
 
                   {status === "error" && (
                     <p className="text-red-600 font-medium text-center text-xs mt-2">
-                      Submission could not be completed. Please verify your connection or email us directly at info@tawwakalautomation.com.
+                      {errorMsg || "Submission could not be completed. Please email us directly at sales@tawwakalautomation.com or WhatsApp +91 6356547827."}
                     </p>
                   )}
                 </form>
