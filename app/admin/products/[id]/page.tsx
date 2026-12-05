@@ -490,8 +490,9 @@ export default function AdminProductEditPage() {
                     onChange={(e) => setSelectedCoreFilter(e.target.value)}
                   >
                     <option value="All">All Sectors ({categories.length} categories)</option>
-                    <option value="Industrial Automation">Industrial Automation</option>
                     <option value="Marine Automation">Marine Automation</option>
+                    <option value="Industrial Automation">Industrial Automation</option>
+                    <option value="Marine & Industrial Automation">Marine &amp; Industrial Automation</option>
                   </select>
                 </div>
 
@@ -514,7 +515,11 @@ export default function AdminProductEditPage() {
                   >
                     <option value="">Select Subcategory</option>
                     {categories
-                      .filter(cat => selectedCoreFilter === 'All' || cat.coreCategory === selectedCoreFilter)
+                      .filter(cat =>
+                        selectedCoreFilter === 'All' ||
+                        cat.coreCategory === selectedCoreFilter ||
+                        (selectedCoreFilter !== 'Marine & Industrial Automation' && cat.coreCategory === 'Marine & Industrial Automation')
+                      )
                       .map(cat => (
                         <option key={cat._id} value={cat._id}>
                           {cat.name} {cat.coreCategory ? `[${cat.coreCategory}]` : ''}
@@ -550,9 +555,9 @@ export default function AdminProductEditPage() {
                     value={formData.division}
                     onChange={handleChange}
                   >
-                    <option value="both">Both (Industrial &amp; Marine)</option>
-                    <option value="industrial-automation">Industrial Automation Only</option>
+                    <option value="both">Marine &amp; Industrial Automation (Fits Both)</option>
                     <option value="marine-automation">Marine Automation Only</option>
+                    <option value="industrial-automation">Industrial Automation Only</option>
                   </select>
                 </div>
              </div>

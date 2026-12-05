@@ -147,7 +147,12 @@ export function exportProductsToCsv(products: any[]): string {
     p.brandName || p.brand?.name || '',
     p.category?.slug || '',
     p.coreCategory || p.category?.coreCategory || '',
-    p.division || 'both',
+    p.division ||
+      (p.coreCategory === 'Marine Automation'
+        ? 'marine-automation'
+        : p.coreCategory === 'Industrial Automation'
+          ? 'industrial-automation'
+          : 'both'),
     p.condition || 'used-tested',
     p.availability || 'on-demand',
     p.testingStatus || '',
@@ -292,6 +297,58 @@ function parseBooleanCell(raw: string): boolean | undefined {
   return undefined;
 }
 
+function normalizeCoreCategoryCell(rawCore: string, rawDivision: string): {
+  coreCategory?: string;
+  division?: CatalogueRowInput['division'];
+} {
+  const coreNorm = rawCore.trim().toLowerCase();
+  const divNorm = rawDivision.trim().toLowerCase().replace(/\s+/g, '-');
+
+  let division: CatalogueRowInput['division'] | undefined;
+  if (divNorm === 'marine-automation' || divNorm === 'marine' || divNorm === 'marine-automation-only') {
+    division = 'marine-automation';
+  } else if (divNorm === 'industrial-automation' || divNorm === 'industrial' || divNorm === 'industrial-automation-only') {
+    division = 'industrial-automation';
+  } else if (
+    divNorm === 'both' ||
+    divNorm === 'marine-&-industrial-automation' ||
+    divNorm === 'marine-and-industrial-automation' ||
+    divNorm === 'marine-&-industrial'
+  ) {
+    division = 'both';
+  }
+
+  let coreCategory: string | undefined;
+  if (
+    coreNorm === 'marine & industrial automation' ||
+    coreNorm === 'marine and industrial automation' ||
+    coreNorm === 'marine & industrial' ||
+    coreNorm === 'both'
+  ) {
+    coreCategory = 'Marine & Industrial Automation';
+  } else if (coreNorm === 'marine automation' || coreNorm === 'marine') {
+    coreCategory = 'Marine Automation';
+  } else if (coreNorm === 'industrial automation' || coreNorm === 'industrial') {
+    coreCategory = 'Industrial Automation';
+  } else if (rawCore.trim()) {
+    coreCategory = rawCore.trim();
+  }
+
+  if (!division && coreCategory) {
+    if (coreCategory === 'Marine Automation') division = 'marine-automation';
+    else if (coreCategory === 'Industrial Automation') division = 'industrial-automation';
+    else if (coreCategory === 'Marine & Industrial Automation') division = 'both';
+  }
+
+  if (!coreCategory && division) {
+    if (division === 'marine-automation') coreCategory = 'Marine Automation';
+    else if (division === 'industrial-automation') coreCategory = 'Industrial Automation';
+    else if (division === 'both') coreCategory = 'Marine & Industrial Automation';
+  }
+
+  return { coreCategory, division };
+}
+
 export function parseMasterCatalogueCsv(csvText: string): {
   rows: CatalogueRowInput[];
   errors: Array<{ line: number; message: string }>;
@@ -337,8 +394,9 @@ export function parseMasterCatalogueCsv(csvText: string): {
     const rawCondition = getCell(rawRow, 'condition').toLowerCase().replace(/\s+/g, '-');
     const condition = VALID_CONDITIONS.has(rawCondition) ? rawCondition : 'used-tested';
 
-    const rawDivision = getCell(rawRow, 'division').toLowerCase().replace(/\s+/g, '-');
-    const division = VALID_DIVISIONS.has(rawDivision) ? rawDivision : 'both';
+    const rawCore = getCell(rawRow, 'coreCategory', 'sector');
+    const rawDivision = getCell(rawRow, 'division');
+    const { coreCategory, division } = normalizeCoreCategoryCell(rawCore, rawDivision);
 
     const rawKeywords = getCell(rawRow, 'keywords', 'tags');
     const keywords = rawKeywords
@@ -356,7 +414,7 @@ export function parseMasterCatalogueCsv(csvText: string): {
       sku: getCell(rawRow, 'sku') || undefined,
       brandName: getCell(rawRow, 'brandName', 'brand', 'manufacturer') || undefined,
       categorySlug: getCell(rawRow, 'categorySlug', 'category') || undefined,
-      coreCategory: getCell(rawRow, 'coreCategory', 'sector') || undefined,
+      coreCategory,
       division,
       condition,
       availability,

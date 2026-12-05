@@ -18,8 +18,9 @@ interface CategoryItem {
 
 const CORE_SECTORS = [
   { id: "All", label: "All Sectors", icon: Layers },
+  { id: "Marine Automation", label: "Marine", icon: Anchor },
   { id: "Industrial Automation", label: "Industrial", icon: Cpu },
-  { id: "Marine Automation", label: "Marine", icon: Anchor }
+  { id: "Marine & Industrial Automation", label: "Marine & Industrial", icon: Layers },
 ]
 
 const DEFAULT_CATEGORIES: CategoryItem[] = [
@@ -66,7 +67,11 @@ export function CategorySection({ initialCategories }: { initialCategories?: Cat
 
   const displayList = selectedSector === "All"
     ? categories
-    : categories.filter(c => c.coreCategory === selectedSector)
+    : selectedSector === "Marine & Industrial Automation"
+      ? categories.filter(c => c.coreCategory === "Marine & Industrial Automation")
+      : categories.filter(
+          c => c.coreCategory === selectedSector || c.coreCategory === "Marine & Industrial Automation"
+        )
 
   // Duplicate items for infinite seamless marquee loop
   const marqueeItems = displayList.length > 0

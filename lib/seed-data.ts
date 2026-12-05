@@ -1,6 +1,7 @@
 export const CORE_CATEGORIES = [
+  'Marine Automation',
   'Industrial Automation',
-  'Marine Automation'
+  'Marine & Industrial Automation'
 ] as const;
 
 export const brands = [
@@ -18,11 +19,11 @@ export const brands = [
   { name: "Consilium", logo: "/brands/consilium.svg", description: "Salwico marine fire detection systems, gas alarms, and navigational sensors." },
   { name: "Sperry Marine", logo: "/brands/sperry.svg", description: "VisionMaster radar, gyrocompasses, and integrated bridge systems." },
   { name: "Rosemount", logo: "/brands/rosemount.svg", description: "Emerson marine pressure, level, and temperature transmitters." },
-  { name: "Alfa Laval", logo: "/brands/alfalaval.svg", description: "Centrifugal separators, plate heat exchangers, and marine fresh water generators." }
+  { name: "Alfa Laval", logo: "/brands/alfalaval.svg", description: "Purifier automation control systems, EPC controllers, and marine process telemetry." }
 ];
 
 export const categories = [
-  // ==================== INDUSTRIAL AUTOMATION (30 Dynamic Subcategories) ====================
+  // ==================== INDUSTRIAL AUTOMATION ====================
   { 
     name: "PLC Systems & CPU Modules", 
     slug: "plc-systems", 
@@ -40,24 +41,6 @@ export const categories = [
     displayOrder: 2, 
     image: "/categories/hmi.png", 
     description: "Industrial touch panels, display screens, and operator workstations (Pro-face, Siemens Comfort, Beijer)." 
-  },
-  { 
-    name: "VFD & Inverters", 
-    slug: "vfd-inverters", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 3, 
-    image: "/categories/vfd.png", 
-    description: "Variable frequency motor drives, high-torque inverters, and speed controllers." 
-  },
-  { 
-    name: "Industrial AC & DC Drives", 
-    slug: "ac-dc-drives", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 4, 
-    image: "/categories/drives.png", 
-    description: "Heavy-duty modular drives, ABB ACS800 series, and Sinamics drive systems." 
   },
   { 
     name: "Servo Drives & Amplifiers", 
@@ -78,15 +61,6 @@ export const categories = [
     description: "High-accuracy AC synchronous servo motors with optical feedback." 
   },
   { 
-    name: "Controllers & Control Units", 
-    slug: "controllers", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 7, 
-    image: "/categories/controller.png", 
-    description: "Process automation controllers, embedded controllers, and PID units." 
-  },
-  { 
     name: "I/O Modules & Expansion Racks", 
     slug: "io-modules", 
     coreCategory: "Industrial Automation", 
@@ -103,15 +77,6 @@ export const categories = [
     displayOrder: 9, 
     image: "/categories/circuit-breaker.png", 
     description: "Molded case (MCCB), vacuum, and air circuit breakers (Siemens, ABB, Schneider)." 
-  },
-  { 
-    name: "Industrial Power Supplies", 
-    slug: "power-supplies", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 10, 
-    image: "/categories/power-supply.png", 
-    description: "24V DC DIN-rail power supplies, redundancy modules, and DC-DC converters." 
   },
   { 
     name: "Industrial Computers & IPCs", 
@@ -132,15 +97,6 @@ export const categories = [
     description: "Magnetic contactors, thermal overloads, and solid-state motor starters." 
   },
   { 
-    name: "Cooling Fans & Thermal Units", 
-    slug: "cooling-fans", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 13, 
-    image: "/categories/cooling-fan.png", 
-    description: "Cabinet cooling fans, filter fans, and heat exchangers for control panels." 
-  },
-  { 
     name: "Detectors & Proximity Sensors", 
     slug: "detectors", 
     coreCategory: "Industrial Automation", 
@@ -148,15 +104,6 @@ export const categories = [
     displayOrder: 14, 
     image: "/categories/detector.png", 
     description: "Inductive, capacitive, photoelectric, and ultrasonic proximity detectors." 
-  },
-  { 
-    name: "Fuses & High-Speed Protection", 
-    slug: "fuses", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 15, 
-    image: "/categories/fuse.png", 
-    description: "Semiconductor protection fuses, NH blade fuses, and fuse bases." 
   },
   { 
     name: "Indicators & Digital Panel Meters", 
@@ -168,15 +115,6 @@ export const categories = [
     description: "Digital LED panel indicators, bargraph displays, and annunciator units." 
   },
   { 
-    name: "Industrial Injectors", 
-    slug: "injectors", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 17, 
-    image: "/categories/injector.png", 
-    description: "Precision fuel injectors, chemical injection valves, and fluid actuators." 
-  },
-  { 
     name: "Meters & Panel Instruments", 
     slug: "meters", 
     coreCategory: "Industrial Automation", 
@@ -184,15 +122,6 @@ export const categories = [
     displayOrder: 18, 
     image: "/categories/meter.png", 
     description: "Multifunction power meters, ammeters, voltmeters, and frequency meters." 
-  },
-  { 
-    name: "Potentiometers & Variable Resistors", 
-    slug: "potentiometers", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 19, 
-    image: "/categories/potentiometers-variable-resistors.png", 
-    description: "Wirewound potentiometers, multiturn trimmers, and motorized rheostats." 
   },
   { 
     name: "Chart & Digital Data Recorders", 
@@ -204,15 +133,6 @@ export const categories = [
     description: "Paperless videographic recorders, paper strip chart recorders, and data loggers." 
   },
   { 
-    name: "Rectifiers & Power Diode Bridges", 
-    slug: "rectifiers", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 21, 
-    image: "/categories/rectifier.png", 
-    description: "Three-phase diode bridge rectifiers, thyristor modules, and DC exciters." 
-  },
-  { 
     name: "Scanners & Optical Readers", 
     slug: "scanners", 
     coreCategory: "Industrial Automation", 
@@ -221,80 +141,118 @@ export const categories = [
     image: "/categories/scanner.png", 
     description: "Fixed mount 1D/2D industrial barcode scanners and vision inspection sensors." 
   },
+
+  // ==================== MARINE & INDUSTRIAL AUTOMATION (FITS BOTH) ====================
   { 
-    name: "Seal & Gasket Repair Kits", 
-    slug: "seal-repair-kits", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 23, 
-    image: "/categories/seal-repair-kit.png", 
-    description: "Mechanical seal assemblies, hydraulic cylinder seal kits, and Viton gaskets." 
+    name: "VFD & Inverters", 
+    slug: "vfd-inverters", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 3, 
+    image: "/categories/vfd.png", 
+    description: "Variable frequency motor drives, high-torque inverters, and speed controllers." 
+  },
+  { 
+    name: "Industrial AC & DC Drives", 
+    slug: "ac-dc-drives", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 4, 
+    image: "/categories/drives.png", 
+    description: "Heavy-duty modular drives, ABB ACS800 series, and Sinamics drive systems." 
+  },
+  { 
+    name: "Controllers & Control Units", 
+    slug: "controllers", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 7, 
+    image: "/categories/controller.png", 
+    description: "Process automation controllers, embedded controllers, and PID units." 
+  },
+  { 
+    name: "Industrial Power Supplies", 
+    slug: "power-supplies", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 10, 
+    image: "/categories/power-supply.png", 
+    description: "24V DC DIN-rail power supplies, redundancy modules, and DC-DC converters." 
+  },
+  { 
+    name: "Pressure & Level Transmitters", 
+    slug: "transmitters", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 35, 
+    image: "/categories/transmitter.png", 
+    description: "4-20mA marine and process hydrostatic level and gauge pressure transmitters." 
+  },
+  { 
+    name: "Control Valves & Hydraulic Actuators", 
+    slug: "control-valves", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 38, 
+    image: "/categories/control-valve.png", 
+    description: "Pneumatic, motorized, and hydraulic process/throttle control valves and positioners." 
+  },
+  { 
+    name: "Marine Solenoid Valves", 
+    slug: "solenoid-valves", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 39, 
+    image: "/categories/solenoid-valve.png", 
+    description: "High-pressure directional air, fuel, and process automation solenoid valves." 
   },
   { 
     name: "Industrial Sensors & Pickups", 
     slug: "sensors", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
     displayOrder: 24, 
     image: "/categories/sensors.png", 
-    description: "Magnetic pickup speed sensors, encoder sensors, and vibration transmitters." 
+    description: "Magnetic pickup speed sensors, rotary encoders, and vibration transmitters." 
+  },
+  { 
+    name: "Adapters & Interface Modules", 
+    slug: "adapters", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 26, 
+    image: "/categories/adapter.png", 
+    description: "Protocol converters, Profibus/Modbus gateways, and serial RS485/Ethernet adapters." 
+  },
+  { 
+    name: "Amplifiers & Signal Conditioners", 
+    slug: "amplifiers", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
+    displayOrder: 27, 
+    image: "/categories/amplifier.png", 
+    description: "Analog signal isolators, intrinsically safe barriers, and RTD signal converters." 
   },
   { 
     name: "Power Transistors & IGBT Modules", 
     slug: "transistors", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
     displayOrder: 25, 
     image: "/categories/transistor.png", 
     description: "High-power IGBT inverter modules, MOSFETs, and power Darlington blocks." 
   },
   { 
-    name: "Adapters & Interface Modules", 
-    slug: "adapters", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 26, 
-    image: "/categories/adapter.png", 
-    description: "Protocol converters, Profibus/Modbus gateways, and serial RS485 adapters." 
-  },
-  { 
-    name: "Amplifiers & Signal Conditioners", 
-    slug: "amplifiers", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 27, 
-    image: "/categories/amplifier.png", 
-    description: "Analog signal isolators, load cell amplifiers, and RTD signal converters." 
-  },
-  { 
-    name: "Bulbs & Industrial Signal Lamps", 
-    slug: "bulbs-lamps", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 28, 
-    image: "/categories/bulbs-lamps.png", 
-    description: "Tower stack warning lights, xenon strobes, and panel LED pilot lamps." 
-  },
-  { 
     name: "Cables & Heavy Duty Connectors", 
     slug: "cables-connectors", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
+    coreCategory: "Marine & Industrial Automation", 
+    division: "both", 
     displayOrder: 29, 
     image: "/categories/cable-connector.png", 
     description: "Harting industrial multi-pin connectors, shielded resolver and servo cables." 
   },
-  { 
-    name: "Capacitors & DC Link Banks", 
-    slug: "capacitors", 
-    coreCategory: "Industrial Automation", 
-    division: "industrial-automation", 
-    displayOrder: 30, 
-    image: "/categories/capacitor.png", 
-    description: "DC bus smoothing capacitors, power factor correction, and snubber capacitors." 
-  },
 
-  // ==================== MARINE AUTOMATION (22 Dynamic Subcategories) ====================
+  // ==================== MARINE AUTOMATION ====================
   { 
     name: "Engine Room Controls & AMS", 
     slug: "engine-room-controls", 
@@ -332,15 +290,6 @@ export const categories = [
     description: "Engine crankcase explosion prevention, Graviner, Daihatsu, and Schaller OMD units." 
   },
   { 
-    name: "Pressure & Level Transmitters", 
-    slug: "transmitters", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 35, 
-    image: "/categories/transmitter.png", 
-    description: "4-20mA marine-approved hydrostatic level and gauge pressure transmitters." 
-  },
-  { 
     name: "Heat & Thermal Detectors", 
     slug: "heat-detectors", 
     coreCategory: "Marine Automation", 
@@ -356,25 +305,7 @@ export const categories = [
     division: "marine-automation", 
     displayOrder: 37, 
     image: "/categories/alarm.png", 
-    description: "Consilium, Salwico, and Tyco addressable marine fire & smoke detection systems." 
-  },
-  { 
-    name: "Control Valves & Hydraulic Actuators", 
-    slug: "control-valves", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 38, 
-    image: "/categories/control-valve.png", 
-    description: "Pneumatic, motorized, and hydraulic marine throttle and cooling valves." 
-  },
-  { 
-    name: "Marine Solenoid Valves", 
-    slug: "solenoid-valves", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 39, 
-    image: "/categories/solenoid-valve.png", 
-    description: "High-pressure directional air and fuel valves (Danfoss, ASCO, Rexroth)." 
+    description: "Consilium, Salwico, and Autronica addressable marine fire & smoke detection systems." 
   },
   { 
     name: "Marine Joysticks & Deck Controllers", 
@@ -386,60 +317,6 @@ export const categories = [
     description: "Bridge wing propulsion joysticks, thruster controls, and crane levers." 
   },
   { 
-    name: "Purifiers & Centrifugal Separators", 
-    slug: "oil-separators", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 41, 
-    image: "/categories/separator.png", 
-    description: "Alfa Laval, Westfalia, and Mitsubishi fuel/lube oil separator spares." 
-  },
-  { 
-    name: "Marine Pressure Gauges", 
-    slug: "pressure-gauges", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 42, 
-    image: "/categories/pressure-gauge.png", 
-    description: "Glycerin-filled stainless steel bourdon tube marine pressure indicators." 
-  },
-  { 
-    name: "Marine Pump Spares & Impellers", 
-    slug: "pump-spares", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 43, 
-    image: "/categories/pump-spares.png", 
-    description: "Centrifugal pump bronze impellers, wear rings, and mechanical shaft seals." 
-  },
-  { 
-    name: "HVAC & Refrigeration Spares", 
-    slug: "hvac-refrigeration", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 44, 
-    image: "/categories/refrigeration-spares.png", 
-    description: "Marine provision cooling, Carrier/Sabroe compressor valve plates, expansion valves." 
-  },
-  { 
-    name: "Industrial & Marine Heaters", 
-    slug: "heaters", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 45, 
-    image: "/categories/heater.png", 
-    description: "Heavy fuel oil immersion heaters, flange heating bundles, and air duct heaters." 
-  },
-  { 
-    name: "Marine Filters & Duplex Strainers", 
-    slug: "marine-filters", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 46, 
-    image: "/categories/filter.png", 
-    description: "Boll & Kirch, Kanagawa duplex basket strainers, and wire mesh filter candles." 
-  },
-  { 
     name: "Marine Solenoid Coils & Ignition Units", 
     slug: "marine-coils", 
     coreCategory: "Marine Automation", 
@@ -449,22 +326,13 @@ export const categories = [
     description: "Explosion-proof 24VDC/230VAC coils and auxiliary boiler ignition units." 
   },
   { 
-    name: "Seals, O-Rings & Marine Gaskets", 
-    slug: "seals-gaskets", 
-    coreCategory: "Marine Automation", 
-    division: "marine-automation", 
-    displayOrder: 48, 
-    image: "/categories/seals-o-rings-gasket.png", 
-    description: "Spiral wound metallic gaskets, plate heat exchanger EPDM gaskets." 
-  },
-  { 
     name: "Exhaust Thermometers & Sensors", 
     slug: "marine-thermometers", 
     coreCategory: "Marine Automation", 
     division: "marine-automation", 
     displayOrder: 49, 
     image: "/categories/thermometer.png", 
-    description: "V-line engine exhaust pyrometers, PT100 duplex temperature probes." 
+    description: "Engine exhaust pyrometers, PT100 duplex temperature probes." 
   },
   { 
     name: "Marine Transistors & Electronic Modules", 
@@ -482,7 +350,7 @@ export const categories = [
     division: "marine-automation", 
     displayOrder: 51, 
     image: "/categories/detector.png", 
-    description: "Aalborg, Saacke auxiliary boiler flame monitors, UV and IR sensors." 
+    description: "Aalborg, Saacke, Siemens, and Honeywell auxiliary boiler flame monitors." 
   },
   { 
     name: "Governors & Marine Speed Actuators", 
@@ -918,23 +786,23 @@ export const products = [
     description: "Servo-operated 2/2-way brass solenoid valve, G 1/2 connection, differential pressure range 0.3 to 16 bar, EPDM seal material for steam, freshwater, and cooling circuits."
   },
   {
-    title: "Alfa Laval S-Type Centrifugal Fuel Oil Purifier Bowl Assembly",
-    slug: "alfa-laval-s-type-centrifugal-fuel-purifier-bowl",
-    partNumber: "S-821-BOWL",
-    modelNumber: "S-821 Separator",
-    categoryName: "Purifiers & Centrifugal Separators",
+    title: "Alfa Laval EPC-50 Fuel Oil Purifier Control Unit",
+    slug: "alfa-laval-epc-50-fuel-oil-purifier-control-unit",
+    partNumber: "EPC-50-CONTROL",
+    modelNumber: "EPC-50 Controller",
+    categoryName: "Engine Room Controls & AMS",
     coreCategory: "Marine Automation",
     division: "marine-automation",
     brandName: "Alfa Laval",
-    condition: "reconditioned",
-    testingStatus: "Dynamic Balancing & Spindle Runout Certified",
+    condition: "refurbished-tested",
+    testingStatus: "Relay Outputs, LCD HMI & Sensor Loop Tested",
     warranty: "12 Months Technical Replacement Warranty",
     originLocation: "Alang Ship Breaking Yard Stock Hub / Bhavnagar",
-    price: 275000,
+    price: 95000,
     availability: "in-stock",
-    image: "/categories/separator.png",
+    image: "/categories/marine-automation.png",
     featured: true,
-    description: "Complete centrifugal separator bowl assembly with disc stack, sliding bowl bottom, operating water mechanism, dynamically balanced to ISO 1940 G2.5."
+    description: "Microprocessor-based Alfa Laval EPC-50 automatic purifier controller governing sludge discharge, heater PID loops, and water-in-oil separator alarms."
   },
   {
     title: "Woodward 2301A Electronic Marine Speed & Load Sharing Governor",

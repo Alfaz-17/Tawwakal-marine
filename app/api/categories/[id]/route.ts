@@ -5,6 +5,11 @@ import { Category } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import { isValidObjectId } from 'mongoose';
+import {
+  categoryDivisionFromCoreCategory,
+  isDisallowedOtherLabel,
+  normalizeCoreCategory,
+} from '@/lib/catalog/taxonomy';
 
 export async function PUT(
   req: Request,
@@ -24,6 +29,13 @@ export async function PUT(
     await connectToDatabase();
     const body = await req.json();
 
+    if (isDisallowedOtherLabel(body.name) || isDisallowedOtherLabel(body.slug)) {
+      return NextResponse.json(
+        { error: 'Catch-all "Other" or "General" categories are not permitted.' },
+        { status: 400 }
+      );
+    }
+
     const updatePayload: Record<string, any> = {};
     if (typeof body.name === 'string' && body.name.trim()) {
       updatePayload.name = body.name.trim();
@@ -38,8 +50,22 @@ export async function PUT(
     if (typeof body.slug === 'string' && body.slug.trim()) {
       updatePayload.slug = body.slug.trim().toLowerCase();
     }
-    if (body.coreCategory) updatePayload.coreCategory = body.coreCategory;
-    if (body.division) updatePayload.division = body.division;
+    if (body.coreCategory) {
+      const normalizedCore = normalizeCoreCategory(body.coreCategory);
+      if (!normalizedCore) {
+        return NextResponse.json(
+          { error: 'Core category must be Marine Automation, Industrial Automation, or Marine & Industrial Automation.' },
+          { status: 400 }
+        );
+      }
+      updatePayload.coreCategory = normalizedCore;
+      updatePayload.division = categoryDivisionFromCoreCategory(normalizedCore);
+    } else if (body.division) {
+      const normalizedFromDiv = normalizeCoreCategory(body.division);
+      if (normalizedFromDiv) {
+        updatePayload.division = categoryDivisionFromCoreCategory(normalizedFromDiv);
+      }
+    }
     if (typeof body.image === 'string') updatePayload.image = body.image;
     if (typeof body.description === 'string') updatePayload.description = body.description;
     if (typeof body.displayOrder === 'number') updatePayload.displayOrder = body.displayOrder;

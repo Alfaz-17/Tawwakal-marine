@@ -13,14 +13,14 @@ const CategorySchema = new Schema({
   slug: { type: String, unique: true, sparse: true },
   coreCategory: { 
     type: String, 
-    enum: ['Industrial Automation', 'Marine Automation'],
+    enum: ['Industrial Automation', 'Marine Automation', 'Marine & Industrial Automation'],
     default: 'Industrial Automation',
     index: true 
   },
   division: { 
     type: String, 
-    enum: ['industrial', 'marine', 'general'], 
-    default: 'general' 
+    enum: ['industrial', 'marine', 'both', 'general'], 
+    default: 'both' 
   },
   displayOrder: { type: Number, default: 0 },
   description: { type: String },

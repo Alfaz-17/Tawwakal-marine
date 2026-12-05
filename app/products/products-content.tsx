@@ -115,9 +115,15 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
       const catDiv = product.category?.division
       const matchesDivision =
         selectedDivision === "all" ||
-        prodDiv === selectedDivision ||
-        prodDiv === "both" ||
-        catDiv === selectedDivision
+        (selectedDivision === "both"
+          ? prodDiv === "both" ||
+            catDiv === "both" ||
+            product.coreCategory === "Marine & Industrial Automation" ||
+            product.category?.coreCategory === "Marine & Industrial Automation"
+          : prodDiv === selectedDivision ||
+            prodDiv === "both" ||
+            catDiv === selectedDivision ||
+            catDiv === "both")
 
       return matchesSearch && matchesCategory && matchesDivision
     })
@@ -137,7 +143,9 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
       ? "INDUSTRIAL AUTOMATION PARTS"
       : selectedDivision === "marine-automation"
         ? "MARINE AUTOMATION & SHIP SPARES"
-        : "EQUIPMENT & PARTS INVENTORY"
+        : selectedDivision === "both"
+          ? "MARINE & INDUSTRIAL AUTOMATION PARTS"
+          : "EQUIPMENT & PARTS INVENTORY"
 
   return (
     <main className="min-h-screen pb-20">
@@ -193,6 +201,17 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
           >
             <Anchor className="w-3.5 h-3.5" />
             <span>Marine Automation</span>
+          </button>
+          <button
+            onClick={() => handleDivisionChange("both")}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+              selectedDivision === "both"
+                ? "bg-[#0095A8] text-white shadow-xs"
+                : "bg-white border border-border text-[#061D45]/75 hover:border-[#0095A8]"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>Marine &amp; Industrial</span>
           </button>
         </div>
 

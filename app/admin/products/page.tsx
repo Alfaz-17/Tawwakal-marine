@@ -108,7 +108,11 @@ export default function AdminProductListPage() {
         </div>
       )}
 
-      <ProductCsvImport products={products} onImported={() => mutateProducts()} />
+      <ProductCsvImport
+        products={products}
+        categories={categories}
+        onImported={() => mutateProducts()}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         {STATUS_TABS.map(tab => {

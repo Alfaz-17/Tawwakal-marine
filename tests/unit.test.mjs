@@ -14,6 +14,12 @@ import {
   parseMasterCatalogueCsv,
   parseSpecificationsCell,
 } from '../lib/catalog/csv.ts';
+import {
+  CORE_CATEGORIES,
+  isDisallowedOtherLabel,
+  normalizeCoreCategory,
+  resolveAutomationClassification,
+} from '../lib/catalog/taxonomy.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -316,6 +322,36 @@ test('Catalog CSV: parses all SEO & specification fields (JSON and Key: Value)',
   assert.equal(roundTrip.rows[0].originLocation, 'Bhavnagar / Alang');
   assert.equal(roundTrip.rows[0].imageRightsConfirmed, true);
   assert.deepEqual(roundTrip.rows[0].specifications, { Power: '37 kW', Voltage: '380-480V' });
+});
+
+test('Taxonomy: enforces 3 automation core categories and rejects "Other"', () => {
+  assert.deepEqual([...CORE_CATEGORIES], [
+    'Marine Automation',
+    'Industrial Automation',
+    'Marine & Industrial Automation',
+  ]);
+  assert.equal(normalizeCoreCategory('Marine Automation'), 'Marine Automation');
+  assert.equal(normalizeCoreCategory('industrial-automation'), 'Industrial Automation');
+  assert.equal(normalizeCoreCategory('Marine & Industrial Automation'), 'Marine & Industrial Automation');
+  assert.equal(normalizeCoreCategory('both'), 'Marine & Industrial Automation');
+  assert.equal(normalizeCoreCategory('Other'), null);
+  assert.equal(isDisallowedOtherLabel('Other'), true);
+  assert.equal(isDisallowedOtherLabel('Miscellaneous'), true);
+
+  const rejected = resolveAutomationClassification({ coreCategory: 'Other' });
+  assert.ok(rejected.error);
+  assert.equal(rejected.coreCategory, null);
+
+  const dual = resolveAutomationClassification({ coreCategory: 'Marine & Industrial Automation' });
+  assert.equal(dual.coreCategory, 'Marine & Industrial Automation');
+  assert.equal(dual.division, 'both');
+
+  const csvDual = parseMasterCatalogueCsv([
+    'title,partNumber,categorySlug,coreCategory,status',
+    'Danfoss MBS 3000 Transmitter,060G1105,transmitters,Marine & Industrial Automation,research-candidate',
+  ].join('\n'));
+  assert.equal(csvDual.rows[0].coreCategory, 'Marine & Industrial Automation');
+  assert.equal(csvDual.rows[0].division, 'both');
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

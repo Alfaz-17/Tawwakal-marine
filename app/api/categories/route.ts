@@ -4,6 +4,11 @@ import connectToDatabase from '@/lib/db';
 import { Category } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
+import {
+  categoryDivisionFromCoreCategory,
+  isDisallowedOtherLabel,
+  normalizeCoreCategory,
+} from '@/lib/catalog/taxonomy';
 
 export async function GET(req: Request) {
   try {
@@ -27,10 +32,11 @@ export async function GET(req: Request) {
 
     const query: any = {};
     if (coreCategory) {
-      query.coreCategory = coreCategory;
+      const normalized = normalizeCoreCategory(coreCategory);
+      query.coreCategory = normalized || coreCategory;
     }
     if (division) {
-      query.$or = [{ division: division }, { division: 'general' }];
+      query.$or = [{ division: division }, { division: 'both' }, { division: 'general' }];
     }
 
     const categories = await Category.find(query)
@@ -61,7 +67,26 @@ export async function POST(req: Request) {
 
     await connectToDatabase();
     const body = await req.json();
-    const category = await Category.create(body);
+
+    if (isDisallowedOtherLabel(body.name) || isDisallowedOtherLabel(body.slug)) {
+      return NextResponse.json(
+        { error: 'Catch-all "Other" or "General" categories are not permitted. Use Marine Automation, Industrial Automation, or Marine & Industrial Automation.' },
+        { status: 400 }
+      );
+    }
+
+    const normalizedCore =
+      normalizeCoreCategory(body.coreCategory) ||
+      normalizeCoreCategory(body.division) ||
+      'Industrial Automation';
+
+    const categoryPayload = {
+      ...body,
+      coreCategory: normalizedCore,
+      division: categoryDivisionFromCoreCategory(normalizedCore),
+    };
+
+    const category = await Category.create(categoryPayload);
     invalidateCache('categories');
     revalidatePath('/');
     revalidatePath('/products');

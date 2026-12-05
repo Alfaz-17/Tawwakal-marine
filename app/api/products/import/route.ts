@@ -5,6 +5,13 @@ import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import { parseMasterCatalogueCsv, CatalogueRowInput } from '@/lib/catalog/csv';
+import {
+  isDisallowedOtherLabel,
+  NON_AUTOMATION_CATEGORY_SLUGS,
+  normalizeCoreCategory,
+  normalizeSlugToken,
+  resolveAutomationClassification,
+} from '@/lib/catalog/taxonomy';
 
 function slugify(value: string): string {
   return value
@@ -18,6 +25,14 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+interface ImportOptions {
+  overrideCoreCategory?: string;
+  overrideCategorySlug?: string;
+  excludeNonAutomation?: boolean;
+  allowedSectors?: string[];
+  categoryMappings?: Record<string, { coreCategory?: string; categorySlug?: string; skip?: boolean }>;
+}
+
 export async function POST(req: Request) {
   try {
     const session = await getSession();
@@ -26,6 +41,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
+    const options: ImportOptions = body.options && typeof body.options === 'object' ? body.options : {};
     let rows: CatalogueRowInput[] = [];
     const parseErrors: Array<{ line: number; message: string }> = [];
 
@@ -54,7 +70,7 @@ export async function POST(req: Request) {
     await connectToDatabase();
 
     const [categories, brands] = await Promise.all([
-      Category.find({}).select('_id name slug coreCategory').lean(),
+      Category.find({}).select('_id name slug coreCategory division').lean(),
       Brand.find({}).select('_id name').lean(),
     ]);
 
@@ -69,6 +85,10 @@ export async function POST(req: Request) {
     for (const b of brands as any[]) {
       if (b.name) brandByName.set(String(b.name).toLowerCase(), b);
     }
+
+    const allowedSectorSet = Array.isArray(options.allowedSectors) && options.allowedSectors.length > 0
+      ? new Set(options.allowedSectors.map(s => normalizeCoreCategory(s)).filter(Boolean))
+      : null;
 
     let created = 0;
     let updated = 0;
@@ -85,11 +105,66 @@ export async function POST(req: Request) {
       }
 
       try {
-        const catKey = String(row.categorySlug || '').trim().toLowerCase();
+        const rawCatInput = String(row.categorySlug || '').trim();
+        const mappingKey = rawCatInput.toLowerCase() || '__unassigned__';
+        const customMap = options.categoryMappings?.[mappingKey] || options.categoryMappings?.[rawCatInput];
+
+        if (customMap?.skip) {
+          skipped++;
+          continue;
+        }
+
+        const effectiveCatRaw =
+          String(customMap?.categorySlug || options.overrideCategorySlug || rawCatInput).trim();
+        const catKey = effectiveCatRaw.toLowerCase();
+        const catToken = normalizeSlugToken(effectiveCatRaw);
+
+        if (isDisallowedOtherLabel(effectiveCatRaw)) {
+          skipped++;
+          rowErrors.push({
+            row: idx + 1,
+            title,
+            message: `Disallowed category "${effectiveCatRaw}" ("Other" is removed — choose Marine Automation, Industrial Automation, or Marine & Industrial Automation).`,
+          });
+          continue;
+        }
+
+        if (options.excludeNonAutomation && NON_AUTOMATION_CATEGORY_SLUGS.has(catToken)) {
+          skipped++;
+          rowErrors.push({
+            row: idx + 1,
+            title,
+            message: `Excluded non-automation category "${effectiveCatRaw}".`,
+          });
+          continue;
+        }
+
         const matchedCategory =
           (catKey && categoryBySlug.get(catKey)) ||
+          (catToken && categoryBySlug.get(catToken)) ||
           (catKey && categoryByName.get(catKey)) ||
           null;
+
+        const classification = resolveAutomationClassification({
+          coreCategory: customMap?.coreCategory || options.overrideCoreCategory || row.coreCategory,
+          division: customMap?.coreCategory || options.overrideCoreCategory ? undefined : row.division,
+          categoryCoreCategory: matchedCategory?.coreCategory,
+        });
+
+        if (classification.error || !classification.coreCategory || !classification.division) {
+          skipped++;
+          rowErrors.push({
+            row: idx + 1,
+            title,
+            message: classification.error || 'Missing valid Marine/Industrial automation classification.',
+          });
+          continue;
+        }
+
+        if (allowedSectorSet && !allowedSectorSet.has(classification.coreCategory)) {
+          skipped++;
+          continue;
+        }
 
         const brandKey = String(row.brandName || '').trim().toLowerCase();
         const matchedBrand = brandKey ? brandByName.get(brandKey) : null;
@@ -130,9 +205,9 @@ export async function POST(req: Request) {
           ...(row.sku ? { sku: String(row.sku).trim() } : {}),
           ...(row.brandName ? { brandName: String(row.brandName).trim() } : {}),
           ...(matchedBrand ? { brand: matchedBrand._id } : {}),
-          ...(matchedCategory ? { category: matchedCategory._id, coreCategory: matchedCategory.coreCategory } : {}),
-          ...(!matchedCategory && row.coreCategory ? { coreCategory: String(row.coreCategory).trim() } : {}),
-          division: row.division || 'both',
+          ...(matchedCategory ? { category: matchedCategory._id } : {}),
+          coreCategory: classification.coreCategory,
+          division: classification.division,
           condition: row.condition || 'used-tested',
           availability: allowedAvailability,
           ...(row.testingStatus ? { testingStatus: String(row.testingStatus).trim() } : {}),

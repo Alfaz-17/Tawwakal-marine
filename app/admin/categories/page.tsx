@@ -6,21 +6,23 @@ import Image from 'next/image';
 import api from '@/lib/api';
 import { uploadToCloudinary } from '@/lib/utils/cloudinary';
 import useSWR from 'swr';
+import {
+  CORE_CATEGORIES,
+  categoryDivisionFromCoreCategory,
+  isDisallowedOtherLabel,
+  NON_AUTOMATION_CATEGORY_SLUGS,
+  normalizeCoreCategory,
+} from '@/lib/catalog/taxonomy';
 
 const fetcher = (url: string) => api.get(url).then(res => res.data);
-
-const CORE_CATEGORIES = [
-  'Industrial Automation',
-  'Marine Automation'
-];
 
 export default function AdminCategoryPage() {
   const { data: categoriesData, error, mutate } = useSWR('/categories', fetcher);
   const categories = Array.isArray(categoriesData) ? categoriesData : [];
   
   const [name, setName] = useState('');
-  const [coreCategory, setCoreCategory] = useState(CORE_CATEGORIES[0]);
-  const [division, setDivision] = useState('industrial');
+  const [coreCategory, setCoreCategory] = useState<string>(CORE_CATEGORIES[0]);
+  const [division, setDivision] = useState<string>(categoryDivisionFromCoreCategory(CORE_CATEGORIES[0]));
   const [image, setImage] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState('');
@@ -75,6 +77,14 @@ export default function AdminCategoryPage() {
     e.preventDefault();
     if (!name.trim()) return;
 
+    if (isDisallowedOtherLabel(name.trim())) {
+      setMessage({
+        type: 'error',
+        text: 'Catch-all "Other" or "General" categories are not permitted. Choose Marine Automation, Industrial Automation, or Marine & Industrial Automation.',
+      });
+      return;
+    }
+
     setIsUploading(true);
     setMessage({ type: '', text: '' });
     try {
@@ -105,9 +115,14 @@ export default function AdminCategoryPage() {
   const handleStartEdit = (cat: any) => {
     revokePreview(editImagePreview);
     setEditingId(cat._id);
+    const normalizedCore =
+      normalizeCoreCategory(cat.coreCategory) ||
+      normalizeCoreCategory(cat.division) ||
+      'Industrial Automation';
     setEditData({
       name: cat.name,
-      coreCategory: cat.coreCategory || 'Industrial Automation',
+      coreCategory: normalizedCore,
+      division: categoryDivisionFromCoreCategory(normalizedCore),
       image: cat.image || '',
       description: cat.description || ''
     });
@@ -200,8 +215,10 @@ export default function AdminCategoryPage() {
               <select
                 value={coreCategory}
                 onChange={(e) => {
-                  setCoreCategory(e.target.value);
-                  setDivision(e.target.value === 'Marine Automation' ? 'marine' : 'industrial');
+                  const nextCore = e.target.value;
+                  setCoreCategory(nextCore);
+                  const normalized = normalizeCoreCategory(nextCore) || 'Industrial Automation';
+                  setDivision(categoryDivisionFromCoreCategory(normalized));
                 }}
                 className="w-full px-3.5 py-2.5 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold rounded-lg"
               >
@@ -233,12 +250,17 @@ export default function AdminCategoryPage() {
               </label>
               <select
                 value={division}
-                onChange={(e) => setDivision(e.target.value)}
+                onChange={(e) => {
+                  const nextDiv = e.target.value;
+                  setDivision(nextDiv);
+                  const matchedCore = normalizeCoreCategory(nextDiv);
+                  if (matchedCore) setCoreCategory(matchedCore);
+                }}
                 className="w-full px-3.5 py-2.5 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold rounded-lg"
               >
-                <option value="industrial">Industrial</option>
-                <option value="marine">Marine</option>
-                <option value="general">General / Both</option>
+                <option value="marine">Marine Automation</option>
+                <option value="industrial">Industrial Automation</option>
+                <option value="both">Marine &amp; Industrial Automation (Fits Both)</option>
               </select>
             </div>
 
@@ -439,7 +461,14 @@ export default function AdminCategoryPage() {
                     />
                   ) : (
                     <div>
-                      <div className="text-xs font-bold text-primary">{cat.name}</div>
+                      <div className="text-xs font-bold text-primary flex items-center gap-2">
+                        <span>{cat.name}</span>
+                        {NON_AUTOMATION_CATEGORY_SLUGS.has(String(cat.slug || '').toLowerCase()) && (
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 rounded">
+                            Non-Automation Legacy
+                          </span>
+                        )}
+                      </div>
                       {cat.description && (
                         <div className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{cat.description}</div>
                       )}
@@ -453,7 +482,14 @@ export default function AdminCategoryPage() {
                     <select
                       className="px-2 py-1 border border-accent text-xs font-bold rounded-md"
                       value={editData.coreCategory || 'Industrial Automation'}
-                      onChange={(e) => setEditData({ ...editData, coreCategory: e.target.value })}
+                      onChange={(e) => {
+                        const nextCore = normalizeCoreCategory(e.target.value) || 'Industrial Automation';
+                        setEditData({
+                          ...editData,
+                          coreCategory: nextCore,
+                          division: categoryDivisionFromCoreCategory(nextCore),
+                        });
+                      }}
                     >
                       {CORE_CATEGORIES.map(cc => (
                         <option key={cc} value={cc}>{cc}</option>
@@ -461,9 +497,11 @@ export default function AdminCategoryPage() {
                     </select>
                   ) : (
                     <span className={`inline-block px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full ${
-                      cat.coreCategory === 'Marine Automation'
-                        ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                        : 'bg-blue-50 text-blue-800 border border-blue-200'
+                      cat.coreCategory === 'Marine & Industrial Automation'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : cat.coreCategory === 'Marine Automation'
+                          ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                          : 'bg-blue-50 text-blue-800 border border-blue-200'
                     }`}>
                       {cat.coreCategory || 'Industrial Automation'}
                     </span>
