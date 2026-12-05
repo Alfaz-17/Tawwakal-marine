@@ -66,29 +66,15 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
       {/* Page Hero Header */}
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2"
-          >
+          <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
             <span>Manufacturer Catalog</span>
-            </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto"
-          >
+          </div>
+          <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
             {displayName} EQUIPMENT &amp; SPARES
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed"
-          >
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
             Explore available equipment, modules, and spare parts for <strong>{displayName}</strong>. Submit your specific part number or requirement for commercial review.
-          </motion.p>
+          </p>
           <div className="mt-2 text-[11px] font-bold text-[#008C95] uppercase tracking-wider">
             {products.length} item(s) cataloged under this manufacturer
           </div>
@@ -136,9 +122,9 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
         {/* Brand Procurement Support */}
         <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0] flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <h3 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-1.5">
+            <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-1.5">
               Looking for a Specific {displayName} Part Number?
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               If your required component, card, sensor, or assembly is not shown, share the serial number or equipment plate. Our team will verify availability through our sourcing channels.
             </p>

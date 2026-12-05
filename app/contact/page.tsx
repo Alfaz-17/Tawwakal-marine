@@ -4,7 +4,7 @@ import ContactFormSection from './contact-form-section'
 import { MarineLoader } from '@/components/common/marine-loader'
 
 export const metadata: Metadata = {
-  title: 'Request a Quote & Contact Us | Tawwakal Marine & Automation',
+  title: 'Request a Quote & Contact Us',
   description: 'Submit technical RFQ enquiries to Tawwakal Marine for industrial & marine automation spare parts: PLCs, drives, HMIs, and marine radar electronics. Rapid commercial quotes with worldwide air freight options.',
   keywords: [
     'Tawwakal Marine contact',

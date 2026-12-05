@@ -112,29 +112,15 @@ export default function CategoryContent({
       {/* Category Hero Header */}
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2"
-          >
+          <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
             <span>Category Scope</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto"
-          >
+          </div>
+          <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
             {categoryName}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed"
-          >
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
             {categoryInfo?.description || `Explore equipment and spare parts for ${categoryName.toLowerCase()}. Request pricing and global delivery terms.`}
-          </motion.p>
+          </p>
         </div>
       </div>
 
@@ -181,9 +167,9 @@ export default function CategoryContent({
         {/* Empty State */}
         {filteredProducts.length === 0 && (
           <div className="text-center py-16 border border-dashed border-[#E2E8F0] rounded-2xl bg-white p-6 sm:p-8 mt-6">
-            <h3 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase mb-2">
+            <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase mb-2">
               No Specific Items Found in {categoryName}
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-5">
               We frequently source equipment upon request. Submit your required model or part number directly to our team.
             </p>
@@ -261,9 +247,9 @@ export default function CategoryContent({
         {/* Other Categories Links */}
         {allCategories.length > 1 && (
           <div className="mt-12 pt-8 border-t border-[#E2E8F0]">
-            <h3 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-4">
+            <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-4">
               Other Equipment Categories
-            </h3>
+            </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {allCategories
                 .filter(c => (c.slug || c._id) !== categorySlug)

@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ChevronLeft, Calendar, User, Share2, Mail } from 'lucide-react';
+import { ChevronLeft, Calendar, User } from 'lucide-react';
+import Breadcrumbs from '@/components/seo/breadcrumbs';
 
 export default function BlogDetailContent({ blog }: { blog: any }) {
   const formattedDate = blog?.date && !isNaN(new Date(blog.date).getTime())
@@ -36,6 +36,12 @@ export default function BlogDetailContent({ blog }: { blog: any }) {
 
       {/* Article Content */}
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
+        <Breadcrumbs
+          items={[
+            { label: 'Blog', href: '/blog' },
+            { label: blog.title, href: `/blog/${blog.slug || blog._id}` },
+          ]}
+        />
         {blog.image && (
           <div className="aspect-[16/9] relative rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm mb-8 bg-muted">
             <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
@@ -62,7 +68,7 @@ export default function BlogDetailContent({ blog }: { blog: any }) {
               TA
             </div>
             <div>
-              <h4 className="font-bold text-[#0B153B] uppercase text-xs">Tawwakal Automation</h4>
+              <h2 className="font-bold text-[#0B153B] uppercase text-xs">Tawwakal Marine &amp; Automation</h2>
               <p className="text-[11px] text-muted-foreground">Marine &amp; Industrial Equipment Supplier</p>
             </div>
           </div>

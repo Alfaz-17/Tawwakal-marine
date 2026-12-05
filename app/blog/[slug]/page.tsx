@@ -1,8 +1,8 @@
 import { Metadata } from 'next'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getBlogBySlug, getAllBlogs } from '@/lib/server-data'
 import BlogDetailContent from './blog-detail-content'
 import BlogStructuredData from '@/components/seo/blog-structured-data'
-import Link from 'next/link'
 
 export const revalidate = 3600
 
@@ -16,28 +16,63 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const blog = await getBlogBySlug(slug)
     
-    if (!blog) return { title: 'Article Not Found | Tawwakal Automation' }
+    if (!blog) {
+      return {
+        title: 'Article Not Found',
+        robots: {
+          index: false,
+          follow: false,
+        },
+      }
+    }
+
+    const canonicalSlug = blog.slug || slug
+    const canonicalUrl = `https://tawwakalautomation.com/blog/${canonicalSlug}`
+    const ogImage = blog.image
+      ? (blog.image.startsWith('http') ? blog.image : `https://tawwakalautomation.com${blog.image}`)
+      : 'https://tawwakalautomation.com/og-image.png'
 
     return {
-      title: `${blog.title} | Tawwakal Automation`,
+      title: blog.title,
       description: blog.excerpt,
+      alternates: {
+        canonical: canonicalUrl,
+      },
       openGraph: {
-        title: blog.title,
+        title: `${blog.title} | Tawwakal Marine & Automation`,
         description: blog.excerpt,
-        images: blog.image ? [blog.image] : [],
+        images: [{ url: ogImage, width: 1200, height: 630, alt: blog.title }],
         type: 'article',
         publishedTime: blog.date,
-        url: `https://tawwakalautomation.com/blog/${slug}`,
+        modifiedTime: blog.updatedAt || blog.date,
+        url: canonicalUrl,
+        siteName: 'Tawwakal Marine & Automation',
       },
       twitter: {
         card: 'summary_large_image',
-        title: blog.title,
+        title: `${blog.title} | Tawwakal Marine & Automation`,
         description: blog.excerpt,
-        images: blog.image ? [blog.image] : [],
-      }
+        images: [ogImage],
+      },
+      robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
+      },
     }
-  } catch (error) {
-    return { title: 'Technical Guide | Tawwakal Automation' }
+  } catch {
+    return {
+      title: 'Technical Guide',
+      robots: {
+        index: false,
+        follow: true,
+      },
+    }
   }
 }
 
@@ -54,35 +89,23 @@ export async function generateStaticParams() {
 }
 
 export default async function BlogDetailPage({ params }: Props) {
-  try {
-    const { slug } = await params;
-    const blog = await getBlogBySlug(slug);
-    
-    if (!blog) {
-      return (
-        <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4 pt-32">
-          <h2 className="text-2xl font-bold text-[#0B153B]">Article Not Found</h2>
-          <Link href="/blog" className="px-6 py-2.5 bg-[#008C95] text-white font-bold uppercase text-xs tracking-wider rounded">
-            Return to Articles
-          </Link>
-        </div>
-      );
-    }
+  const { slug } = await params
+  const blog = await getBlogBySlug(slug)
 
-    return (
-      <>
-        <BlogStructuredData blog={blog} slug={slug} />
-        <BlogDetailContent blog={blog} />
-      </>
-    );
-  } catch (err) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4 pt-32">
-        <h2 className="text-2xl font-bold text-[#0B153B]">Unable to Load Article</h2>
-        <Link href="/blog" className="px-6 py-2.5 bg-[#008C95] text-white font-bold uppercase text-xs tracking-wider rounded">
-          Return to Blog
-        </Link>
-      </div>
-    );
+  if (!blog) {
+    notFound()
   }
+
+  if (blog.slug && slug === String(blog._id) && slug !== blog.slug) {
+    permanentRedirect(`/blog/${blog.slug}`)
+  }
+
+  const canonicalSlug = blog.slug || slug
+
+  return (
+    <>
+      <BlogStructuredData blog={blog} slug={canonicalSlug} />
+      <BlogDetailContent blog={blog} />
+    </>
+  )
 }

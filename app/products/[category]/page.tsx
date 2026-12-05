@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { Suspense } from 'react'
 import CategoryContent from './category-content'
 import { MarineLoader } from '@/components/common/marine-loader'
@@ -60,13 +61,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   try {
     const categoryObj = await getCategoryBySlug(decodedCategory)
+    if (!categoryObj) {
+      return {
+        title: 'Category Not Found',
+        robots: {
+          index: false,
+          follow: false,
+        },
+      }
+    }
+
     const canonicalSlug = (categoryObj as any)?.slug || category
     const categoryName = categoryObj?.name || decodedCategory.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
     const seoMeta = categorySeoDescriptions[canonicalSlug] || categorySeoDescriptions[decodedCategory.toLowerCase()]
 
     const title = seoMeta?.title
-      ? `${seoMeta.title} | Tawwakal Automation`
-      : `${categoryName} Supplier & Stockist | Tawwakal Automation`
+      ? seoMeta.title
+      : `${categoryName} Supplier & Stockist`
     const description = seoMeta?.description || (categoryObj as any)?.description ||
       `Global supplier and stockist of genuine ${categoryName} marine and industrial automation spare parts with worldwide express air dispatch.`
     const keywords = [
@@ -94,21 +105,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         canonical: `https://tawwakalautomation.com/products/${canonicalSlug}`,
       },
       openGraph: {
-        title,
+        title: `${title} | Tawwakal Marine & Automation`,
         description,
         url: `https://tawwakalautomation.com/products/${canonicalSlug}`,
         type: 'website',
-        siteName: 'Tawwakal Automation',
+        siteName: 'Tawwakal Marine & Automation',
         images: [{
           url: resolvedImg,
           width: 1200,
           height: 630,
-          alt: `${categoryName} - Tawwakal Automation`,
+          alt: `${categoryName} - Tawwakal Marine & Automation`,
         }],
       },
       twitter: {
         card: 'summary_large_image',
-        title,
+        title: `${title} | Tawwakal Marine & Automation`,
         description,
         images: [resolvedImg],
       },
@@ -126,8 +137,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } catch {
     const categoryName = decodedCategory.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
     return {
-      title: `${categoryName} | Tawwakal Automation`,
-      description: `Equipment and spare parts for ${categoryName} from Tawwakal Automation.`,
+      title: categoryName,
+      description: `Equipment and spare parts for ${categoryName} from Tawwakal Marine & Automation.`,
     }
   }
 }
@@ -150,11 +161,17 @@ export default async function CategoryPage({ params }: Props) {
     getCategoryBySlug(category),
     getAllCategories(),
   ])
-  const products = categoryObj
-    ? await getProducts({ categoryId: String((categoryObj as any)._id) })
-    : []
+
+  if (!categoryObj) {
+    notFound()
+  }
 
   const canonicalSlug = (categoryObj as any)?.slug || category
+  if ((categoryObj as any)?.slug && category !== (categoryObj as any).slug) {
+    permanentRedirect(`/products/${(categoryObj as any).slug}`)
+  }
+
+  const products = await getProducts({ categoryId: String((categoryObj as any)._id) })
   const categoryName = (categoryObj as any)?.name || decodeURIComponent(category).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
 
   return (

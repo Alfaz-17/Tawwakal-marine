@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import ServicesContent from './services-content'
 
 export const metadata: Metadata = {
-  title: 'Services & Technical Sourcing | Tawwakal Automation',
+  title: 'Services & Technical Sourcing',
   description: 'Technical sourcing, bench testing, marine spare parts reconditioning, and port-side express air dispatch services by Tawwakal Automation. Solving emergency vessel and plant downtime.',
   keywords: [
     'marine equipment supply services',

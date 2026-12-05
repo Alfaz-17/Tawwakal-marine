@@ -14,7 +14,9 @@ import { Metadata } from 'next'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Tawwakal Marine & Automation | Global Marine Equipment, Ship Spares & Industrial Automation',
+  title: {
+    absolute: 'Tawwakal Marine & Automation | Global Marine Equipment, Ship Spares & Industrial Automation',
+  },
   description: 'Tawwakal Marine is a leading global supplier and stockist of marine equipment, ship spare parts, and industrial automation based in Bhavnagar, India. Quality-tested PLCs, HMIs, VFD drives, navigation electronics, and marine spares with 24-48h worldwide dispatch.',
   keywords: [
     'Tawwakal Marine',

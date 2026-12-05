@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Breadcrumbs from '@/components/seo/breadcrumbs'
 
 export const metadata: Metadata = {
-  title: 'Terms of Supply & Warranty | Tawwakal Automation',
+  title: 'Terms of Supply & Warranty',
   description: 'Standard commercial supply terms, bench test verification, 12-month technical warranty, and worldwide air delivery policies with Tawwakal Automation.',
   alternates: {
     canonical: 'https://tawwakalautomation.com/terms',

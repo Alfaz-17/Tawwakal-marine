@@ -8,7 +8,7 @@ import { getAllCategories, getProducts } from '@/lib/server-data'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Marine & Industrial Automation Equipment Catalog | Tawwakal Marine & Automation',
+  title: 'Marine & Industrial Automation Equipment Catalog',
   description: 'Browse verified marine and industrial automation spare parts by Tawwakal Marine: PLCs, HMIs, VFD inverters, marine radars, and ship spares with worldwide air dispatch.',
   keywords: [
     'Tawwakal Marine',

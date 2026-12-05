@@ -5,7 +5,7 @@ import { getAllBrands } from '@/lib/server-data'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'All Industrial & Marine Automation Brands | Tawwakal Marine & Automation',
+  title: 'All Industrial & Marine Automation Brands',
   description: 'Stockist of genuine spare parts for leading industrial and marine automation brands: Siemens, ABB, Schneider Electric, Danfoss, Omron, Mitsubishi, Furuno, Woodward, and Graviner.',
   keywords: [
     'Tawwakal Marine brands',

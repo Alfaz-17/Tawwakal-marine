@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Breadcrumbs from '@/components/seo/breadcrumbs'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Tawwakal Automation',
+  title: 'Privacy Policy',
   description: 'Privacy Policy and data confidentiality guidelines for commercial inquiries, RFQ submissions, and marine supply orders with Tawwakal Automation.',
   alternates: {
     canonical: 'https://tawwakalautomation.com/privacy',

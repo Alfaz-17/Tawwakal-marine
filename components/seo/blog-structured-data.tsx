@@ -3,9 +3,10 @@ import React from 'react';
 type BlogStructuredDataProps = {
   blog: {
     title: string;
-    excerpt: string;
-    image: string;
-    date: string;
+    excerpt?: string;
+    image?: string;
+    date?: string;
+    updatedAt?: string;
     author?: string;
   };
   slug: string;
@@ -16,26 +17,36 @@ export default function BlogStructuredData({ blog, slug }: BlogStructuredDataPro
     ? (blog.image.startsWith('http') ? blog.image : `https://tawwakalautomation.com${blog.image}`)
     : 'https://tawwakalautomation.com/og-image.png';
 
+  const articleUrl = `https://tawwakalautomation.com/blog/${slug}`;
+
   const articleData = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": blog.title,
     "image": [imageUrl],
-    "datePublished": blog.date,
+    ...(blog.date ? { "datePublished": new Date(blog.date).toISOString() } : {}),
+    ...(blog.updatedAt || blog.date ? { "dateModified": new Date(blog.updatedAt || blog.date!).toISOString() } : {}),
     "author": [{
-        "@type": "Organization",
-        "name": "Tawwakal Automation",
-        "url": "https://tawwakalautomation.com"
-      }],
+      "@type": "Organization",
+      "name": "Tawwakal Marine & Automation",
+      "url": "https://tawwakalautomation.com"
+    }],
     "publisher": {
       "@type": "Organization",
-      "name": "Tawwakal Automation",
-      "url": "https://tawwakalautomation.com"
+      "name": "Tawwakal Marine & Automation",
+      "url": "https://tawwakalautomation.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://tawwakalautomation.com/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
     },
-    "description": blog.excerpt,
+    ...(blog.excerpt ? { "description": blog.excerpt } : {}),
+    "url": articleUrl,
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://tawwakalautomation.com/blog/${slug}`
+      "@id": articleUrl
     }
   };
 

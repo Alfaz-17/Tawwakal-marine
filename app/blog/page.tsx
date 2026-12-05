@@ -5,7 +5,7 @@ import { getAllBlogs } from '@/lib/server-data'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Marine & Industrial Automation Blog | Tawwakal Automation',
+  title: 'Marine & Industrial Automation Blog',
   description: 'Technical insights, troubleshooting guides, PLC replacement articles, and marine automation maintenance guidelines from Tawwakal Automation engineering team.',
   keywords: [
     'marine automation blog',
