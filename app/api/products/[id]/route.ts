@@ -127,6 +127,10 @@ export async function PUT(
       }
     }
 
+    if ((body.status === 'verified' || body.status === 'published') && !body.verifiedAt) {
+      body.verifiedAt = new Date();
+    }
+
     let updatedProduct;
     if (isValidObjectId(id)) {
       updatedProduct = await Product.findByIdAndUpdate(id, body, { new: true, runValidators: true });

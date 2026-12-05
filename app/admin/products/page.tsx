@@ -5,8 +5,21 @@ import Link from 'next/link';
 import { Plus, Edit, Trash2, Search, Star } from 'lucide-react';
 import api from '@/lib/api';
 import useSWR from 'swr';
+import { ProductCsvImport } from '@/components/admin/product-csv-import';
 
 const fetcher = (url: string) => api.get(url).then(res => res.data);
+
+const STATUS_TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'published', label: 'Published' },
+  { id: 'verified', label: 'Verified' },
+  { id: 'research-candidate', label: 'Research Candidate' },
+  { id: 'archived', label: 'Archived' },
+] as const;
+
+function getEffectiveStatus(product: any): string {
+  return product?.status || 'published';
+}
 
 export default function AdminProductListPage() {
   const { data: productsData, error: prodError, mutate: mutateProducts } = useSWR("/products?includeUnpublished=true", fetcher);
@@ -17,6 +30,7 @@ export default function AdminProductListPage() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [message, setMessage] = useState({ type: '', text: '' });
 
   const isLoading = !prodError && productsData === undefined;
@@ -32,8 +46,20 @@ export default function AdminProductListPage() {
                          (product.brand?.name && product.brand.name.toLowerCase().includes(term)) ||
                          product.description?.toLowerCase().includes(term);
     const matchesCategory = !selectedCategory || product.category?._id === selectedCategory;
-    return matchesSearch && matchesCategory;
+    const effectiveStatus = getEffectiveStatus(product);
+    const matchesStatus = selectedStatus === 'all' || effectiveStatus === selectedStatus;
+    return matchesSearch && matchesCategory && matchesStatus;
   });
+
+  const handleStatusChange = async (productId: string, nextStatus: string) => {
+    try {
+      await api.put(`/products/${productId}`, { status: nextStatus });
+      mutateProducts();
+      setMessage({ type: 'success', text: `Product status updated to ${nextStatus}.` });
+    } catch (error: any) {
+      setMessage({ type: 'error', text: error?.response?.data?.error || 'Could not update product status.' });
+    }
+  };
 
   const handleToggleFeatured = async (product: any) => {
     try {
@@ -82,6 +108,30 @@ export default function AdminProductListPage() {
         </div>
       )}
 
+      <ProductCsvImport products={products} onImported={() => mutateProducts()} />
+
+      <div className="flex flex-wrap items-center gap-2">
+        {STATUS_TABS.map(tab => {
+          const count = tab.id === 'all'
+            ? products.length
+            : products.filter((p: any) => getEffectiveStatus(p) === tab.id).length;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedStatus(tab.id)}
+              className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                selectedStatus === tab.id
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-white text-primary border-border hover:border-accent'
+              }`}
+            >
+              {tab.label} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white p-8 border border-border">
           <div className="space-y-2">
             <label className="text-[10px] font-bold text-primary uppercase tracking-widest block">Search</label>
@@ -119,12 +169,15 @@ export default function AdminProductListPage() {
               <tr className="bg-primary text-white text-[10px] font-bold uppercase tracking-widest">
                 <th className="py-5 px-6">Product</th>
                 <th className="py-5 px-6">Category</th>
+                <th className="py-5 px-6">Status</th>
                 <th className="py-5 px-6 text-center">Featured</th>
                 <th className="py-5 px-6">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {filteredProducts.map((product: any) => (
+              {filteredProducts.map((product: any) => {
+                const status = getEffectiveStatus(product);
+                return (
                 <tr key={product._id} className="hover:bg-muted/30 transition-colors">
                   <td className="py-6 px-6">
                     <div className="flex items-center gap-6">
@@ -133,14 +186,38 @@ export default function AdminProductListPage() {
                        </div>
                        <div>
                           <h4 className="font-bold text-primary uppercase tracking-tight text-sm mb-1">{product.title}</h4>
+                          <div className="text-[10px] font-mono text-muted-foreground mb-1">
+                            {product.brandName ? `${product.brandName} · ` : ''}
+                            {product.partNumber || product.modelNumber || 'No part #'}
+                          </div>
                           <p className="text-[10px] text-muted-foreground line-clamp-1 italic">{product.description}</p>
                        </div>
                     </div>
                   </td>
                   <td className="py-6 px-6">
                     <span className="px-3 py-1 bg-accent/10 border border-accent/20 text-accent text-[9px] font-extrabold uppercase tracking-widest">
-                      {product.category?.name}
+                      {product.category?.name || 'Unassigned'}
                     </span>
+                  </td>
+                  <td className="py-6 px-6">
+                    <select
+                      value={status}
+                      onChange={(e) => handleStatusChange(product._id, e.target.value)}
+                      className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border rounded cursor-pointer ${
+                        status === 'published'
+                          ? 'bg-green-50 text-green-800 border-green-200'
+                          : status === 'verified'
+                            ? 'bg-blue-50 text-blue-800 border-blue-200'
+                            : status === 'archived'
+                              ? 'bg-gray-100 text-gray-600 border-gray-300'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}
+                    >
+                      <option value="research-candidate">Research Candidate</option>
+                      <option value="verified">Verified</option>
+                      <option value="published">Published</option>
+                      <option value="archived">Archived</option>
+                    </select>
                   </td>
                   <td className="py-6 px-6 text-center">
                     <button
@@ -165,10 +242,11 @@ export default function AdminProductListPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
               {filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-16 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                  <td colSpan={5} className="py-16 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
                     No matching products found.
                   </td>
                 </tr>

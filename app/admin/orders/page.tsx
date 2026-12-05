@@ -8,6 +8,9 @@ import api from "@/lib/api"
 interface OrderItem {
   product: any
   productTitle: string
+  partNumber?: string
+  modelNumber?: string
+  preferredCondition?: string
   quantity: number
 }
 
@@ -16,6 +19,10 @@ interface Order {
   customerName: string
   customerPhone: string
   customerEmail?: string
+  deliveryCountry?: string
+  deliveryPort?: string
+  requiredDate?: string
+  attachments?: Array<{ name: string; url: string }>
   items: OrderItem[]
   status: 'pending' | 'quoted' | 'confirmed' | 'completed' | 'cancelled'
   notes?: string
@@ -163,12 +170,53 @@ export default function AdminOrdersPage() {
                       <div className="border-t border-border pt-4">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-2">Items Ordered</span>
                         {order.items.map((item, idx) => (
-                          <div key={idx} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                            <span className="text-sm font-medium text-primary">{item.productTitle}</span>
+                          <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-border last:border-0">
+                            <div>
+                              <span className="text-sm font-medium text-primary">{item.productTitle}</span>
+                              {(item.partNumber || item.modelNumber || item.preferredCondition) && (
+                                <div className="text-xs text-muted-foreground">
+                                  {item.partNumber ? `Part: ${item.partNumber} ` : ''}
+                                  {item.modelNumber ? `· Model: ${item.modelNumber} ` : ''}
+                                  {item.preferredCondition ? `· Condition: ${item.preferredCondition}` : ''}
+                                </div>
+                              )}
+                            </div>
                             <span className="text-sm text-muted-foreground">Qty: {item.quantity}</span>
                           </div>
                         ))}
                       </div>
+
+                      {(order.deliveryCountry || order.deliveryPort || order.requiredDate) && (
+                        <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary">
+                          {(order.deliveryPort || order.deliveryCountry) && (
+                            <span>
+                              <strong>Delivery:</strong> {[order.deliveryPort, order.deliveryCountry].filter(Boolean).join(', ')}
+                            </span>
+                          )}
+                          {order.requiredDate && (
+                            <span>
+                              <strong>Required By:</strong> {order.requiredDate}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {Array.isArray(order.attachments) && order.attachments.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                          <span className="font-bold text-muted-foreground uppercase">Attachments:</span>
+                          {order.attachments.map((att, idx) => (
+                            <a
+                              key={idx}
+                              href={att.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-accent underline font-medium"
+                            >
+                              {att.name}
+                            </a>
+                          ))}
+                        </div>
+                      )}
 
                       {order.notes && (
                         <div className="mt-4 p-3 bg-muted/50 text-sm text-muted-foreground italic">

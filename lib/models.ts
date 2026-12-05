@@ -77,6 +77,10 @@ const ProductSchema = new Schema({
     index: true
   },
   datasheetUrl: { type: String },
+  verificationSource: { type: String },
+  verifiedAt: { type: Date },
+  imageRightsConfirmed: { type: Boolean, default: false },
+  imageSource: { type: String },
   image: { type: String },
   images: [{ type: String }],
   featured: { type: Boolean, default: false },
@@ -161,8 +165,17 @@ const OrderItemSchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: false },
   productTitle: { type: String, required: true },
   partNumber: { type: String },
+  modelNumber: { type: String },
+  preferredCondition: { type: String },
   quantity: { type: Number, required: true, default: 1, min: 1 }
 });
+
+const OrderAttachmentSchema = new Schema({
+  name: { type: String, required: true },
+  url: { type: String, required: true },
+  mimeType: { type: String },
+  size: { type: Number }
+}, { _id: false });
 
 const OrderSchema = new Schema({
   customerName: { type: String, required: true },
@@ -171,7 +184,9 @@ const OrderSchema = new Schema({
   companyName: { type: String },               // B2B Company / Ship Management
   vesselName: { type: String },                // Vessel Name (for marine deliveries)
   imoNumber: { type: String },                 // IMO number for ship identification
+  deliveryCountry: { type: String },           // Target country
   deliveryPort: { type: String },              // Target port / city (e.g. Singapore, Alang, Rotterdam)
+  requiredDate: { type: String },              // Requested delivery deadline
   urgency: { 
     type: String, 
     enum: ['standard', 'urgent', 'vessel-breakdown'], 
@@ -179,6 +194,7 @@ const OrderSchema = new Schema({
   },
   partListText: { type: String },              // Free-form RFQ notes or BOM
   items: [OrderItemSchema],
+  attachments: [OrderAttachmentSchema],
   status: { 
     type: String, 
     enum: ['pending', 'quoted', 'confirmed', 'completed', 'cancelled'],
@@ -188,6 +204,37 @@ const OrderSchema = new Schema({
 }, { timestamps: true });
 
 export const Order = models?.Order || model('Order', OrderSchema);
+
+const StockRecordSchema = new Schema({
+  product: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
+  quantity: { type: Number, default: 0, min: 0 },
+  condition: {
+    type: String,
+    enum: ['refurbished-tested', 'brand-new-sealed', 'new-open-box', 'used-tested', 'reconditioned'],
+    default: 'refurbished-tested'
+  },
+  location: { type: String, trim: true },
+  serialNumber: { type: String, trim: true },
+  testingNotes: { type: String },
+  verifiedAt: { type: Date }
+}, { timestamps: true });
+
+export const StockRecord = models?.StockRecord || model('StockRecord', StockRecordSchema);
+
+const SupplierOfferSchema = new Schema({
+  product: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
+  supplierName: { type: String, required: true, trim: true },
+  supplierContact: { type: String, trim: true },
+  condition: { type: String, default: 'used-tested' },
+  unitCost: { type: Number, min: 0 },
+  currency: { type: String, default: 'USD' },
+  leadTimeDays: { type: Number, min: 0 },
+  moq: { type: Number, default: 1, min: 1 },
+  notes: { type: String },
+  lastCheckedAt: { type: Date, default: Date.now }
+}, { timestamps: true });
+
+export const SupplierOffer = models?.SupplierOffer || model('SupplierOffer', SupplierOfferSchema);
 
 const SettingsSchema = new Schema({
   autoBackgroundRemoval: { type: Boolean, default: false },

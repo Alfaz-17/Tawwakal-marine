@@ -34,6 +34,10 @@ export default function AdminProductFormPage() {
     condition: 'refurbished-tested',
     division: 'both',
     availability: 'in-stock',
+    status: 'published',
+    datasheetUrl: '',
+    verificationSource: '',
+    imageRightsConfirmed: false,
     testingStatus: '100% Bench & I/O Tested with Video Verification',
     warranty: '12 Months Technical Warranty',
     originLocation: 'Bhavnagar / Alang Stock Hub',
@@ -334,6 +338,10 @@ export default function AdminProductFormPage() {
         condition: 'refurbished-tested',
         division: 'both',
         availability: 'in-stock',
+        status: 'published',
+        datasheetUrl: '',
+        verificationSource: '',
+        imageRightsConfirmed: false,
         testingStatus: '100% Bench & I/O Tested with Video Verification',
         warranty: '12 Months Technical Warranty',
         originLocation: 'Bhavnagar / Alang Stock Hub',
@@ -675,18 +683,73 @@ export default function AdminProductFormPage() {
                  </div>
                </div>
 
-               <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Stock Availability</label>
-                  <select
-                    name="availability"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
-                    value={formData.availability}
-                    onChange={handleChange}
-                  >
-                    <option value="in-stock">In Stock</option>
-                    <option value="on-demand">On Demand</option>
-                    <option value="out-of-stock">Out of Stock (Lead Time on Request)</option>
-                  </select>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Stock Availability</label>
+                    <select
+                      name="availability"
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
+                      value={formData.availability}
+                      onChange={handleChange}
+                    >
+                      <option value="in-stock">In Stock</option>
+                      <option value="on-demand">On Demand</option>
+                      <option value="out-of-stock">Out of Stock (Lead Time on Request)</option>
+                    </select>
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Publication Status</label>
+                    <select
+                      name="status"
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
+                      value={formData.status}
+                      onChange={handleChange}
+                    >
+                      <option value="research-candidate">Research Candidate (Hidden)</option>
+                      <option value="verified">Verified (Ready for Review)</option>
+                      <option value="published">Published (Live &amp; Indexable)</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                 </div>
+               </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">OEM Datasheet URL (Optional)</label>
+                    <input
+                      name="datasheetUrl"
+                      placeholder="https://..."
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                      value={formData.datasheetUrl}
+                      onChange={handleChange}
+                    />
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Verification Source</label>
+                    <input
+                      name="verificationSource"
+                      placeholder="e.g. OEM Catalog / Physical Unit Label"
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                      value={formData.verificationSource}
+                      onChange={handleChange}
+                    />
+                 </div>
+               </div>
+
+               <div className="flex flex-wrap items-center gap-6 pt-2">
+                 <div className="flex items-center gap-3">
+                   <input
+                     type="checkbox"
+                     name="imageRightsConfirmed"
+                     id="imageRightsConfirmed"
+                     className="w-4 h-4 border-primary accent-accent"
+                     checked={formData.imageRightsConfirmed}
+                     onChange={handleChange}
+                   />
+                   <label htmlFor="imageRightsConfirmed" className="text-[10px] font-bold text-primary uppercase tracking-widest cursor-pointer">
+                     Own Photo / Image Rights Confirmed
+                   </label>
+                 </div>
                </div>
 
                 <div className="flex items-center gap-4 pt-4">

@@ -8,6 +8,12 @@ import {
   buildProductSeoTitle,
   isProductIndexable,
 } from '../lib/seo/product-seo.ts';
+import {
+  exportProductsToCsv,
+  generateMasterCatalogueCsvTemplate,
+  parseMasterCatalogueCsv,
+  parseSpecificationsCell,
+} from '../lib/catalog/csv.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -242,6 +248,74 @@ test('Product SEO: buildProductFaqs generates factual FAQs from product fields',
   });
   assert.ok(faqs.length >= 3);
   assert.ok(faqs.some(f => f.answer.includes('MK6-54000')));
+});
+
+// 8. Master Product Catalogue CSV Parser & Template Tests
+test('Catalog CSV: template round-trips through parser with research-candidate defaults', () => {
+  const templateCsv = generateMasterCatalogueCsvTemplate();
+  const parsed = parseMasterCatalogueCsv(templateCsv);
+  assert.equal(parsed.errors.length, 0);
+  assert.equal(parsed.rows.length, 2);
+  assert.equal(parsed.rows[0].partNumber, '6ES7315-2EH14-0AB0');
+  assert.equal(parsed.rows[0].status, 'research-candidate');
+  assert.ok(Array.isArray(parsed.rows[0].keywords) && parsed.rows[0].keywords.includes('Siemens S7-300'));
+});
+
+test('Catalog CSV: handles quoted commas and invalid status fallback safely', () => {
+  const csv = [
+    'title,partNumber,brandName,description,status',
+    '"ABB ACS800, 37kW Drive",ACS800-01-0050-3,ABB,"Tested drive, 3-phase 400V",invalid-status',
+  ].join('\n');
+  const parsed = parseMasterCatalogueCsv(csv);
+  assert.equal(parsed.rows.length, 1);
+  assert.equal(parsed.rows[0].title, 'ABB ACS800, 37kW Drive');
+  assert.equal(parsed.rows[0].description, 'Tested drive, 3-phase 400V');
+  assert.equal(parsed.rows[0].status, 'research-candidate');
+});
+
+test('Catalog CSV: parses all SEO & specification fields (JSON and Key: Value)', () => {
+  const jsonSpecs = parseSpecificationsCell('{"Voltage":"24V DC","Protocol":"PROFINET"}');
+  assert.deepEqual(jsonSpecs, { Voltage: '24V DC', Protocol: 'PROFINET' });
+
+  const kvSpecs = parseSpecificationsCell('Power: 37 kW; Supply: 380-480V AC');
+  assert.deepEqual(kvSpecs, { Power: '37 kW', Supply: '380-480V AC' });
+
+  const exported = exportProductsToCsv([
+    {
+      title: 'Danfoss VLT FC 302',
+      slug: 'danfoss-vlt-fc-302-131b0044',
+      partNumber: '131B0044',
+      modelNumber: 'FC-302P37KT5E20H1',
+      brandName: 'Danfoss',
+      category: { slug: 'vfd-inverters' },
+      coreCategory: 'Industrial Automation',
+      division: 'both',
+      condition: 'refurbished-tested',
+      availability: 'on-demand',
+      testingStatus: 'Load Tested',
+      warranty: '12 Months',
+      originLocation: 'Bhavnagar / Alang',
+      description: 'Tested Danfoss frequency converter.',
+      metaTitle: '131B0044 Danfoss VLT FC 302 Drive',
+      metaDescription: '131B0044 Danfoss VLT FC 302 tested inverter ready for quotation.',
+      keywords: ['Danfoss FC 302', '131B0044'],
+      specifications: { Power: '37 kW', Voltage: '380-480V' },
+      status: 'published',
+      imageRightsConfirmed: true,
+    },
+  ]);
+
+  const roundTrip = parseMasterCatalogueCsv(exported);
+  assert.equal(roundTrip.errors.length, 0);
+  assert.equal(roundTrip.rows.length, 1);
+  assert.equal(roundTrip.rows[0].slug, 'danfoss-vlt-fc-302-131b0044');
+  assert.equal(roundTrip.rows[0].availability, 'on-demand');
+  assert.equal(roundTrip.rows[0].metaTitle, '131B0044 Danfoss VLT FC 302 Drive');
+  assert.equal(roundTrip.rows[0].testingStatus, 'Load Tested');
+  assert.equal(roundTrip.rows[0].warranty, '12 Months');
+  assert.equal(roundTrip.rows[0].originLocation, 'Bhavnagar / Alang');
+  assert.equal(roundTrip.rows[0].imageRightsConfirmed, true);
+  assert.deepEqual(roundTrip.rows[0].specifications, { Power: '37 kW', Voltage: '380-480V' });
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

@@ -375,7 +375,12 @@ export default function ProductDetailContent({
                   RFQ
                 </span>
               </div>
-              <OrderForm productId={product._id} productTitle={product.title} partNumber={primaryPartNumber || undefined} />
+              <OrderForm
+                productId={product._id}
+                productTitle={product.title}
+                partNumber={primaryPartNumber || undefined}
+                modelNumber={product.modelNumber || undefined}
+              />
             </section>
 
             {/* Technical Specifications & Identification Table */}

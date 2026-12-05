@@ -35,8 +35,22 @@ export async function POST(req: Request) {
       ...(item.product && isValidObjectId(item.product) ? { product: item.product } : {}),
       productTitle: String(item.productTitle || 'Equipment Enquiry').trim(),
       partNumber: item.partNumber ? String(item.partNumber).trim() : undefined,
+      modelNumber: item.modelNumber ? String(item.modelNumber).trim() : undefined,
+      preferredCondition: item.preferredCondition ? String(item.preferredCondition).trim() : undefined,
       quantity: Math.max(1, parseInt(String(item.quantity || '1'), 10) || 1),
     }));
+
+    const normalizedAttachments = Array.isArray(body.attachments)
+      ? body.attachments
+          .filter((a: any) => a && typeof a.url === 'string' && a.url.startsWith('http'))
+          .slice(0, 5)
+          .map((a: any) => ({
+            name: String(a.name || 'attachment').trim(),
+            url: String(a.url).trim(),
+            mimeType: a.mimeType ? String(a.mimeType) : undefined,
+            size: typeof a.size === 'number' ? a.size : undefined,
+          }))
+      : [];
 
     const order = await Order.create({
       customerName,
@@ -45,22 +59,33 @@ export async function POST(req: Request) {
       companyName: body.companyName ? String(body.companyName).trim() : undefined,
       vesselName: body.vesselName ? String(body.vesselName).trim() : undefined,
       imoNumber: body.imoNumber ? String(body.imoNumber).trim() : undefined,
+      deliveryCountry: body.deliveryCountry ? String(body.deliveryCountry).trim() : undefined,
       deliveryPort: body.deliveryPort ? String(body.deliveryPort).trim() : undefined,
+      requiredDate: body.requiredDate ? String(body.requiredDate).trim() : undefined,
       items: normalizedItems,
+      attachments: normalizedAttachments,
       notes,
       status: 'pending',
     });
 
     // Send notification email without failing DB persistence if SMTP is slow/unavailable
     try {
-      const productTitle = normalizedItems[0]?.productTitle || 'Unknown Product';
-      const quantity = normalizedItems[0]?.quantity || 1;
+      const firstItem = normalizedItems[0];
+      const productTitle = firstItem?.productTitle || 'Unknown Product';
+      const quantity = firstItem?.quantity || 1;
 
       await sendInquiryEmail({
         customerName,
         customerPhone,
         customerEmail,
         productTitle,
+        partNumber: firstItem?.partNumber,
+        modelNumber: firstItem?.modelNumber,
+        preferredCondition: firstItem?.preferredCondition,
+        deliveryCountry: body.deliveryCountry ? String(body.deliveryCountry).trim() : undefined,
+        deliveryPort: body.deliveryPort ? String(body.deliveryPort).trim() : undefined,
+        requiredDate: body.requiredDate ? String(body.requiredDate).trim() : undefined,
+        attachments: normalizedAttachments,
         quantity,
         notes,
       });

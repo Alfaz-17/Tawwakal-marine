@@ -90,12 +90,40 @@ interface InquiryEmailData {
   customerPhone: string;
   customerEmail?: string;
   productTitle: string;
+  partNumber?: string;
+  modelNumber?: string;
+  preferredCondition?: string;
+  deliveryCountry?: string;
+  deliveryPort?: string;
+  requiredDate?: string;
+  attachments?: Array<{ name: string; url: string }>;
   quantity: number;
   notes?: string;
 }
 
 export async function sendInquiryEmail(data: InquiryEmailData) {
-  const { customerName, customerPhone, customerEmail, productTitle, quantity, notes } = data;
+  const {
+    customerName,
+    customerPhone,
+    customerEmail,
+    productTitle,
+    partNumber,
+    modelNumber,
+    preferredCondition,
+    deliveryCountry,
+    deliveryPort,
+    requiredDate,
+    attachments,
+    quantity,
+    notes,
+  } = data;
+
+  const attachmentsHtml =
+    Array.isArray(attachments) && attachments.length > 0
+      ? `<p><strong>Attachments:</strong> ${attachments
+          .map(a => `<a href="${escapeHtml(a.url)}">${escapeHtml(a.name)}</a>`)
+          .join(', ')}</p>`
+      : '';
 
   const html = `
     <div style="font-family: Arial, sans-serif; padding: 20px; color: #202A3A; text-align: left;">
@@ -110,7 +138,13 @@ export async function sendInquiryEmail(data: InquiryEmailData) {
         <hr style="border: 0; border-top: 1px solid #DDE4EC;" />
         <h3 style="margin-top: 15px; color: #0B153B;">Requirement Details</h3>
         <p><strong>Product:</strong> ${escapeHtml(productTitle)}</p>
+        ${partNumber ? `<p><strong>Part Number:</strong> ${escapeHtml(partNumber)}</p>` : ''}
+        ${modelNumber ? `<p><strong>Model Number:</strong> ${escapeHtml(modelNumber)}</p>` : ''}
         <p><strong>Quantity:</strong> ${Number(quantity) || 1}</p>
+        ${preferredCondition ? `<p><strong>Preferred Condition:</strong> ${escapeHtml(preferredCondition)}</p>` : ''}
+        ${deliveryCountry || deliveryPort ? `<p><strong>Delivery Location:</strong> ${escapeHtml([deliveryPort, deliveryCountry].filter(Boolean).join(', '))}</p>` : ''}
+        ${requiredDate ? `<p><strong>Required Date:</strong> ${escapeHtml(requiredDate)}</p>` : ''}
+        ${attachmentsHtml}
         <p><strong>Notes / Specifications:</strong> ${escapeHtml(notes) || 'No extra notes provided.'}</p>
       </div>
       

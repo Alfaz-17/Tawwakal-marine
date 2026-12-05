@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
+import { ProductSourcingPanel } from '@/components/admin/product-sourcing-panel';
 
 export default function AdminProductEditPage() {
   const params = useParams();
@@ -30,6 +31,10 @@ export default function AdminProductEditPage() {
     condition: 'refurbished-tested',
     division: 'both',
     availability: 'in-stock',
+    status: 'published',
+    datasheetUrl: '',
+    verificationSource: '',
+    imageRightsConfirmed: false,
     metaTitle: '',
     metaDescription: '',
     testingStatus: '100% Bench & I/O Tested with Video Verification',
@@ -93,6 +98,10 @@ export default function AdminProductEditPage() {
           condition: prod.condition || 'refurbished-tested',
           division: prod.division || 'both',
           availability: prod.availability || 'in-stock',
+          status: prod.status || 'published',
+          datasheetUrl: prod.datasheetUrl || '',
+          verificationSource: prod.verificationSource || '',
+          imageRightsConfirmed: Boolean(prod.imageRightsConfirmed),
           metaTitle: prod.metaTitle || '',
           metaDescription: prod.metaDescription || '',
           testingStatus: prod.testingStatus || '100% Bench & I/O Tested with Video Verification',
@@ -548,32 +557,83 @@ export default function AdminProductEditPage() {
                 </div>
              </div>
 
-             {/* Availability & SKU */}
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Stock Availability</label>
-                  <select
-                    name="availability"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
-                    value={formData.availability}
-                    onChange={handleChange}
-                  >
-                    <option value="in-stock">In Stock</option>
-                    <option value="on-demand">On Demand</option>
-                    <option value="out-of-stock">Out of Stock (Lead Time on Request)</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">SKU</label>
-                  <input
-                    name="sku"
-                    placeholder="e.g. SMP-001"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.sku}
-                    onChange={handleChange}
-                  />
-                </div>
-             </div>
+              {/* Availability, Status & SKU */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <div className="space-y-2">
+                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Stock Availability</label>
+                   <select
+                     name="availability"
+                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
+                     value={formData.availability}
+                     onChange={handleChange}
+                   >
+                     <option value="in-stock">In Stock</option>
+                     <option value="on-demand">On Demand</option>
+                     <option value="out-of-stock">Out of Stock (Lead Time on Request)</option>
+                   </select>
+                 </div>
+                 <div className="space-y-2">
+                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Publication Status</label>
+                   <select
+                     name="status"
+                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
+                     value={formData.status}
+                     onChange={handleChange}
+                   >
+                     <option value="research-candidate">Research Candidate (Hidden)</option>
+                     <option value="verified">Verified</option>
+                     <option value="published">Published (Live &amp; Indexable)</option>
+                     <option value="archived">Archived</option>
+                   </select>
+                 </div>
+                 <div className="space-y-2">
+                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">SKU</label>
+                   <input
+                     name="sku"
+                     placeholder="e.g. SMP-001"
+                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                     value={formData.sku}
+                     onChange={handleChange}
+                   />
+                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">OEM Datasheet URL</label>
+                   <input
+                     name="datasheetUrl"
+                     placeholder="https://..."
+                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                     value={formData.datasheetUrl}
+                     onChange={handleChange}
+                   />
+                 </div>
+                 <div className="space-y-2">
+                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Verification Source</label>
+                   <input
+                     name="verificationSource"
+                     placeholder="e.g. OEM Manual / Physical Nameplate"
+                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                     value={formData.verificationSource}
+                     onChange={handleChange}
+                   />
+                 </div>
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
+                 <input
+                   type="checkbox"
+                   name="imageRightsConfirmed"
+                   id="imageRightsConfirmed"
+                   className="w-4 h-4 border-primary accent-accent"
+                   checked={formData.imageRightsConfirmed}
+                   onChange={handleChange}
+                 />
+                 <label htmlFor="imageRightsConfirmed" className="text-[10px] font-bold text-primary uppercase tracking-widest cursor-pointer">
+                   Own Stock Photo / Image Rights Confirmed
+                 </label>
+              </div>
 
              {/* SEO Slug & Meta */}
              <div className="space-y-4 pt-2 border-t border-border">
@@ -817,6 +877,8 @@ export default function AdminProductEditPage() {
            </button>
         </div>
       </form>
+
+      <ProductSourcingPanel productId={id} />
 
       {cropTarget && (
         <CropModal
