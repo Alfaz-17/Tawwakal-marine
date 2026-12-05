@@ -5,7 +5,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowUpRight, Cpu, Anchor, Layers } from "lucide-react"
 import api from "@/lib/api"
-import { motion } from "framer-motion"
 import TawakkalBackground from "@/components/TawakkalBackground"
 
 interface CategoryItem {
@@ -131,22 +130,25 @@ export function CategorySection({ initialCategories }: { initialCategories?: Cat
 
           <div className="animate-marquee-infinite flex gap-3 sm:gap-7 items-center">
             {marqueeItems.map((cat, index) => {
-              const catUrl = `/products?category=${cat.slug || cat._id}`
+              const catUrl = `/products/${cat.slug || cat._id}`
+              const isDuplicate = index >= displayList.length
 
               return (
                 <div
                   key={`${cat.name || cat._id}-${index}`}
+                  aria-hidden={isDuplicate || undefined}
                   className="shrink-0 w-24 sm:w-36 md:w-40 flex flex-col items-center text-center group cursor-pointer"
                 >
                   <Link
                     href={catUrl}
+                    tabIndex={isDuplicate ? -1 : undefined}
                     className="flex flex-col items-center w-full"
                   >
                     {/* Cardless Image Container */}
                     <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full bg-white border-2 border-[#CBD5E1] shadow-[0_3px_12px_rgba(6,29,69,0.06)] p-2 sm:p-3 flex items-center justify-center relative overflow-hidden transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_10px_26px_rgba(0,149,168,0.22)] group-hover:border-[#0095A8]">
                       <Image
                         src={resolveCategoryImage(cat.image)}
-                        alt={cat.name}
+                        alt={isDuplicate ? "" : `${cat.name} - ${cat.coreCategory || 'Automation Spares'}`}
                         fill
                         loading={index < 8 ? "eager" : "lazy"}
                         priority={index < 4}
@@ -157,9 +159,15 @@ export function CategorySection({ initialCategories }: { initialCategories?: Cat
 
                     {/* Clean Cardless Typography */}
                     <div className="mt-1.5 sm:mt-3 w-full px-1">
-                      <h3 className="font-sans text-[11px] sm:text-[13px] font-bold text-[#0B153B] group-hover:text-[#0095A8] transition-colors leading-tight line-clamp-2">
-                        {cat.name}
-                      </h3>
+                      {isDuplicate ? (
+                        <span className="font-sans text-[11px] sm:text-[13px] font-bold text-[#0B153B] group-hover:text-[#0095A8] transition-colors leading-tight line-clamp-2 block">
+                          {cat.name}
+                        </span>
+                      ) : (
+                        <h3 className="font-sans text-[11px] sm:text-[13px] font-bold text-[#0B153B] group-hover:text-[#0095A8] transition-colors leading-tight line-clamp-2">
+                          {cat.name}
+                        </h3>
+                      )}
 
                       {cat.coreCategory && (
                         <span className="text-[8.5px] sm:text-[9.5px] font-semibold text-muted-foreground uppercase tracking-wider block mt-0.5 truncate">

@@ -31,6 +31,10 @@ export async function POST(req: Request) {
 
     const blog = await Blog.create(body);
     revalidatePath('/blog');
+    revalidatePath('/sitemap.xml');
+    if (blog.slug) {
+      revalidatePath(`/blog/${blog.slug}`);
+    }
 
     return NextResponse.json(blog, { status: 201 });
   } catch (error: any) {

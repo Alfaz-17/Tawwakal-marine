@@ -41,16 +41,16 @@ export function Footer() {
     ? [
         ...categories.map(cat => ({
           name: cat.name,
-          href: `/products?category=${cat.slug || cat._id}`,
+          href: `/products/${cat.slug || cat._id}`,
         })),
         { name: "All Products & Equipment", href: "/products" },
       ]
     : [
-        { name: "PLC Systems", href: "/products?category=plc-systems" },
-        { name: "HMI Panels", href: "/products?category=hmi-panels" },
-        { name: "VFD & Inverters", href: "/products?category=vfd-inverters" },
-        { name: "Marine Radar Systems", href: "/products?category=marine-radar" },
-        { name: "Oil Mist Detectors", href: "/products?category=oil-mist-detectors" },
+        { name: "PLC Systems", href: "/products/plc-systems" },
+        { name: "HMI Panels", href: "/products/hmi-panels" },
+        { name: "VFD & Inverters", href: "/products/vfd-inverters" },
+        { name: "Marine Radar Systems", href: "/products/marine-radar" },
+        { name: "Oil Mist Detectors", href: "/products/oil-mist-detectors" },
         { name: "All Products & Equipment", href: "/products" },
       ]
 
@@ -177,7 +177,7 @@ export function Footer() {
             <Link href="/contact" className="hover:text-white transition-colors">
               Support
             </Link>
-            <Link href="/admin/login" className="hover:text-white/80 transition-colors">
+            <Link href="/admin/login" rel="nofollow" className="hover:text-white/80 transition-colors">
               Staff Portal
             </Link>
           </div>

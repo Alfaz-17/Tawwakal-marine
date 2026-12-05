@@ -77,9 +77,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const title = seoMeta?.title
       ? seoMeta.title
-      : `${categoryName} Supplier & Stockist`
-    const description = seoMeta?.description || (categoryObj as any)?.description ||
-      `Global supplier and stockist of genuine ${categoryName} marine and industrial automation spare parts with worldwide express air dispatch.`
+      : `${categoryName} — ${(categoryObj as any)?.coreCategory || 'Marine & Industrial'} Spares`
+    const categoryDesc = String((categoryObj as any)?.description || '').trim()
+    const description =
+      seoMeta?.description ||
+      (categoryDesc
+        ? `${categoryName}: ${categoryDesc} Global B2B supply & express dispatch by Tawwakal Marine & Automation.`
+        : `Global supplier and stockist of genuine ${categoryName} (${(categoryObj as any)?.coreCategory || 'Marine & Industrial Automation'}) spare parts with worldwide express air dispatch.`)
     const keywords = [
       categoryName,
       `${categoryName} supplier`,

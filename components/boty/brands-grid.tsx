@@ -68,9 +68,9 @@ export function BrandGrid({ initialBrands }: { initialBrands?: any[] }) {
         <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#0095A8] mb-1.5 sm:mb-2">
           <span>COMPATIBILITY &amp; SOURCING</span>
         </div>
-        <h3 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl text-[#061D45] uppercase tracking-tight">
+        <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl text-[#061D45] uppercase tracking-tight">
           BRANDS &amp; TECHNOLOGY PLATFORMS
-        </h3>
+        </h2>
       </div>
 
       {/* Infinite Continuous Marquee */}
@@ -80,24 +80,29 @@ export function BrandGrid({ initialBrands }: { initialBrands?: any[] }) {
         <div className="absolute right-0 top-0 bottom-0 w-8 sm:w-32 bg-gradient-to-l from-[#F1F6FA] to-transparent pointer-events-none z-20" />
 
         <div className="animate-marquee-brands flex gap-2.5 sm:gap-6 items-center">
-          {duplicatedBrands.map((brand, index) => (
-            <Link
-              key={`${brand.name}-${index}`}
-              href={`/brand/${encodeURIComponent(brand.name)}`}
-              className="group flex-none w-32 sm:w-52 h-14 sm:h-24 bg-white border border-[#CBD5E1] hover:border-[#0095A8] rounded-xl sm:rounded-2xl flex items-center justify-center p-2 sm:p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 shadow-xs relative overflow-hidden"
-              title={brand.name}
-            >
-              <div className="relative w-full h-full flex items-center justify-center">
-                <Image
-                  src={brand.logo}
-                  alt={brand.name}
-                  fill
-                  className="object-contain p-1 sm:p-2 filter contrast-125 transition-transform duration-300 group-hover:scale-105"
-                  sizes="(max-width: 768px) 128px, 208px"
-                />
-              </div>
-            </Link>
-          ))}
+          {duplicatedBrands.map((brand, index) => {
+            const isDuplicate = index >= brands.length
+            return (
+              <Link
+                key={`${brand.name}-${index}`}
+                href={`/brand/${encodeURIComponent(brand.name)}`}
+                aria-hidden={isDuplicate || undefined}
+                tabIndex={isDuplicate ? -1 : undefined}
+                className="group flex-none w-32 sm:w-52 h-14 sm:h-24 bg-white border border-[#CBD5E1] hover:border-[#0095A8] rounded-xl sm:rounded-2xl flex items-center justify-center p-2 sm:p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 shadow-xs relative overflow-hidden"
+                title={brand.name}
+              >
+                <div className="relative w-full h-full flex items-center justify-center">
+                  <Image
+                    src={brand.logo}
+                    alt={isDuplicate ? "" : `${brand.name} Marine & Industrial Automation Spare Parts`}
+                    fill
+                    className="object-contain p-1 sm:p-2 filter contrast-125 transition-transform duration-300 group-hover:scale-105"
+                    sizes="(max-width: 768px) 128px, 208px"
+                  />
+                </div>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </section>

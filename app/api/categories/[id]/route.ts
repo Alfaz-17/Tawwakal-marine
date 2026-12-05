@@ -57,6 +57,8 @@ export async function PUT(
     invalidateCache('products');
     revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/sitemap.xml');
     if (updatedCategory.slug) {
       revalidatePath(`/products/${updatedCategory.slug}`);
     }
@@ -97,6 +99,7 @@ export async function DELETE(
     invalidateCache('products');
     revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/sitemap.xml');
 
     return NextResponse.json({ message: 'Category deleted successfully' });
   } catch (error) {

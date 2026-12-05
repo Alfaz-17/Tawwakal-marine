@@ -65,6 +65,8 @@ export async function POST(req: Request) {
     invalidateCache('categories');
     revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/sitemap.xml');
+    if (category.slug) revalidatePath(`/products/${category.slug}`);
     return NextResponse.json(category);
   } catch (error: any) {
     console.error('Categories POST error:', error);

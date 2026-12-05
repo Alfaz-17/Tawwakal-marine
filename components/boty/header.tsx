@@ -68,61 +68,61 @@ export function Header() {
   const industrialAutomationDropdown = [
     { 
       name: "PLC Systems & Modules", 
-      href: "/products?category=plc-systems", 
+      href: "/products/plc-systems", 
       image: "/categories/plc-systems.webp",
       desc: "Siemens Simatic, Allen-Bradley, Omron, Mitsubishi" 
     },
     { 
       name: "HMI Touch Panels & Displays", 
-      href: "/products?category=hmi-panels", 
+      href: "/products/hmi-panels", 
       image: "/categories/hmi.webp",
       desc: "Pro-face, Siemens Comfort, Beijer, Hakko" 
     },
     { 
       name: "VFD & Inverters", 
-      href: "/products?category=vfd-inverters", 
+      href: "/products/vfd-inverters", 
       image: "/categories/vfd.webp",
       desc: "Danfoss VLT, ABB ACS, Yaskawa, Siemens Sinamics" 
     },
     { 
       name: "Industrial AC & DC Drives", 
-      href: "/products?category=ac-dc-drives", 
+      href: "/products/ac-dc-drives", 
       image: "/categories/drives.webp",
       desc: "Modular frequency drives & heavy-duty motor control" 
     },
     { 
       name: "Servo Drives & Amplifiers", 
-      href: "/products?category=servo-drives", 
+      href: "/products/servo-drives", 
       image: "/categories/servo-drive.webp",
       desc: "Multi-axis motion & precision servo controllers" 
     },
     { 
       name: "Servo Motors & Encoders", 
-      href: "/products?category=servo-motors", 
+      href: "/products/servo-motors", 
       image: "/categories/servo-motor.webp",
       desc: "AC synchronous servo motors & resolvers" 
     },
     { 
       name: "Controllers & Control Units", 
-      href: "/products?category=controllers", 
+      href: "/products/controllers", 
       image: "/categories/controller.webp",
       desc: "PID controllers, embedded & process units" 
     },
     { 
       name: "I/O Modules & Expansion", 
-      href: "/products?category=io-modules", 
+      href: "/products/io-modules", 
       image: "/categories/i-o-modules.webp",
       desc: "Digital, analog, communication & rack cards" 
     },
     { 
       name: "Circuit Breakers & Switchgear", 
-      href: "/products?category=circuit-breakers", 
+      href: "/products/circuit-breakers", 
       image: "/categories/circuit-breaker.webp",
       desc: "Molded case, vacuum & air circuit breakers" 
     },
     { 
       name: "Power Supplies & Relays", 
-      href: "/products?category=power-supplies", 
+      href: "/products/power-supplies", 
       image: "/categories/power-supply.webp",
       desc: "24V DC DIN-rail supplies & safety relays" 
     },
@@ -131,61 +131,61 @@ export function Header() {
   const marineAutomationDropdown = [
     { 
       name: "Engine Room Controls & AMS", 
-      href: "/products?category=engine-room-controls", 
+      href: "/products/engine-room-controls", 
       image: "/categories/marine-automation.webp",
       desc: "Alarm monitoring systems (AMS) & telemetry" 
     },
     { 
       name: "Bridge Navigation & Telecom", 
-      href: "/products?category=bridge-navigation", 
+      href: "/products/bridge-navigation", 
       image: "/categories/telecom-and-communication.webp",
       desc: "VHF/MF transceivers, GPS, AIS & gyro spares" 
     },
     { 
       name: "Marine Radar Systems", 
-      href: "/products?category=marine-radar", 
+      href: "/products/marine-radar", 
       image: "/categories/radar.webp",
       desc: "S-Band & X-Band scanners, displays & magnetrons" 
     },
     { 
       name: "Oil Mist Detectors (OMD)", 
-      href: "/products?category=oil-mist-detectors", 
+      href: "/products/oil-mist-detectors", 
       image: "/categories/oil-mist-detector.webp",
       desc: "Graviner, Daihatsu & Schaller crankcase safety" 
     },
     { 
       name: "Pressure & Level Transmitters", 
-      href: "/products?category=transmitters", 
+      href: "/products/transmitters", 
       image: "/categories/transmitter.webp",
       desc: "Danfoss, Rosemount 4-20mA marine sensors" 
     },
     { 
       name: "Flame & Boiler Scanners", 
-      href: "/products?category=flame-scanners", 
+      href: "/products/flame-scanners", 
       image: "/categories/detector.webp",
       desc: "Boiler burner scanners & combustion safeties" 
     },
     { 
       name: "Control Valves & Actuators", 
-      href: "/products?category=control-valves", 
+      href: "/products/control-valves", 
       image: "/categories/control-valve.webp",
       desc: "Pneumatic, motorized & hydraulic throttle valves" 
     },
     { 
       name: "Solenoid Valves", 
-      href: "/products?category=solenoid-valves", 
+      href: "/products/solenoid-valves", 
       image: "/categories/solenoid-valve.webp",
       desc: "Danfoss, ASCO marine high-pressure valves" 
     },
     { 
       name: "Marine Fire Alarm Systems", 
-      href: "/products?category=marine-fire-alarms", 
+      href: "/products/marine-fire-alarms", 
       image: "/categories/alarm.webp",
       desc: "Consilium, Salwico marine smoke/fire units" 
     },
     { 
       name: "Marine Sensors & Pickups", 
-      href: "/products?category=sensors", 
+      href: "/products/sensors", 
       image: "/categories/sensors.webp",
       desc: "Danfoss KPI/KPS series & RPM sensors" 
     },
