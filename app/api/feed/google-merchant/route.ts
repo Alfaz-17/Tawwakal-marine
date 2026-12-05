@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
+import { PUBLISHED_PRODUCT_FILTER } from '@/lib/seo/product-seo'
 
 // Google Merchant Center Product Feed
 // Accessible at: /api/feed/google-merchant
@@ -10,7 +11,13 @@ export async function GET() {
 
   try {
     await connectDB()
-    const products = await Product.find({}).populate('category').populate('brand').lean()
+    const products = await Product.find({
+      ...PUBLISHED_PRODUCT_FILTER,
+      price: { $gt: 0 },
+    })
+      .populate('category')
+      .populate('brand')
+      .lean()
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
@@ -58,17 +65,19 @@ export async function GET() {
         }
       }
 
+      const mpnValue = p.partNumber || p.sku || p.modelNumber
+      const hasBrandAndMpn = Boolean(brandName && mpnValue)
+
       xml += `      <g:condition>${condition}</g:condition>
       <g:availability>${availability}</g:availability>
       <g:brand>${escapeXml(brandName)}</g:brand>
-      <g:identifier_exists>no</g:identifier_exists>
+      <g:identifier_exists>${hasBrandAndMpn ? 'yes' : 'no'}</g:identifier_exists>
 `
 
       if (p.price && p.price > 0) {
         xml += `      <g:price>${p.price.toFixed(2)} USD</g:price>\n`
       }
 
-      const mpnValue = p.partNumber || p.sku || p.modelNumber
       if (mpnValue) {
         xml += `      <g:mpn>${escapeXml(mpnValue)}</g:mpn>\n`
       }

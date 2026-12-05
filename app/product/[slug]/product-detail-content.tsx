@@ -3,13 +3,18 @@
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, FileText, CheckCircle2, Shield, Wrench, Globe, X, Mail, MessageCircle, Phone, Sparkles, ShieldCheck } from "lucide-react"
+import { ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X, Mail, MessageCircle, Phone, ExternalLink } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { OrderForm } from "@/components/order-form"
 import { motion } from "framer-motion"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 import { ProductCard } from "@/components/product-card"
+import {
+  buildProductFaqs,
+  formatProductAvailability,
+  formatProductCondition,
+} from "@/lib/seo/product-seo"
 
 export default function ProductDetailContent({
   slug,
@@ -88,27 +93,49 @@ export default function ProductDetailContent({
   const categoryName = product.category?.name || "Marine & Industrial Equipment"
   const categorySlug = product.category?.slug || product.category?._id
   const primaryPartNumber = product.partNumber || product.sku || ''
+  const conditionLabel = formatProductCondition(product.condition)
+  const availabilityLabel = formatProductAvailability(product.availability)
+  const imageAltBase = `${product.title}${primaryPartNumber ? ` (${primaryPartNumber})` : ''}${brandName ? ` by ${brandName}` : ''} - ${categoryName}`
+  const faqs = buildProductFaqs(product)
 
-  const formatCondition = (cond?: string) => {
-    switch (cond) {
-      case 'new':
-      case 'brand-new-sealed':
-        return 'Brand New (Sealed)'
-      case 'new-open-box':
-        return 'New Surplus'
-      case 'refurbished':
-      case 'refurbished-tested':
-        return 'Refurbished'
-      case 'reconditioned':
-        return 'Reconditioned'
-      default:
-        return 'Tested & Working'
+  const specRows: Array<{ label: string; value: string }> = []
+  const seenLabels = new Set<string>()
+  const addSpecRow = (label: string, value?: string | null) => {
+    const cleanValue = value ? String(value).trim() : ''
+    if (!cleanValue) return
+    const key = label.trim().toLowerCase()
+    if (seenLabels.has(key)) return
+    seenLabels.add(key)
+    specRows.push({ label: label.trim(), value: cleanValue })
+  }
+
+  addSpecRow('Manufacturer / OEM', brandName)
+  addSpecRow('Part Number', product.partNumber)
+  addSpecRow('Model Number', product.modelNumber && product.modelNumber !== product.partNumber ? product.modelNumber : null)
+  addSpecRow('SKU', product.sku && product.sku !== product.partNumber ? product.sku : null)
+  addSpecRow('Category', categoryName)
+  addSpecRow('Condition', conditionLabel)
+  addSpecRow('Availability', availabilityLabel)
+  addSpecRow('Testing & Inspection', product.testingStatus)
+  addSpecRow('Warranty', product.warranty)
+  addSpecRow('Dispatch Hub', product.originLocation)
+
+  if (product.specifications && typeof product.specifications === 'object') {
+    for (const [key, val] of Object.entries(product.specifications)) {
+      addSpecRow(key, val !== null && val !== undefined ? String(val) : '')
     }
   }
 
+  const divisionLabel =
+    product.division === 'marine-automation'
+      ? 'Marine Automation'
+      : product.division === 'industrial-automation'
+        ? 'Industrial Automation'
+        : null
+
   return (
     <main className="min-h-screen pb-16 pt-6 sm:pt-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb Navigation */}
         <Breadcrumbs 
@@ -122,11 +149,7 @@ export default function ProductDetailContent({
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 mt-6">
           
           {/* Left Column: Image Gallery Slider */}
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-4"
-          >
+          <div className="space-y-4">
             {/* Primary Main Image */}
             <div 
               className="relative aspect-square bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden cursor-pointer group"
@@ -137,16 +160,26 @@ export default function ProductDetailContent({
             >
               <Image
                 src={currentDisplayImage}
-                alt={`${product.title} - Tawwakal Automation`}
+                alt={imageAltBase}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 priority
               />
 
-              <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md text-[#0B153B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full shadow-xs border border-[#E2E8F0]">
-                {categoryName}
-              </div>
+              {categorySlug ? (
+                <Link
+                  href={`/products/${categorySlug}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute top-4 left-4 bg-white/95 backdrop-blur-md text-[#0B153B] hover:text-[#008C95] px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full shadow-xs border border-[#E2E8F0] transition-colors"
+                >
+                  {categoryName}
+                </Link>
+              ) : (
+                <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md text-[#0B153B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full shadow-xs border border-[#E2E8F0]">
+                  {categoryName}
+                </div>
+              )}
               
               {/* Prev / Next controls */}
               {totalImages > 1 && (
@@ -192,7 +225,7 @@ export default function ProductDetailContent({
                 >
                   <Image 
                     src={product.image || "/placeholder.svg"} 
-                    alt="Thumbnail" 
+                    alt={`${imageAltBase} - Primary View`} 
                     fill 
                     sizes="72px" 
                     className="object-cover" 
@@ -211,7 +244,7 @@ export default function ProductDetailContent({
                   >
                     <Image 
                       src={img} 
-                      alt={`View ${i + 2}`} 
+                      alt={`${imageAltBase} - View ${i + 2}`} 
                       fill 
                       sizes="72px" 
                       className="object-cover" 
@@ -229,28 +262,35 @@ export default function ProductDetailContent({
               </span>
               <span className="font-bold text-[#0B153B] uppercase text-[11px] shrink-0">B2B Supply</span>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Column: Details & RFQ Form */}
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex flex-col"
-          >
+          <div className="flex flex-col">
             <div>
-              {/* Badges Row: Brand, Condition & Stock Status */}
+              {/* Badges Row: Brand, Division, Condition & Availability */}
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 {brandName && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#0095A8]/10 text-[#0095A8] border border-[#0095A8]/25 text-[11px] font-extrabold uppercase tracking-wider">
+                  <Link
+                    href={`/brand/${encodeURIComponent(brandName)}`}
+                    className="px-2.5 py-0.5 rounded-full bg-[#0095A8]/10 hover:bg-[#0095A8]/20 text-[#0095A8] border border-[#0095A8]/25 text-[11px] font-extrabold uppercase tracking-wider transition-colors"
+                  >
                     {brandName}
-                  </span>
+                  </Link>
+                )}
+                {divisionLabel && (
+                  <Link
+                    href={`/products?division=${product.division}`}
+                    className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#061D45] border border-slate-200 text-[11px] font-bold uppercase tracking-wider transition-colors"
+                  >
+                    {divisionLabel}
+                  </Link>
                 )}
                 <span className="px-2.5 py-0.5 rounded-full bg-[#061D45]/10 text-[#061D45] border border-[#061D45]/20 text-[11px] font-bold uppercase tracking-wider">
-                  {formatCondition(product.condition)}
+                  {conditionLabel}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {product.availability === 'out-of-stock' ? 'Lead Time on Request' : product.availability === 'on-demand' ? 'Available on Order' : 'Available'}
+                  {availabilityLabel}
                 </span>
               </div>
 
@@ -275,12 +315,12 @@ export default function ProductDetailContent({
                 <div className="text-xs flex items-center gap-1.5">
                   <span className="text-slate-500 font-semibold uppercase tracking-wider">Pricing: </span>
                   <span className="font-sans font-extrabold text-[#0095A8] bg-[#0095A8]/10 px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wide">
-                    Available On Request · B2B RFQ
+                    {product.price && product.price > 0 ? `$${Number(product.price).toLocaleString()} USD` : 'Available On Request · B2B RFQ'}
                   </span>
                 </div>
               </div>
 
-              {/* Quick Action Buttons: WhatsApp & Direct Call */}
+              {/* Quick Action Buttons: WhatsApp, Direct Call & Datasheet */}
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
                 <a
                   href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, I need a quotation and availability check for: ${product.title} (Part No: ${primaryPartNumber || product.modelNumber || slug}). Please share pricing and delivery timeline.`)}`}
@@ -299,6 +339,18 @@ export default function ProductDetailContent({
                   <Phone className="w-4 h-4" />
                   <span>Call +91 6356547827</span>
                 </a>
+
+                {product.datasheetUrl && (
+                  <a
+                    href={product.datasheetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#061D45] border border-[#CBD5E1] font-bold text-xs uppercase tracking-wider transition-all"
+                  >
+                    <ExternalLink className="w-4 h-4 text-[#008C95]" />
+                    <span>OEM Datasheet</span>
+                  </a>
+                )}
               </div>
 
               {product.description && (
@@ -309,12 +361,12 @@ export default function ProductDetailContent({
             </div>
 
             {/* Request a Quote Form Section */}
-            <div className="my-4 p-5 sm:p-6 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0]">
+            <section className="my-4 p-5 sm:p-6 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0]">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B153B]">
+                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B153B]">
                     Request a Quotation for this Item
-                  </h3>
+                  </h2>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
                     Submit your details and required quantity for commercial pricing.
                   </p>
@@ -324,25 +376,61 @@ export default function ProductDetailContent({
                 </span>
               </div>
               <OrderForm productId={product._id} productTitle={product.title} partNumber={primaryPartNumber || undefined} />
-            </div>
+            </section>
 
-            {/* Technical Specifications Table */}
-            {product.specifications && Object.keys(product.specifications).length > 0 && (
-              <div className="mb-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B153B] mb-2.5">
-                  Technical Specifications
-                </h3>
+            {/* Technical Specifications & Identification Table */}
+            {specRows.length > 0 && (
+              <section className="mb-4">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B153B] mb-2.5">
+                  Technical Specifications &amp; Part Identification
+                </h2>
                 <div className="border border-[#E2E8F0] rounded-2xl overflow-hidden text-xs">
-                  {Object.entries(product.specifications).map(([key, val]: [string, any], idx) => (
-                    <div 
-                      key={key} 
-                      className={`grid grid-cols-2 p-2.5 ${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F5]'} border-b border-[#E2E8F0] last:border-b-0`}
-                    >
-                      <span className="font-semibold text-muted-foreground uppercase">{key}</span>
-                      <span className="font-medium text-[#0B153B]">{String(val)}</span>
-                    </div>
-                  ))}
+                  <table className="w-full text-left border-collapse">
+                    <tbody>
+                      {specRows.map((row, idx) => (
+                        <tr
+                          key={row.label}
+                          className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F5]'} border-b border-[#E2E8F0] last:border-b-0`}
+                        >
+                          <th scope="row" className="w-2/5 p-2.5 font-semibold text-muted-foreground uppercase align-top">
+                            {row.label}
+                          </th>
+                          <td className="p-2.5 font-medium text-[#0B153B]">
+                            {row.label === 'Manufacturer / OEM' && brandName ? (
+                              <Link href={`/brand/${encodeURIComponent(brandName)}`} className="text-[#008C95] hover:underline font-bold">
+                                {row.value}
+                              </Link>
+                            ) : row.label === 'Category' && categorySlug ? (
+                              <Link href={`/products/${categorySlug}`} className="text-[#008C95] hover:underline font-bold">
+                                {row.value}
+                              </Link>
+                            ) : (
+                              row.value
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
+              </section>
+            )}
+
+            {/* Searchable Tags / Cross-Reference Links */}
+            {Array.isArray(product.keywords) && product.keywords.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+                  Related Tags:
+                </span>
+                {product.keywords.slice(0, 6).map((kw: string) => (
+                  <Link
+                    key={kw}
+                    href={`/products?q=${encodeURIComponent(kw)}`}
+                    className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-[#008C95]/10 text-slate-700 hover:text-[#008C95] text-[10px] font-semibold transition-colors"
+                  >
+                    {kw}
+                  </Link>
+                ))}
               </div>
             )}
 
@@ -354,15 +442,41 @@ export default function ProductDetailContent({
                 Contact Our Team
               </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
+
+        {/* Product & Procurement FAQ Section (Synced with FAQPage JSON-LD) */}
+        {faqs.length > 0 && (
+          <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
+            <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
+              Procurement &amp; Technical FAQs
+            </h2>
+            <div className="grid md:grid-cols-2 gap-4">
+              {faqs.map((faq, idx) => (
+                <details
+                  key={idx}
+                  open={idx === 0}
+                  className="group p-4 sm:p-5 bg-white rounded-2xl border border-[#E2E8F0]"
+                >
+                  <summary className="flex items-center justify-between gap-3 cursor-pointer list-none font-bold text-xs sm:text-sm text-[#0B153B]">
+                    <span>{faq.question}</span>
+                    <ChevronDown className="w-4 h-4 text-[#008C95] shrink-0 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-2.5 text-xs text-foreground/80 leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Customer / Installation Verification Section */}
         {product.reviews && product.reviews.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-[#E2E8F0]">
-            <h3 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
+          <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
+            <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
               Verified Operational Feedback
-            </h3>
+            </h2>
             <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
               {product.reviews.map((rev: any, i: number) => (
                 <div key={i} className="p-4 sm:p-5 bg-white rounded-2xl border border-[#E2E8F0]">
@@ -378,24 +492,34 @@ export default function ProductDetailContent({
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-[#E2E8F0]">
-            <h3 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-6">
-              Related Equipment &amp; Spares
-            </h3>
+          <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
+                Related Equipment &amp; Spares
+              </h2>
+              {categorySlug && (
+                <Link
+                  href={`/products/${categorySlug}`}
+                  className="text-xs font-bold uppercase tracking-wider text-[#008C95] hover:underline"
+                >
+                  View All in {categoryName} &rarr;
+                </Link>
+              )}
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6">
               {relatedProducts.map((rel) => (
                 <ProductCard key={rel._id} product={rel} />
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-      </div>
+      </article>
 
       {/* Lightbox Modal */}
       {lightboxImage && (
@@ -409,13 +533,14 @@ export default function ProductDetailContent({
           <button 
             className="absolute top-6 right-6 text-white hover:text-accent transition-colors z-50"
             onClick={() => setLightboxImage(null)}
+            aria-label="Close image lightbox"
           >
             <X className="w-8 h-8" />
           </button>
           <div className="relative max-w-4xl max-h-[85vh] w-full h-full" onClick={(e) => e.stopPropagation()}>
             <Image
               src={lightboxImage}
-              alt={product.title}
+              alt={imageAltBase}
               fill
               className="object-contain"
             />

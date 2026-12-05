@@ -1,6 +1,7 @@
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
 import { getCache, setCache } from '@/lib/cache'
+import { PUBLISHED_PRODUCT_FILTER, isProductPublished } from '@/lib/seo/product-seo'
 import mongoose from 'mongoose'
 
 function serialize<T>(data: T): T {
@@ -24,7 +25,7 @@ export async function getProductBySlug(slug: string) {
       .populate('brand', 'name logo _id')
       .lean()
 
-    if (!product) return null
+    if (!product || !isProductPublished(product)) return null
     return serialize(product)
   } catch (error) {
     console.error('Error fetching product by slug in server-data:', error)
@@ -35,7 +36,7 @@ export async function getProductBySlug(slug: string) {
 export async function getAllProductSlugs() {
   try {
     await connectToDatabase()
-    const products = await Product.find({}).select('slug _id').lean()
+    const products = await Product.find(PUBLISHED_PRODUCT_FILTER).select('slug _id').lean()
     return products.map((p: any) => p.slug || String(p._id)).filter(Boolean)
   } catch (error) {
     console.error('Error fetching product slugs in server-data:', error)
@@ -56,19 +57,26 @@ export async function getProducts(options?: {
   try {
     await connectToDatabase()
     const query: Record<string, any> = {}
+    const andConditions: Record<string, any>[] = [PUBLISHED_PRODUCT_FILTER]
 
     if (options?.categoryId) {
       query.category = options.categoryId
     }
     if (options?.division) {
-      query.$or = [{ division: options.division }, { division: 'both' }]
+      andConditions.push({ $or: [{ division: options.division }, { division: 'both' }] })
     }
     if (options?.featured) {
       query.featured = true
     }
 
+    if (andConditions.length === 1) {
+      Object.assign(query, andConditions[0])
+    } else if (andConditions.length > 1) {
+      query.$and = andConditions
+    }
+
     let cursor = Product.find(query)
-      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku')
+      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku status')
       .populate('category', 'name slug division')
       .populate('brand', 'name logo')
       .sort({ featured: -1, createdAt: -1 })
@@ -95,7 +103,7 @@ export async function getFeaturedProductsOrLatest(limit = 8) {
 export async function getProductCount() {
   try {
     await connectToDatabase()
-    return await Product.countDocuments()
+    return await Product.countDocuments(PUBLISHED_PRODUCT_FILTER)
   } catch {
     return 0
   }
@@ -184,8 +192,10 @@ export async function getBrandInfoAndProducts(brandParam: string) {
       orConditions.push({ brand: (targetBrand as any)._id })
     }
 
-    const products = await Product.find({ $or: orConditions })
-      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku')
+    const products = await Product.find({
+      $and: [{ $or: orConditions }, PUBLISHED_PRODUCT_FILTER],
+    })
+      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku status')
       .populate('category', 'name slug division')
       .populate('brand', 'name logo')
       .sort({ featured: -1, createdAt: -1 })

@@ -5,6 +5,7 @@ import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
+import { PUBLISHED_PRODUCT_FILTER } from '@/lib/seo/product-seo';
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -18,17 +19,20 @@ export async function GET(req: Request) {
     const featured = searchParams.get('featured');
     const division = searchParams.get('division');
     const q = searchParams.get('q') || searchParams.get('search');
+    const includeUnpublishedParam = searchParams.get('includeUnpublished') === 'true';
     const parsedLimit = parseInt(searchParams.get('limit') || '0', 10);
     const parsedPage = parseInt(searchParams.get('page') || '1', 10);
     const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 500) : 0;
     const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-    const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${q || ''}:${limit}:${page}`;
+    const includeUnpublished = includeUnpublishedParam ? Boolean(await getSession()) : false;
+
+    const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${q || ''}:${limit}:${page}:${includeUnpublished ? 'all' : 'pub'}`;
     const cachedData = getCache(cacheKey);
     if (cachedData) {
       return NextResponse.json(cachedData, {
         headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          'Cache-Control': includeUnpublished ? 'private, no-store' : 'public, s-maxage=60, stale-while-revalidate=300',
           'X-Cache': 'HIT',
         },
       });
@@ -38,6 +42,10 @@ export async function GET(req: Request) {
 
     const query: Record<string, any> = {};
     const andConditions: Record<string, any>[] = [];
+
+    if (!includeUnpublished) {
+      andConditions.push(PUBLISHED_PRODUCT_FILTER);
+    }
 
     // Filter by Division (industrial-automation vs marine-automation)
     if (division) {
@@ -188,6 +196,8 @@ export async function POST(req: Request) {
     revalidatePath('/');
     revalidatePath('/products');
     revalidatePath('/brands');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/image-sitemap.xml');
     if (product.slug) revalidatePath(`/product/${product.slug}`);
 
     return NextResponse.json(product, { status: 201 });

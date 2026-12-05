@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
+import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-seo'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://tawwakalautomation.com'
@@ -21,19 +22,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     await connectToDatabase()
 
     const [products, categories, brands, blogs] = await Promise.all([
-      Product.find({}).select('slug _id updatedAt').lean(),
+      Product.find(PUBLISHED_PRODUCT_FILTER)
+        .select('slug _id title partNumber modelNumber sku description specifications status updatedAt')
+        .lean(),
       Category.find({}).select('slug _id updatedAt').lean(),
       Brand.find({}).select('name _id updatedAt').lean(),
       Blog.find({}).select('slug _id date updatedAt').lean(),
     ])
 
     const productRoutes: MetadataRoute.Sitemap = Array.isArray(products)
-      ? products.map((p: any) => ({
-          url: `${baseUrl}/product/${p.slug || p._id}`,
-          lastModified: new Date(p.updatedAt || new Date()),
-          changeFrequency: 'weekly' as const,
-          priority: 0.9,
-        }))
+      ? products
+          .filter((p: any) => isProductIndexable(p))
+          .map((p: any) => ({
+            url: `${baseUrl}/product/${p.slug || p._id}`,
+            lastModified: new Date(p.updatedAt || new Date()),
+            changeFrequency: 'weekly' as const,
+            priority: 0.9,
+          }))
       : []
 
     const categoryRoutes: MetadataRoute.Sitemap = Array.isArray(categories)

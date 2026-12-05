@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand } from '@/lib/models'
+import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-seo'
 
 const INDEXNOW_KEY = '41e46c7f8a7d425b966f365bc9fa4219'
 const HOST = 'tawwakalautomation.com'
@@ -33,7 +34,10 @@ async function handleIndexNow(req: Request) {
     if (urlList.length === 0) {
       await connectToDatabase()
       const [products, categories, brands] = await Promise.all([
-        Product.find({}).select('slug _id').limit(100).lean(),
+        Product.find(PUBLISHED_PRODUCT_FILTER)
+          .select('slug _id title partNumber modelNumber sku description specifications status')
+          .limit(200)
+          .lean(),
         Category.find({}).select('slug _id').lean(),
         Brand.find({}).select('name _id').lean(),
       ])
@@ -47,7 +51,7 @@ async function handleIndexNow(req: Request) {
         `${baseUrl}/contact`,
         `${baseUrl}/services`,
         `${baseUrl}/blog`,
-        ...products.map((p: any) => `${baseUrl}/product/${p.slug || p._id}`),
+        ...products.filter(isProductIndexable).map((p: any) => `${baseUrl}/product/${p.slug || p._id}`),
         ...categories.map((c: any) => `${baseUrl}/products/${c.slug || c._id}`),
         ...brands.map((b: any) => `${baseUrl}/brand/${encodeURIComponent(b.name)}`),
       ]

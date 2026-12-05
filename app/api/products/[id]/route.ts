@@ -5,6 +5,7 @@ import { Product, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
+import { isProductPublished } from '@/lib/seo/product-seo';
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -38,6 +39,13 @@ export async function GET(
 
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+    }
+
+    if (!isProductPublished(product)) {
+      const session = await getSession();
+      if (!session) {
+        return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+      }
     }
 
     setCache(cacheKey, product, 180);
@@ -84,6 +92,8 @@ export async function DELETE(
     revalidatePath('/');
     revalidatePath('/products');
     revalidatePath('/brands');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/image-sitemap.xml');
     revalidatePath(`/product/${deletedProduct.slug || id}`);
 
     return NextResponse.json({ message: 'Product deleted successfully' });
@@ -134,6 +144,8 @@ export async function PUT(
     revalidatePath('/');
     revalidatePath('/products');
     revalidatePath('/brands');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/image-sitemap.xml');
     revalidatePath(`/product/${updatedProduct.slug || id}`);
 
     return NextResponse.json(updatedProduct);

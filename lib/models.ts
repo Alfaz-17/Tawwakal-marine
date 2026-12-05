@@ -70,6 +70,13 @@ const ProductSchema = new Schema({
   sku: { type: String, index: true },
   price: { type: Number, default: 0 },
   availability: { type: String, enum: ['in-stock', 'out-of-stock', 'on-demand'], default: 'in-stock' },
+  status: {
+    type: String,
+    enum: ['research-candidate', 'verified', 'published', 'archived'],
+    default: 'published',
+    index: true
+  },
+  datasheetUrl: { type: String },
   image: { type: String },
   images: [{ type: String }],
   featured: { type: Boolean, default: false },

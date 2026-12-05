@@ -1,11 +1,18 @@
 import React from 'react';
+import {
+  SITE_URL,
+  buildProductFaqs,
+  formatProductCondition,
+  getProductCanonicalUrl,
+} from '@/lib/seo/product-seo';
 
 type ProductStructuredDataProps = {
   product: {
     _id?: string;
+    slug?: string;
     title: string;
-    description: string;
-    image: string;
+    description?: string;
+    image?: string;
     images?: string[];
     category?: any;
     price?: number;
@@ -15,8 +22,15 @@ type ProductStructuredDataProps = {
     brand?: any;
     sku?: string;
     mpn?: string;
+    partNumber?: string;
+    modelNumber?: string;
+    testingStatus?: string;
+    warranty?: string;
+    originLocation?: string;
+    specifications?: Record<string, any>;
     keywords?: string[];
     reviews?: Array<{ rating: number; userName?: string; comment?: string; date?: string }>;
+    questions?: Array<{ question?: string; answer?: string }>;
   };
   slug: string;
 };
@@ -25,123 +39,150 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
   const reviewCount = product.reviews?.filter(r => r.rating > 0).length || 0;
   const brandName = product.brandName || (product.brand && product.brand.name) || '';
   const categoryName = product.category?.name || 'Marine & Industrial Equipment';
+  const canonicalUrl = getProductCanonicalUrl(product, slug);
+  const partNumber = product.mpn || product.partNumber || product.sku || product.modelNumber || '';
 
   const allImages: string[] = [];
   if (product.image) {
-    allImages.push(product.image.startsWith('http') ? product.image : `https://tawwakalautomation.com${product.image}`);
+    allImages.push(product.image.startsWith('http') ? product.image : `${SITE_URL}${product.image}`);
   }
   if (product.images && Array.isArray(product.images)) {
     for (const img of product.images) {
-      allImages.push(img.startsWith('http') ? img : `https://tawwakalautomation.com${img}`);
+      if (!img) continue;
+      allImages.push(img.startsWith('http') ? img : `${SITE_URL}${img}`);
     }
-  }
-
-  const productData: Record<string, any> = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": product.title,
-    "image": allImages.length > 0 ? allImages : [`https://tawwakalautomation.com/og-image.png`],
-    "description": product.description || `${product.title} - ${categoryName} supplied by Tawwakal Automation.`,
-    "sku": product.sku || (product as any).partNumber || `TA-${slug.toUpperCase().slice(0, 20)}`,
-    "mpn": product.mpn || (product as any).partNumber || product.sku || (product as any).modelNumber || slug,
-    "category": categoryName,
-    "url": `https://tawwakalautomation.com/product/${slug}`,
-  };
-
-  if (brandName) {
-    productData["brand"] = {
-      "@type": "Brand",
-      "name": brandName
-    };
   }
 
   const resolvedItemCondition =
     product.condition === 'new' || product.condition === 'brand-new-sealed' || product.condition === 'new-open-box'
-      ? "https://schema.org/NewCondition"
+      ? 'https://schema.org/NewCondition'
       : product.condition === 'refurbished' || product.condition === 'refurbished-tested' || product.condition === 'reconditioned'
-        ? "https://schema.org/RefurbishedCondition"
-        : "https://schema.org/UsedCondition";
+        ? 'https://schema.org/RefurbishedCondition'
+        : 'https://schema.org/UsedCondition';
 
-  const offerData: Record<string, any> = {
-    "@type": "Offer",
-    "url": `https://tawwakalautomation.com/product/${slug}`,
-    "availability": product.availability === 'out-of-stock'
-      ? "https://schema.org/OutOfStock"
-      : "https://schema.org/InStock",
-    "itemCondition": resolvedItemCondition,
-    "seller": {
-      "@type": "Organization",
-      "name": "Tawwakal Automation",
-      "url": "https://tawwakalautomation.com"
+  const additionalProperty: Array<{ '@type': string; name: string; value: string }> = [];
+  if (product.partNumber) {
+    additionalProperty.push({ '@type': 'PropertyValue', name: 'Part Number', value: String(product.partNumber) });
+  }
+  if (product.modelNumber) {
+    additionalProperty.push({ '@type': 'PropertyValue', name: 'Model Number', value: String(product.modelNumber) });
+  }
+  additionalProperty.push({
+    '@type': 'PropertyValue',
+    name: 'Condition',
+    value: formatProductCondition(product.condition),
+  });
+  if (product.testingStatus) {
+    additionalProperty.push({ '@type': 'PropertyValue', name: 'Testing Status', value: String(product.testingStatus) });
+  }
+  if (product.warranty) {
+    additionalProperty.push({ '@type': 'PropertyValue', name: 'Warranty', value: String(product.warranty) });
+  }
+  if (product.originLocation) {
+    additionalProperty.push({ '@type': 'PropertyValue', name: 'Dispatch Hub', value: String(product.originLocation) });
+  }
+  if (product.specifications && typeof product.specifications === 'object') {
+    for (const [key, value] of Object.entries(product.specifications)) {
+      if (value !== null && value !== undefined && String(value).trim()) {
+        additionalProperty.push({
+          '@type': 'PropertyValue',
+          name: key,
+          value: String(value),
+        });
+      }
     }
-  };
-
-  if (product.price && product.price > 0) {
-    offerData["priceCurrency"] = "USD";
-    offerData["price"] = product.price.toFixed(2);
-    const validUntil = new Date();
-    validUntil.setFullYear(validUntil.getFullYear() + 1);
-    offerData["priceValidUntil"] = validUntil.toISOString().split('T')[0];
   }
 
-  productData["offers"] = offerData;
+  const productData: Record<string, any> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    image: allImages.length > 0 ? allImages : [`${SITE_URL}/og-image.png`],
+    description:
+      product.description ||
+      `${product.title}${brandName ? ` by ${brandName}` : ''} - ${categoryName} supplied by Tawwakal Marine & Automation.`,
+    sku: product.sku || product.partNumber || `TA-${slug.toUpperCase().slice(0, 20)}`,
+    ...(partNumber ? { mpn: partNumber } : {}),
+    ...(product.modelNumber ? { model: product.modelNumber } : {}),
+    category: categoryName,
+    itemCondition: resolvedItemCondition,
+    url: canonicalUrl,
+    ...(additionalProperty.length > 0 ? { additionalProperty } : {}),
+  };
+
+  if (brandName) {
+    productData['brand'] = {
+      '@type': 'Brand',
+      name: brandName,
+    };
+  }
+
+  // Only emit Offer when an explicit numeric price exists so Search Console does not flag Missing field 'price'
+  if (product.price && product.price > 0) {
+    const validUntil = new Date();
+    validUntil.setFullYear(validUntil.getFullYear() + 1);
+
+    productData['offers'] = {
+      '@type': 'Offer',
+      url: canonicalUrl,
+      priceCurrency: 'USD',
+      price: product.price.toFixed(2),
+      priceValidUntil: validUntil.toISOString().split('T')[0],
+      availability:
+        product.availability === 'out-of-stock'
+          ? 'https://schema.org/OutOfStock'
+          : 'https://schema.org/InStock',
+      itemCondition: resolvedItemCondition,
+      seller: {
+        '@type': 'Organization',
+        name: 'Tawwakal Marine & Automation',
+        url: SITE_URL,
+      },
+    };
+  }
 
   if (reviewCount > 0 && product.reviews) {
     const totalRating = product.reviews.reduce((acc, r) => acc + r.rating, 0);
-    productData["aggregateRating"] = {
-      "@type": "AggregateRating",
-      "ratingValue": (totalRating / reviewCount).toFixed(1),
-      "reviewCount": reviewCount,
-      "bestRating": "5",
-      "worstRating": "1"
+    productData['aggregateRating'] = {
+      '@type': 'AggregateRating',
+      ratingValue: (totalRating / reviewCount).toFixed(1),
+      reviewCount,
+      bestRating: '5',
+      worstRating: '1',
     };
 
-    productData["review"] = product.reviews.slice(0, 5).map(r => ({
-      "@type": "Review",
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": r.rating,
-        "bestRating": "5"
+    productData['review'] = product.reviews.slice(0, 5).map(r => ({
+      '@type': 'Review',
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: r.rating,
+        bestRating: '5',
       },
-      "author": {
-        "@type": "Person",
-        "name": r.userName || "Customer"
+      author: {
+        '@type': 'Person',
+        name: r.userName || 'Verified Client',
       },
-      ...(r.comment ? { "reviewBody": r.comment } : {}),
-      ...(r.date ? { "datePublished": new Date(r.date).toISOString().split('T')[0] } : {})
+      ...(r.comment ? { reviewBody: r.comment } : {}),
+      ...(r.date ? { datePublished: new Date(r.date).toISOString().split('T')[0] } : {}),
     }));
   }
 
-  const breadcrumbData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://tawwakalautomation.com"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Products",
-        "item": "https://tawwakalautomation.com/products"
-      },
-      ...(product.category?.name ? [{
-        "@type": "ListItem",
-        "position": 3,
-        "name": product.category.name,
-        "item": `https://tawwakalautomation.com/products/${product.category?.slug || product.category?._id}`
-      }] : []),
-      {
-        "@type": "ListItem",
-        "position": product.category?.name ? 4 : 3,
-        "name": product.title,
-        "item": `https://tawwakalautomation.com/product/${slug}`
-      }
-    ]
-  };
+  const faqs = buildProductFaqs(product);
+  const faqData =
+    faqs.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map(item => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
+        }
+      : null;
 
   return (
     <>
@@ -149,10 +190,13 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productData) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
-      />
+      {faqData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqData) }}
+        />
+      )}
     </>
   );
 }
+

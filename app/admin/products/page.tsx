@@ -9,7 +9,7 @@ import useSWR from 'swr';
 const fetcher = (url: string) => api.get(url).then(res => res.data);
 
 export default function AdminProductListPage() {
-  const { data: productsData, error: prodError, mutate: mutateProducts } = useSWR("/products", fetcher);
+  const { data: productsData, error: prodError, mutate: mutateProducts } = useSWR("/products?includeUnpublished=true", fetcher);
   const { data: categoriesData } = useSWR("/categories", fetcher);
 
   const products = Array.isArray(productsData) ? productsData : [];

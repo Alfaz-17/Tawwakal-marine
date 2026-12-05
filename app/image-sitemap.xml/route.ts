@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
+import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-seo'
 
 export async function GET() {
   const baseUrl = 'https://tawwakalautomation.com'
 
   try {
     await connectDB()
-    const products = await Product.find({}).populate('category').populate('brand').lean()
+    const products = await Product.find(PUBLISHED_PRODUCT_FILTER).populate('category').populate('brand').lean()
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -15,6 +16,7 @@ export async function GET() {
 `
 
     for (const product of products) {
+      if (!isProductIndexable(product)) continue
       const slug = (product as any).slug || (product as any)._id.toString()
       const productUrl = `${baseUrl}/product/${slug}`
       const brandName = (product as any).brandName || ((product as any).brand?.name) || ''

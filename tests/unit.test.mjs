@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { getCache, setCache, invalidateCache } from '../lib/cache.ts';
+import {
+  buildProductFaqs,
+  buildProductMetaDescription,
+  buildProductSeoTitle,
+  isProductIndexable,
+} from '../lib/seo/product-seo.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -185,6 +191,57 @@ test('Asset Resolution: converts local category PNGs to WebP without corrupting 
     'https://res.cloudinary.com/aedvwuiw/image/upload/v1/sample.png'
   );
   assert.equal(resolveCategoryImage(''), '/categories/plc-systems.webp');
+});
+
+// 7. Product Page SEO Helpers Tests
+test('Product SEO: isProductIndexable blocks non-published and thin pages', () => {
+  assert.equal(isProductIndexable({ title: 'Test', status: 'research-candidate', partNumber: '123' }), false);
+  assert.equal(isProductIndexable({ title: 'Test', status: 'archived', partNumber: '123' }), false);
+  assert.equal(isProductIndexable({ title: 'Thin Record', status: 'published', description: 'Short' }), false);
+  assert.equal(isProductIndexable({ title: 'Siemens S7-300 CPU', partNumber: '6ES7315-2EH14-0AB0' }), true);
+  assert.equal(
+    isProductIndexable({ title: 'Marine Alarm Unit', status: 'published', description: 'Tested alarm module ready for industrial and marine vessel deployment.' }),
+    true
+  );
+});
+
+test('Product SEO: buildProductSeoTitle avoids duplicate Tawwakal brand suffix', () => {
+  const title = buildProductSeoTitle({
+    title: 'Simatic S7-300 CPU',
+    partNumber: '6ES7315-2EH14-0AB0',
+    brandName: 'Siemens',
+  });
+  assert.equal(title, '6ES7315-2EH14-0AB0 - Simatic S7-300 CPU - Siemens');
+  assert.equal(String(title).toLowerCase().includes('tawwakal'), false);
+
+  const customWithBrand = buildProductSeoTitle({
+    title: 'Simatic S7-300 CPU',
+    metaTitle: '6ES7315-2EH14-0AB0 | Tawwakal Marine & Automation',
+  });
+  assert.deepEqual(customWithBrand, { absolute: '6ES7315-2EH14-0AB0 | Tawwakal Marine & Automation' });
+});
+
+test('Product SEO: buildProductMetaDescription keeps length <= 160 and includes part number', () => {
+  const desc = buildProductMetaDescription({
+    title: 'VLT AutomationDrive FC 302',
+    partNumber: '131B0044',
+    brandName: 'Danfoss',
+    condition: 'refurbished-tested',
+  });
+  assert.ok(desc.includes('131B0044'));
+  assert.ok(desc.length <= 160);
+});
+
+test('Product SEO: buildProductFaqs generates factual FAQs from product fields', () => {
+  const faqs = buildProductFaqs({
+    title: 'Graviner Mark 6 OMD',
+    partNumber: 'MK6-54000',
+    brandName: 'Graviner',
+    condition: 'refurbished-tested',
+    testingStatus: 'Bench Tested',
+  });
+  assert.ok(faqs.length >= 3);
+  assert.ok(faqs.some(f => f.answer.includes('MK6-54000')));
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
