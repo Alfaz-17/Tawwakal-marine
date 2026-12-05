@@ -215,8 +215,8 @@ export function Header() {
       <div className="bg-[#061D45] text-white text-[11px] sm:text-xs border-b border-white/10 py-1.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           
-          {/* Left Contact Details: Phone & Email */}
-          <div className="flex items-center gap-3 sm:gap-6 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
+          {/* Left Contact Details: Phone, Email & GST */}
+          <div className="flex items-center gap-3 sm:gap-5 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
             <a 
               href="tel:+916356547827" 
               className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#0095A8] transition-colors font-semibold shrink-0"
@@ -232,10 +232,15 @@ export function Header() {
               <Mail className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
               <span>sales@tawwakalautomation.com</span>
             </a>
+
+            <span className="inline-flex items-center gap-1.5 text-white/90 font-semibold shrink-0">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
+              <span>GST: 24BRHPS1707F1ZY</span>
+            </span>
           </div>
 
           {/* Right Announcement & Logistics Badge */}
-          <div className="hidden md:flex items-center gap-4 text-white/70">
+          <div className="hidden lg:flex items-center gap-3 text-white/70 shrink-0 whitespace-nowrap">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#0095A8] animate-pulse" />
               <span>Global Marine &amp; Industrial Spares · Express Worldwide Dispatch</span>
