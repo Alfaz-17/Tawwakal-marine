@@ -162,9 +162,9 @@ export default function AdminBrandPage() {
             <div key={brand._id} className="bg-white p-6 border border-border flex flex-col items-center group relative h-48">
                <div className="flex-1 flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
                   {brand.logo ? (
-                    <img src={brand.logo} alt={brand.name} className="max-h-16 max-w-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-700" />
+                    <img src={brand.logo} alt={brand.name} className="max-h-16 max-w-full object-contain" />
                   ) : (
-                    <span className="text-xs font-bold text-muted-foreground uppercase">{brand.name}</span>
+                    <span className="text-xs font-bold text-primary uppercase text-center">{brand.name}</span>
                   )}
                </div>
                <h3 className="text-[10px] font-bold text-primary uppercase tracking-widest text-center border-t border-border pt-4 w-full">{brand.name}</h3>

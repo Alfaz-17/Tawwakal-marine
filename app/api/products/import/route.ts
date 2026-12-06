@@ -231,7 +231,33 @@ export async function POST(req: Request) {
         };
 
         if (existing) {
-          if (requestedSlug && requestedSlug !== existing.slug) {
+          // Preserve live published/verified status, in-stock availability, and verified image flags
+          // if an imported research-candidate row matches an already-curated product by partNumber/slug.
+          if (
+            (existing.status === 'published' || existing.status === 'verified') &&
+            allowedStatus === 'research-candidate'
+          ) {
+            payload.status = existing.status;
+            if (!payload.verifiedAt && existing.verifiedAt) {
+              payload.verifiedAt = existing.verifiedAt;
+            }
+          }
+          if (
+            existing.availability === 'in-stock' &&
+            allowedAvailability === 'on-demand' &&
+            allowedStatus === 'research-candidate'
+          ) {
+            payload.availability = existing.availability;
+          }
+          if (
+            existing.imageRightsConfirmed === true &&
+            !safeImage &&
+            payload.imageRightsConfirmed === false
+          ) {
+            delete payload.imageRightsConfirmed;
+          }
+          // Keep existing live URL slug intact for already-published products to protect Google rankings.
+          if (requestedSlug && (!existing.slug || (existing.status !== 'published' && requestedSlug !== existing.slug))) {
             const slugTaken = await Product.findOne({
               slug: requestedSlug,
               _id: { $ne: existing._id },

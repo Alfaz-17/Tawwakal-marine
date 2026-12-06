@@ -88,10 +88,10 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
                   <img
                     src={brand.logo}
                     alt={`${brand.name} - Equipment & Spare Parts`}
-                    className="max-h-full max-w-full object-contain filter grayscale group-hover:grayscale-0 transition-all opacity-85 group-hover:opacity-100"
+                    className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
-                  <span className="text-xs font-bold text-[#0B153B] text-center uppercase tracking-wider">
+                  <span className="text-xs sm:text-sm font-extrabold text-[#0B153B] group-hover:text-[#008C95] text-center uppercase tracking-wider transition-colors">
                     {brand.name}
                   </span>
                 )}
