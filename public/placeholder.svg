@@ -1,1 +1,144 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" fill="none"><rect width="1200" height="1200" fill="#EAEAEA" rx="3"/><g opacity=".5"><g opacity=".5"><path fill="#FAFAFA" d="M600.709 736.5c-75.454 0-136.621-61.167-136.621-136.62 0-75.454 61.167-136.621 136.621-136.621 75.453 0 136.62 61.167 136.62 136.621 0 75.453-61.167 136.62-136.62 136.62Z"/><path stroke="#C9C9C9" stroke-width="2.418" d="M600.709 736.5c-75.454 0-136.621-61.167-136.621-136.62 0-75.454 61.167-136.621 136.621-136.621 75.453 0 136.62 61.167 136.62 136.621 0 75.453-61.167 136.62-136.62 136.62Z"/></g><path stroke="url(#a)" stroke-width="2.418" d="M0-1.209h553.581" transform="scale(1 -1) rotate(45 1163.11 91.165)"/><path stroke="url(#b)" stroke-width="2.418" d="M404.846 598.671h391.726"/><path stroke="url(#c)" stroke-width="2.418" d="M599.5 795.742V404.017"/><path stroke="url(#d)" stroke-width="2.418" d="m795.717 796.597-391.441-391.44"/><path fill="#fff" d="M600.709 656.704c-31.384 0-56.825-25.441-56.825-56.824 0-31.384 25.441-56.825 56.825-56.825 31.383 0 56.824 25.441 56.824 56.825 0 31.383-25.441 56.824-56.824 56.824Z"/><g clip-path="url(#e)"><path fill="#666" fill-rule="evenodd" d="M616.426 586.58h-31.434v16.176l3.553-3.554.531-.531h9.068l.074-.074 8.463-8.463h2.565l7.18 7.181V586.58Zm-15.715 14.654 3.698 3.699 1.283 1.282-2.565 2.565-1.282-1.283-5.2-5.199h-6.066l-5.514 5.514-.073.073v2.876a2.418 2.418 0 0 0 2.418 2.418h26.598a2.418 2.418 0 0 0 2.418-2.418v-8.317l-8.463-8.463-7.181 7.181-.071.072Zm-19.347 5.442v4.085a6.045 6.045 0 0 0 6.046 6.045h26.598a6.044 6.044 0 0 0 6.045-6.045v-7.108l1.356-1.355-1.282-1.283-.074-.073v-17.989h-38.689v23.43l-.146.146.146.147Z" clip-rule="evenodd"/></g><path stroke="#C9C9C9" stroke-width="2.418" d="M600.709 656.704c-31.384 0-56.825-25.441-56.825-56.824 0-31.384 25.441-56.825 56.825-56.825 31.383 0 56.824 25.441 56.824 56.825 0 31.383-25.441 56.824-56.824 56.824Z"/></g><defs><linearGradient id="a" x1="554.061" x2="-.48" y1=".083" y2=".087" gradientUnits="userSpaceOnUse"><stop stop-color="#C9C9C9" stop-opacity="0"/><stop offset=".208" stop-color="#C9C9C9"/><stop offset=".792" stop-color="#C9C9C9"/><stop offset="1" stop-color="#C9C9C9" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="796.912" x2="404.507" y1="599.963" y2="599.965" gradientUnits="userSpaceOnUse"><stop stop-color="#C9C9C9" stop-opacity="0"/><stop offset=".208" stop-color="#C9C9C9"/><stop offset=".792" stop-color="#C9C9C9"/><stop offset="1" stop-color="#C9C9C9" stop-opacity="0"/></linearGradient><linearGradient id="c" x1="600.792" x2="600.794" y1="403.677" y2="796.082" gradientUnits="userSpaceOnUse"><stop stop-color="#C9C9C9" stop-opacity="0"/><stop offset=".208" stop-color="#C9C9C9"/><stop offset=".792" stop-color="#C9C9C9"/><stop offset="1" stop-color="#C9C9C9" stop-opacity="0"/></linearGradient><linearGradient id="d" x1="404.85" x2="796.972" y1="403.903" y2="796.02" gradientUnits="userSpaceOnUse"><stop stop-color="#C9C9C9" stop-opacity="0"/><stop offset=".208" stop-color="#C9C9C9"/><stop offset=".792" stop-color="#C9C9C9"/><stop offset="1" stop-color="#C9C9C9" stop-opacity="0"/></linearGradient><clipPath id="e"><path fill="#fff" d="M581.364 580.535h38.689v38.689h-38.689z"/></clipPath></defs></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9FCFE" />
+      <stop offset="55%" stop-color="#F1F6FA" />
+      <stop offset="100%" stop-color="#E5EFF6" />
+    </linearGradient>
+
+    <radialGradient id="centerGlow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#0095A8" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#0095A8" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="waveFill1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0095A8" stop-opacity="0.14" />
+      <stop offset="50%" stop-color="#061D45" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0095A8" stop-opacity="0.18" />
+    </linearGradient>
+
+    <linearGradient id="waveFill2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#061D45" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0095A8" stop-opacity="0.14" />
+    </linearGradient>
+
+    <linearGradient id="pillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#061D45" />
+      <stop offset="100%" stop-color="#0B2454" />
+    </linearGradient>
+
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#061D45" flood-opacity="0.10" />
+    </filter>
+  </defs>
+
+  <!-- Base Technical Canvas -->
+  <rect width="1000" height="1000" fill="url(#bgGrad)" />
+  <rect width="1000" height="1000" fill="url(#centerGlow)" />
+
+  <!-- Subtle Blueprint Grid -->
+  <g><line x1="50" y1="0" x2="50" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="100" y1="0" x2="100" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="150" y1="0" x2="150" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="200" y1="0" x2="200" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="250" y1="0" x2="250" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="300" y1="0" x2="300" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="350" y1="0" x2="350" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="400" y1="0" x2="400" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="450" y1="0" x2="450" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="500" y1="0" x2="500" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="550" y1="0" x2="550" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="600" y1="0" x2="600" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="650" y1="0" x2="650" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="700" y1="0" x2="700" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="750" y1="0" x2="750" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="800" y1="0" x2="800" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="850" y1="0" x2="850" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="900" y1="0" x2="900" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="950" y1="0" x2="950" y2="1000" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="50" x2="1000" y2="50" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="100" x2="1000" y2="100" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="150" x2="1000" y2="150" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="200" x2="1000" y2="200" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="250" x2="1000" y2="250" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="300" x2="1000" y2="300" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="350" x2="1000" y2="350" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="400" x2="1000" y2="400" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="450" x2="1000" y2="450" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="500" x2="1000" y2="500" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="550" x2="1000" y2="550" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="600" x2="1000" y2="600" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="650" x2="1000" y2="650" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="700" x2="1000" y2="700" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="750" x2="1000" y2="750" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="800" x2="1000" y2="800" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="850" x2="1000" y2="850" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="900" x2="1000" y2="900" stroke="#CBD5E1" stroke-width="1" opacity="0.28" />
+<line x1="0" y1="950" x2="1000" y2="950" stroke="#CBD5E1" stroke-width="1" opacity="0.28" /></g>
+
+  <!-- Concentric Precision Rings behind Emblem -->
+  <circle cx="500" cy="380" r="235" fill="none" stroke="#0095A8" stroke-width="1.5" stroke-dasharray="10 10" opacity="0.20" />
+  <circle cx="500" cy="380" r="182" fill="none" stroke="#061D45" stroke-width="1.5" opacity="0.10" />
+  <circle cx="500" cy="380" r="160" fill="none" stroke="#0095A8" stroke-width="2.5" stroke-dasharray="6 8" opacity="0.35" />
+
+  <!-- Nautical Wave Motif at Bottom -->
+  <path d="M0 865 C220 820, 420 910, 680 865 C840 838, 930 820, 1000 835 L1000 1000 L0 1000 Z" fill="url(#waveFill1)" />
+  <path d="M0 905 C280 945, 520 855, 800 895 C900 910, 960 900, 1000 890 L1000 1000 L0 1000 Z" fill="url(#waveFill2)" />
+  <path d="M0 865 C220 820, 420 910, 680 865 C840 838, 930 820, 1000 835" fill="none" stroke="#0095A8" stroke-width="3" opacity="0.35" />
+
+  <!-- Precision Corner Brackets -->
+  <g stroke="#0095A8" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55">
+    <path d="M44 80 V44 H80" />
+    <path d="M920 44 H956 V80" />
+    <path d="M44 920 V956 H80" />
+    <path d="M920 956 H956 V920" />
+  </g>
+
+  <!-- Subtle Outer Border -->
+  <rect x="20" y="20" width="960" height="960" rx="28" fill="none" stroke="#CBD5E1" stroke-width="1.5" opacity="0.7" />
+
+  <!-- Top Technical Label -->
+  <text x="500" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#008C95" letter-spacing="4.5">
+    GENUINE MARINE &amp; INDUSTRIAL HARDWARE
+  </text>
+
+  <!-- Center White Badge behind Logo -->
+  <circle cx="500" cy="380" r="144" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#DCE7F0" stroke-width="2" />
+  
+    <!-- Vector TA Emblem for standalone SVG -->
+    <g transform="translate(500, 380)">
+      <circle r="132" fill="#FFFFFF" stroke="#061D45" stroke-width="9" />
+      <path d="M-76 -36 H28 L12 -14 H-22 V52 H-46 V-14 H-76 Z" fill="#061D45" />
+      <path d="M4 -30 L68 58 H36 L22 36 H-4 L4 -30 Z" fill="#061D45" />
+      <polygon points="10,-2 26,24 -4,24" fill="#0095A8" />
+      <path d="M-76 62 C-32 42, 18 76, 76 52" fill="none" stroke="#0095A8" stroke-width="12" stroke-linecap="round" />
+      <path d="M-64 82 C-24 64, 22 92, 68 72" fill="none" stroke="#008C95" stroke-width="9" stroke-linecap="round" opacity="0.85" />
+    </g>
+    
+
+  <!-- Brand Wordmark -->
+  <text x="500" y="592" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="48" font-weight="800" fill="#061D45" letter-spacing="2">
+    TAWWAKAL AUTOMATION
+  </text>
+
+  <text x="500" y="640" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#008C95" letter-spacing="5.5">
+    MARINE &amp; INDUSTRIAL SPARES
+  </text>
+
+  <!-- Accent Divider -->
+  <rect x="444" y="668" width="112" height="5" rx="2.5" fill="#0095A8" />
+
+  <!-- Pill CTA / Status -->
+  <g filter="url(#cardShadow)">
+    <rect x="220" y="704" width="560" height="62" rx="31" fill="url(#pillGrad)" stroke="#0095A8" stroke-width="1.5" />
+    <circle cx="264" cy="735" r="6" fill="#00D2DE" />
+    <text x="514" y="742" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" letter-spacing="2.2">
+      UNIT PHOTO AVAILABLE ON REQUEST
+    </text>
+  </g>
+
+  <!-- Bottom Domain Footer -->
+  <text x="500" y="812" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#475569" letter-spacing="1.2">
+    tawwakalautomation.com  •  Bench-Tested OEM Spares
+  </text>
+</svg>

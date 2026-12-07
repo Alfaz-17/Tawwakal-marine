@@ -10,6 +10,7 @@ import {
   getProductCanonicalUrl,
   isProductIndexable,
 } from '@/lib/seo/product-seo'
+import { getProductGalleryImages } from '@/lib/product-image'
 
 export const revalidate = 3600
 
@@ -45,8 +46,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const ogTitle = typeof title === 'string' ? `${title} | Tawwakal Marine & Automation` : title.absolute
     const description = buildProductMetaDescription(product)
 
-    const ogImage = product.image
-      ? (product.image.startsWith('http') ? product.image : `${SITE_URL}${product.image}`)
+    const firstProductImage = getProductGalleryImages(product)[0]
+    const ogImage = firstProductImage
+      ? (firstProductImage.startsWith('http') ? firstProductImage : `${SITE_URL}${firstProductImage}`)
       : `${SITE_URL}/og-image.png`
 
     const keywords: string[] = Array.from(

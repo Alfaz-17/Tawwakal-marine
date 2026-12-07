@@ -12,7 +12,7 @@ export function CoreServices() {
       title: "Marine Automation",
       subtitle: "Vessel Propulsion, Navigation & Cargo Systems",
       icon: Anchor,
-      image: "/marine-automation-new.png",
+      image: "/real-marine-ecr.webp",
       description: "Complete sourcing and hardware supply for ship bridge navigation consoles, propulsion governors, oil mist detection, boiler controls, and ballast tank management.",
       features: [
         "Main & Aux Engine Governors",

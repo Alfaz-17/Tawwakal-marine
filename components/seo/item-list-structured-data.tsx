@@ -1,4 +1,5 @@
 import React from 'react';
+import { normalizeProductImageSrc } from '@/lib/product-image';
 
 type Product = {
   _id: string;
@@ -27,7 +28,7 @@ export default function ItemListStructuredData({ products, listName, listUrl }: 
     "url": listUrl || "https://tawwakalautomation.com/products",
     "numberOfItems": products.length,
     "itemListElement": products.slice(0, 30).map((product, index) => {
-      const img = product.image || '/og-image.png';
+      const img = normalizeProductImageSrc(product.image) || '/og-image.png';
       return {
         "@type": "ListItem",
         "position": index + 1,

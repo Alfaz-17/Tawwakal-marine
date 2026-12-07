@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { CheckCircle2, ArrowRight } from "lucide-react"
+import { ProductImage } from "@/components/common/product-image"
+import { normalizeProductImageSrc } from "@/lib/product-image"
 
 interface ProductCardProps {
   product: {
@@ -11,6 +11,7 @@ interface ProductCardProps {
     slug?: string
     title: string
     image?: string
+    images?: string[]
     partNumber?: string
     modelNumber?: string
     sku?: string
@@ -27,8 +28,11 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const [imgSrc, setImgSrc] = useState(product.image || "/placeholder.svg")
-  const [hasError, setHasError] = useState(false)
+  const primaryImage =
+    normalizeProductImageSrc(product.image) ??
+    (Array.isArray(product.images)
+      ? product.images.map((img) => normalizeProductImageSrc(img)).find(Boolean) ?? null
+      : null)
 
   const brandName = product.brandName || product.brand?.name || ''
   const partNumber = product.partNumber || product.sku || product.modelNumber || ''
@@ -56,19 +60,14 @@ export function ProductCard({ product }: ProductCardProps) {
     >
       {/* Product Image - Clean, uncluttered canvas */}
       <div className="aspect-square relative w-full overflow-hidden bg-slate-50/70 border-b border-slate-100 flex items-center justify-center">
-        <Image 
-          src={imgSrc} 
+        <ProductImage
+          src={primaryImage}
           alt={altText}
           title={product.title}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          onError={() => {
-            if (!hasError) {
-              setHasError(true);
-              setImgSrc("/placeholder.svg");
-            }
-          }}
           className="object-contain p-3.5 sm:p-5 group-hover:scale-105 transition-transform duration-300"
+          fallbackClassName="object-cover group-hover:scale-105 transition-transform duration-300"
         />
       </div>
       

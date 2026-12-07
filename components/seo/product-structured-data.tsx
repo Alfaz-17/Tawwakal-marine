@@ -5,6 +5,7 @@ import {
   formatProductCondition,
   getProductCanonicalUrl,
 } from '@/lib/seo/product-seo';
+import { getProductGalleryImages } from '@/lib/product-image';
 
 type ProductStructuredDataProps = {
   product: {
@@ -42,16 +43,9 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
   const canonicalUrl = getProductCanonicalUrl(product, slug);
   const partNumber = product.mpn || product.partNumber || product.sku || product.modelNumber || '';
 
-  const allImages: string[] = [];
-  if (product.image) {
-    allImages.push(product.image.startsWith('http') ? product.image : `${SITE_URL}${product.image}`);
-  }
-  if (product.images && Array.isArray(product.images)) {
-    for (const img of product.images) {
-      if (!img) continue;
-      allImages.push(img.startsWith('http') ? img : `${SITE_URL}${img}`);
-    }
-  }
+  const allImages: string[] = getProductGalleryImages(product).map((img) =>
+    img.startsWith('http') ? img : `${SITE_URL}${img}`
+  );
 
   const resolvedItemCondition =
     product.condition === 'new' || product.condition === 'brand-new-sealed' || product.condition === 'new-open-box'

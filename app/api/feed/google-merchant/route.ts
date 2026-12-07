@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
 import { PUBLISHED_PRODUCT_FILTER } from '@/lib/seo/product-seo'
+import { getProductGalleryImages } from '@/lib/product-image'
 
 // Google Merchant Center Product Feed
 // Accessible at: /api/feed/google-merchant
@@ -32,7 +33,8 @@ export async function GET() {
       const slug = p.slug || p._id.toString()
       const brandName = p.brandName || p.brand?.name || 'Tawwakal Automation'
       const categoryName = p.category?.name || 'Marine Equipment'
-      const rawImage = p.image || '/og-image.png'
+      const galleryImages = getProductGalleryImages(p)
+      const rawImage = galleryImages[0] || '/og-image.png'
       const imageUrl = rawImage.startsWith('http') ? rawImage : `${baseUrl}${rawImage}`
       const description = p.description
         ? escapeXml(p.description.substring(0, 5000))
@@ -57,12 +59,9 @@ export async function GET() {
       <g:image_link>${escapeXml(imageUrl)}</g:image_link>
 `
 
-      if (p.images && Array.isArray(p.images)) {
-        for (const additionalImg of p.images.slice(0, 10)) {
-          if (!additionalImg) continue
-          const addUrl = additionalImg.startsWith('http') ? additionalImg : `${baseUrl}${additionalImg}`
-          xml += `      <g:additional_image_link>${escapeXml(addUrl)}</g:additional_image_link>\n`
-        }
+      for (const additionalImg of galleryImages.slice(1, 11)) {
+        const addUrl = additionalImg.startsWith('http') ? additionalImg : `${baseUrl}${additionalImg}`
+        xml += `      <g:additional_image_link>${escapeXml(addUrl)}</g:additional_image_link>\n`
       }
 
       const mpnValue = p.partNumber || p.sku || p.modelNumber

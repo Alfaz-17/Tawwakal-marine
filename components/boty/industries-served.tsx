@@ -19,7 +19,7 @@ export function IndustriesServed() {
       title: "Shipyards & Vessel Drydocks",
       desc: "Immediate availability of emergency control spares, retrofit replacement modules, and electrical assemblies during repair cycles.",
       icon: Anchor,
-      image: "/engine-room.png",
+      image: "/real-marine-ecr.webp",
       tag: "Docking & Retrofit"
     },
     {
@@ -40,7 +40,7 @@ export function IndustriesServed() {
       title: "Power Generation & Utilities",
       desc: "Turbine governor controls, generator protection switchgear, excitation spares, and process telemetry hardware.",
       icon: Zap,
-      image: "/spare-parts.png",
+      image: "/real-pallet-storage.webp",
       tag: "Energy & Utilities"
     }
   ]

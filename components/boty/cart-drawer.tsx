@@ -1,7 +1,7 @@
 "use client"
 
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react"
-import Image from "next/image"
+import { ProductImage } from "@/components/common/product-image"
 import {
   Drawer,
   DrawerClose,
@@ -47,11 +47,13 @@ export function CartDrawer() {
                 <div key={item.id} className="flex gap-4">
                   {/* Product Image */}
                   <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-muted">
-                    <Image
-                      src={item.image || "/placeholder.svg"}
+                    <ProductImage
+                      src={item.image}
                       alt={item.name}
                       fill
+                      sizes="96px"
                       className="object-cover"
+                      fallbackClassName="object-contain bg-[#F1F6FA]"
                     />
                   </div>
 

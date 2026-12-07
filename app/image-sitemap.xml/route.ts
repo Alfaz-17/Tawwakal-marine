@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
 import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-seo'
+import { getProductGalleryImages } from '@/lib/product-image'
 
 export async function GET() {
   const baseUrl = 'https://tawwakalautomation.com'
@@ -27,16 +28,9 @@ export async function GET() {
         ? (product as any).description.substring(0, 250)
         : `${(product as any).title} - ${categoryName} supplied by Tawwakal Automation.`
 
-      const allImages: string[] = []
-      if ((product as any).image) {
-        const img = (product as any).image
-        allImages.push(img.startsWith('http') ? img : `${baseUrl}${img}`)
-      }
-      if ((product as any).images && Array.isArray((product as any).images)) {
-        for (const img of (product as any).images) {
-          allImages.push(img.startsWith('http') ? img : `${baseUrl}${img}`)
-        }
-      }
+      const allImages: string[] = getProductGalleryImages(product as any).map((img) =>
+        img.startsWith('http') ? img : `${baseUrl}${img}`
+      )
 
       if (allImages.length > 0) {
         xml += `  <url>

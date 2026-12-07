@@ -20,6 +20,13 @@ import {
   normalizeCoreCategory,
   resolveAutomationClassification,
 } from '../lib/catalog/taxonomy.ts';
+import {
+  PRODUCT_PLACEHOLDER_IMAGE,
+  getProductGalleryImages,
+  isNextImageOptimizable,
+  normalizeProductImageSrc,
+  resolveProductImage,
+} from '../lib/product-image.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -352,6 +359,45 @@ test('Taxonomy: enforces 3 automation core categories and rejects "Other"', () =
   ].join('\n'));
   assert.equal(csvDual.rows[0].coreCategory, 'Marine & Industrial Automation');
   assert.equal(csvDual.rows[0].division, 'both');
+});
+
+// 9. Tawwakal Product Image Normalization & Placeholder Fallback Tests
+test('Product Image: resolves missing, invalid, and legacy placeholders to Tawwakal placeholder', () => {
+  assert.equal(PRODUCT_PLACEHOLDER_IMAGE, '/product-placeholder.png');
+  assert.equal(normalizeProductImageSrc(undefined), null);
+  assert.equal(normalizeProductImageSrc(null), null);
+  assert.equal(normalizeProductImageSrc('   '), null);
+  assert.equal(normalizeProductImageSrc('N/A'), null);
+  assert.equal(normalizeProductImageSrc('/placeholder.svg'), null);
+  assert.equal(normalizeProductImageSrc('relative-broken-path.jpg'), null);
+
+  assert.equal(resolveProductImage(''), PRODUCT_PLACEHOLDER_IMAGE);
+  assert.equal(resolveProductImage('/placeholder.svg'), PRODUCT_PLACEHOLDER_IMAGE);
+  assert.equal(
+    resolveProductImage('https://res.cloudinary.com/aedvwuiw/image/upload/v1/siemens.jpg'),
+    'https://res.cloudinary.com/aedvwuiw/image/upload/v1/siemens.jpg'
+  );
+});
+
+test('Product Image: builds deduplicated gallery list and handles Next image optimizer host safety', () => {
+  const gallery = getProductGalleryImages({
+    image: '/placeholder.svg',
+    images: [
+      '',
+      'https://res.cloudinary.com/aedvwuiw/image/upload/v1/unit-1.jpg',
+      'https://res.cloudinary.com/aedvwuiw/image/upload/v1/unit-1.jpg',
+      'https://vendor.example.com/broken-or-external.jpg',
+    ],
+  });
+  assert.deepEqual(gallery, [
+    'https://res.cloudinary.com/aedvwuiw/image/upload/v1/unit-1.jpg',
+    'https://vendor.example.com/broken-or-external.jpg',
+  ]);
+
+  assert.equal(isNextImageOptimizable('/product-placeholder.png'), true);
+  assert.equal(isNextImageOptimizable('/placeholder.svg'), false);
+  assert.equal(isNextImageOptimizable('https://res.cloudinary.com/aedvwuiw/image/upload/v1/unit-1.jpg'), true);
+  assert.equal(isNextImageOptimizable('https://vendor.example.com/external.jpg'), false);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

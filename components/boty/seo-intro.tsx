@@ -54,8 +54,8 @@ export function SEOIntro() {
           {/* Top Visual Showcase within Card */}
           <div className="relative h-[300px] sm:h-[420px] w-full overflow-hidden">
             <Image
-              src="/engine-room.png"
-              alt="Marine and Industrial Operations"
+              src="/real-marine-ecr.webp"
+              alt="Marine Engine Control Room & Automation Hardware"
               fill
               className="object-cover"
               sizes="(max-width: 1200px) 100vw, 1152px"

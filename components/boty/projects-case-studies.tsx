@@ -27,7 +27,7 @@ export function ProjectsCaseStudies() {
     {
       title: "Oil Tanker Navigation Radar Transceiver Supply",
       category: "Bridge Navigational Systems",
-      image: "/marine-automation.png",
+      image: "/real-bridge-navigation.webp",
       summary: "Supply of tested Furuno X-band radar transceiver unit and antenna gearbox to Greek fleet management superintendent during Fujairah bunkering stop.",
       metrics: ["Portside Express Delivery", "Serial Plate QC Check", "Verified Working"],
       equipment: "Furuno FAR Series X-Band Transceiver Unit"

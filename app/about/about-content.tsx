@@ -114,8 +114,8 @@ export default function AboutContent() {
           >
             <div className="aspect-[4/3] relative rounded border border-border overflow-hidden shadow-lg bg-muted">
               <Image
-                src="/spare-parts.png"
-                alt="Industrial & Marine Spare Parts"
+                src="/real-warehouse-racks.webp"
+                alt="Tawwakal Marine & Industrial Automation Warehouse Stock"
                 fill
                 className="object-cover"
               />

@@ -6,6 +6,7 @@ import { Plus, Edit, Trash2, Search, Star } from 'lucide-react';
 import api from '@/lib/api';
 import useSWR from 'swr';
 import { ProductCsvImport } from '@/components/admin/product-csv-import';
+import { ProductImage } from '@/components/common/product-image';
 
 const fetcher = (url: string) => api.get(url).then(res => res.data);
 
@@ -185,8 +186,15 @@ export default function AdminProductListPage() {
                 <tr key={product._id} className="hover:bg-muted/30 transition-colors">
                   <td className="py-6 px-6">
                     <div className="flex items-center gap-6">
-                       <div className="w-16 h-16 bg-muted relative border border-border shrink-0">
-                          <img src={product.image || '/placeholder.svg'} alt={product.title} className="w-full h-full object-cover" />
+                       <div className="w-16 h-16 bg-muted relative border border-border shrink-0 overflow-hidden">
+                          <ProductImage
+                            src={product.image}
+                            alt={product.title}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                            fallbackClassName="object-contain bg-[#F1F6FA]"
+                          />
                        </div>
                        <div>
                           <h4 className="font-bold text-primary uppercase tracking-tight text-sm mb-1">{product.title}</h4>

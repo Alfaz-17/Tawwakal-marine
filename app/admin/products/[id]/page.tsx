@@ -12,6 +12,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
 import { ProductSourcingPanel } from '@/components/admin/product-sourcing-panel';
+import { PRODUCT_PLACEHOLDER_IMAGE, resolveProductImage } from '@/lib/product-image';
 
 export default function AdminProductEditPage() {
   const params = useParams();
@@ -710,7 +711,16 @@ export default function AdminProductEditPage() {
               <div className="space-y-6">
                  {(imagePreview || existingImage) ? (
                     <div className="relative aspect-video border border-border overflow-hidden bg-muted/5 flex items-center justify-center group">
-                       <img src={imagePreview || existingImage} alt="Preview" className="w-full h-full object-cover" />
+                       <img
+                         src={resolveProductImage(imagePreview || existingImage)}
+                         alt="Preview"
+                         onError={(e) => {
+                           e.currentTarget.onerror = null;
+                           e.currentTarget.src = PRODUCT_PLACEHOLDER_IMAGE;
+                           e.currentTarget.className = 'w-full h-full object-contain bg-[#F1F6FA]';
+                         }}
+                         className="w-full h-full object-cover"
+                       />
                        
                        {/* Main Image Actions - Clean Grouped Placement */}
                        <div className="absolute top-4 right-4 flex flex-col gap-3 z-10">
@@ -771,7 +781,15 @@ export default function AdminProductEditPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
                    {existingImages.map((src, idx) => (
                      <div key={`exist-${idx}`} className="relative aspect-square border border-border overflow-hidden group bg-muted/5 flex items-center justify-center ">
-                        <img src={src} alt="Existing" className="max-w-full max-h-full w-auto h-auto object-contain" />
+                        <img
+                          src={resolveProductImage(src)}
+                          alt="Existing"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = PRODUCT_PLACEHOLDER_IMAGE;
+                          }}
+                          className="max-w-full max-h-full w-auto h-auto object-contain"
+                        />
                         
                         {/* Gallery Item Actions - Always Visible & Properly Placed */}
                         <button 

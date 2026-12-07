@@ -1,15 +1,16 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X, Mail, MessageCircle, Phone, ExternalLink } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
+import { ProductImage } from "@/components/common/product-image"
 import { OrderForm } from "@/components/order-form"
 import { motion } from "framer-motion"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 import { ProductCard } from "@/components/product-card"
+import { PRODUCT_PLACEHOLDER_IMAGE, getProductGalleryImages } from "@/lib/product-image"
 import {
   buildProductFaqs,
   formatProductAvailability,
@@ -75,19 +76,22 @@ export default function ProductDetailContent({
     </div>
   );
 
-  const totalImages = 1 + (product.images?.length || 0);
-  
+  const galleryImages = getProductGalleryImages(product);
+  const hasUploadedImages = galleryImages.length > 0;
+  const totalImages = hasUploadedImages ? galleryImages.length : 1;
+  const safeSelectedIndex = Math.min(selectedImageIndex, totalImages - 1);
+
   const handlePrevImage = () => {
     setSelectedImageIndex((prev) => (prev === 0 ? totalImages - 1 : prev - 1));
   };
-  
+
   const handleNextImage = () => {
     setSelectedImageIndex((prev) => (prev === totalImages - 1 ? 0 : prev + 1));
   };
 
-  const currentDisplayImage = selectedImageIndex === 0 
-    ? (product.image || "/placeholder.svg") 
-    : (product.images?.[selectedImageIndex - 1] || product.image || "/placeholder.svg");
+  const currentDisplayImage = hasUploadedImages
+    ? galleryImages[safeSelectedIndex]
+    : PRODUCT_PLACEHOLDER_IMAGE;
 
   const brandName = product.brandName || product.brand?.name || null
   const categoryName = product.category?.name || "Marine & Industrial Equipment"
@@ -153,17 +157,15 @@ export default function ProductDetailContent({
             {/* Primary Main Image */}
             <div 
               className="relative aspect-square bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden cursor-pointer group"
-              onClick={() => {
-                const allImages = [product.image, ...(product.images || [])].filter(Boolean);
-                setLightboxImage(allImages[selectedImageIndex] || product.image);
-              }}
+              onClick={() => setLightboxImage(currentDisplayImage)}
             >
-              <Image
+              <ProductImage
                 src={currentDisplayImage}
                 alt={imageAltBase}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
+                fallbackClassName="object-contain bg-[#F1F6FA] group-hover:scale-105 transition-transform duration-300"
                 priority
               />
 
@@ -207,47 +209,33 @@ export default function ProductDetailContent({
                 </>
               )}
               
-              <div className="absolute bottom-3 right-3 bg-black/60 text-white px-2.5 py-1 text-[11px] font-semibold rounded-lg backdrop-blur-sm">
-                {selectedImageIndex + 1} / {totalImages}
-              </div>
+              {hasUploadedImages && (
+                <div className="absolute bottom-3 right-3 bg-black/60 text-white px-2.5 py-1 text-[11px] font-semibold rounded-lg backdrop-blur-sm">
+                  {safeSelectedIndex + 1} / {totalImages}
+                </div>
+              )}
             </div>
             
             {/* Thumbnails Row */}
             {totalImages > 1 && (
               <div className="flex gap-2.5 overflow-x-auto pb-1">
-                <div 
-                  className={`w-18 h-18 flex-shrink-0 relative rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${ 
-                    selectedImageIndex === 0 
-                      ? 'border-[#008C95] ring-2 ring-[#008C95]/20' 
-                      : 'border-[#E2E8F0] hover:border-[#008C95]'
-                  }`}
-                  onClick={() => setSelectedImageIndex(0)}
-                >
-                  <Image 
-                    src={product.image || "/placeholder.svg"} 
-                    alt={`${imageAltBase} - Primary View`} 
-                    fill 
-                    sizes="72px" 
-                    className="object-cover" 
-                  />
-                </div>
-                
-                {product.images?.map((img: string, i: number) => (
+                {galleryImages.map((img: string, i: number) => (
                   <div 
-                    key={i} 
+                    key={`${img}-${i}`} 
                     className={`w-18 h-18 flex-shrink-0 relative rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${ 
-                      selectedImageIndex === i + 1 
+                      safeSelectedIndex === i 
                         ? 'border-[#008C95] ring-2 ring-[#008C95]/20' 
                         : 'border-[#E2E8F0] hover:border-[#008C95]'
                     }`}
-                    onClick={() => setSelectedImageIndex(i + 1)}
+                    onClick={() => setSelectedImageIndex(i)}
                   >
-                    <Image 
+                    <ProductImage 
                       src={img} 
-                      alt={`${imageAltBase} - View ${i + 2}`} 
+                      alt={`${imageAltBase} - View ${i + 1}`} 
                       fill 
                       sizes="72px" 
-                      className="object-cover" 
+                      className="object-cover"
+                      fallbackClassName="object-contain bg-[#F1F6FA]"
                     />
                   </div>
                 ))}
@@ -543,10 +531,11 @@ export default function ProductDetailContent({
             <X className="w-8 h-8" />
           </button>
           <div className="relative max-w-4xl max-h-[85vh] w-full h-full" onClick={(e) => e.stopPropagation()}>
-            <Image
+            <ProductImage
               src={lightboxImage}
               alt={imageAltBase}
               fill
+              sizes="100vw"
               className="object-contain"
             />
           </div>
