@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Save, Upload, X, ChevronLeft, Loader2, Sparkles, ShieldCheck, Crop, Eraser } from 'lucide-react';
+import { Save, Upload, X, ChevronLeft, Loader2, ShieldCheck, Crop, Eraser } from 'lucide-react';
 import { uploadToCloudinary } from '@/lib/utils/cloudinary';
 import { addWatermark } from '@/lib/utils/watermark';
 import { removeBackgroundClient } from '@/lib/background-removal-client';
@@ -58,7 +58,6 @@ export default function AdminProductEditPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [categories, setCategories] = useState<any[]>([]);
-  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
   
   // Global Settings state
   const [globalSettings, setGlobalSettings] = useState({
@@ -80,7 +79,7 @@ export default function AdminProductEditPage() {
     const fetchData = async () => {
       try {
         const [prodRes, catRes, settingsRes] = await Promise.all([
-          api.get(`/products/${id}`),
+          api.get(`/products/${id}`, { bypassCache: true }),
           api.get('/categories'),
           fetch('/api/settings').then(r => r.ok ? r.json() : null)
         ]);
@@ -143,56 +142,6 @@ export default function AdminProductEditPage() {
     if (file) {
       const objectUrl = URL.createObjectURL(file);
       setCropTarget({ type: 'main', url: objectUrl });
-      
-      // Auto-analyze if global settings allow it or just offer the option
-      // For edit page, we manually trigger to avoid overwriting existing data unexpectedly
-    }
-  };
-
-  const analyzeImage = async (file: File) => {
-    setIsAiAnalyzing(true);
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      
-      const categoryNames = categories.map(c => c.name);
-      formData.append('categories', JSON.stringify(categoryNames));
-
-      const response = await fetch('/api/ai/analyze', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'AI analysis failed');
-      }
-
-      const data = await response.json();
-
-      setFormData(prev => ({
-        ...prev,
-        title: data.title || prev.title,
-        description: data.description || prev.description,
-      }));
-
-      if (data.categoryName && categories.length > 0) {
-        const matchedCategory = categories.find(cat => 
-          cat.name.toLowerCase() === data.categoryName.toLowerCase() ||
-          cat.name.toLowerCase().includes(data.categoryName.toLowerCase()) ||
-          data.categoryName.toLowerCase().includes(cat.name.toLowerCase())
-        );
-        if (matchedCategory) {
-          setFormData(prev => ({ ...prev, category: matchedCategory._id }));
-        }
-      }
-
-      setMessage({ type: 'success', text: 'AI analysis complete! Fields auto-populated.' });
-    } catch (error) {
-      console.error('AI Analysis Error:', error);
-      setMessage({ type: 'error', text: 'AI analysis failed. Please fill details manually.' });
-    } finally {
-      setIsAiAnalyzing(false);
     }
   };
 
@@ -341,41 +290,48 @@ export default function AdminProductEditPage() {
     setMessage({ type: "", text: "" });
 
     try {
-      let mainImageUrl = existingImage;
-      let secondaryImageUrls: string[] = [...existingImages];
+      if (!formData.title.trim()) {
+        setIsSaving(false);
+        setMessage({ type: "error", text: "Product Name is required." });
+        return;
+      }
+
+      if (!formData.category) {
+        setIsSaving(false);
+        setMessage({ type: "error", text: "Category selection is required." });
+        return;
+      }
 
       setIsUploading(true);
-      
-      // Upload new main image if selected (with watermark if enabled globally)
-      if (imageFile) {
-        const processedImage = globalSettings.applyWatermark 
-          ? await addWatermark(imageFile, globalSettings.watermarkText) 
-          : imageFile;
-        mainImageUrl = await uploadToCloudinary(processedImage);
-      }
 
-      // Upload new secondary images (with watermark if enabled globally)
-      for (const file of imagesFile) {
-        const processedImage = globalSettings.applyWatermark 
-          ? await addWatermark(file, globalSettings.watermarkText) 
+      const uploadSingle = async (file: File) => {
+        const processed = globalSettings.applyWatermark
+          ? await addWatermark(file, globalSettings.watermarkText)
           : file;
-        const url = await uploadToCloudinary(processedImage);
-        secondaryImageUrls.push(url);
-      }
-      
+        return uploadToCloudinary(processed);
+      };
+
+      const [uploadedMainUrl, uploadedSecondaryUrls] = await Promise.all([
+        imageFile ? uploadSingle(imageFile) : Promise.resolve(existingImage),
+        imagesFile.length > 0 ? Promise.all(imagesFile.map(uploadSingle)) : Promise.resolve<string[]>([]),
+      ]);
+
+      const mainImageUrl = uploadedMainUrl;
+      const secondaryImageUrls: string[] = [...existingImages, ...uploadedSecondaryUrls];
+
       setIsUploading(false);
 
       const payload = {
         ...formData,
-        category: formData.category || undefined,
+        title: formData.title.trim(),
+        slug: formData.slug.trim() || undefined,
+        category: formData.category,
         image: mainImageUrl,
         images: secondaryImageUrls
       };
 
       await api.put(`/products/${id}`, payload);
-
-      setMessage({ type: "success", text: "Product updated successfully." });
-      setTimeout(() => router.push('/admin/products'), 1500);
+      router.push('/admin/products');
       
     } catch (error: any) {
       console.error("Error updating product:", error);
@@ -405,23 +361,11 @@ export default function AdminProductEditPage() {
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="space-y-8 bg-white p-10 border border-border">
-          <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
+          <div className="border-b border-border pb-4 mb-6">
             <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Product Details</h2>
-            {imageFile && (
-              <button
-                type="button"
-                onClick={() => analyzeImage(imageFile)}
-                disabled={isAiAnalyzing}
-                className="flex items-center gap-2 px-4 py-2 bg-accent/10 border border-accent/20 text-accent hover:bg-accent/20 transition-all rounded-sm disabled:opacity-50"
-              >
-                {isAiAnalyzing ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3 h-3" />
-                )}
-                <span className="text-[10px] font-bold uppercase tracking-widest">AI Analyze</span>
-              </button>
-            )}
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Only <span className="font-bold text-primary">Product Name *</span> and <span className="font-bold text-primary">Category *</span> are required. All other fields are optional.
+            </p>
           </div>
           
           <div className="space-y-4">
@@ -436,55 +380,10 @@ export default function AdminProductEditPage() {
                 />
              </div>
 
-             <div className="space-y-2">
-                <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Description *</label>
-                <textarea
-                  name="description"
-                  className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs h-32"
-                  value={formData.description}
-                  onChange={handleChange}
-                  required
-                />
-             </div>
-
-             {/* Part Number, Model & Brand */}
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-accent uppercase tracking-widest">Manufacturer Part #</label>
-                  <input
-                    name="partNumber"
-                    placeholder="e.g. 6ES7315-2EH14-0AB0"
-                    className="w-full px-4 py-4 bg-muted/20 border border-accent/40 focus:border-accent outline-none text-xs font-mono font-bold"
-                    value={formData.partNumber}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Model Series</label>
-                  <input
-                    name="modelNumber"
-                    placeholder="e.g. CPU 315-2 DP"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.modelNumber}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Brand</label>
-                  <input
-                    name="brandName"
-                    placeholder="e.g. Siemens"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.brandName}
-                    onChange={handleChange}
-                  />
-                </div>
-             </div>
-
              {/* Core Category & Subcategory Filter Cascade */}
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Core Sector</label>
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Core Sector (Optional)</label>
                   <select
                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
                     value={selectedCoreFilter}
@@ -498,7 +397,7 @@ export default function AdminProductEditPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Subcategory *</label>
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Category *</label>
                   <select
                     name="category"
                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
@@ -514,7 +413,7 @@ export default function AdminProductEditPage() {
                     }}
                     required
                   >
-                    <option value="">Select Subcategory</option>
+                    <option value="">Select Category</option>
                     {categories
                       .filter(cat =>
                         selectedCoreFilter === 'All' ||
@@ -527,6 +426,51 @@ export default function AdminProductEditPage() {
                         </option>
                       ))}
                   </select>
+                </div>
+             </div>
+
+             <div className="space-y-2">
+                <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Description (Optional)</label>
+                <textarea
+                  name="description"
+                  placeholder="Optional: Enter product description"
+                  className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs h-32"
+                  value={formData.description}
+                  onChange={handleChange}
+                />
+             </div>
+
+             {/* Part Number, Model & Brand */}
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-accent uppercase tracking-widest">Manufacturer Part # (Optional)</label>
+                  <input
+                    name="partNumber"
+                    placeholder="e.g. 6ES7315-2EH14-0AB0"
+                    className="w-full px-4 py-4 bg-muted/20 border border-accent/40 focus:border-accent outline-none text-xs font-mono font-bold"
+                    value={formData.partNumber}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Model Series (Optional)</label>
+                  <input
+                    name="modelNumber"
+                    placeholder="e.g. CPU 315-2 DP"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                    value={formData.modelNumber}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Brand (Optional)</label>
+                  <input
+                    name="brandName"
+                    placeholder="e.g. Siemens"
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                    value={formData.brandName}
+                    onChange={handleChange}
+                  />
                 </div>
              </div>
 

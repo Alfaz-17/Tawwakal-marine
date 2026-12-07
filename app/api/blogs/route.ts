@@ -3,12 +3,31 @@ import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
 import { Blog } from '@/lib/models';
 import { getSession } from '@/lib/auth';
+import { getCache, setCache, invalidateCache } from '@/lib/cache';
 
 export async function GET() {
   try {
+    const cacheKey = 'blogs:all';
+    const cached = getCache(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: {
+          'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
+          'X-Cache': 'HIT',
+        },
+      });
+    }
+
     await connectToDatabase();
     const blogs = await Blog.find({}).sort({ date: -1, createdAt: -1 }).lean();
-    return NextResponse.json(blogs);
+    setCache(cacheKey, blogs, 180);
+
+    return NextResponse.json(blogs, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
+        'X-Cache': 'MISS',
+      },
+    });
   } catch (error) {
     console.error('Blogs GET error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -30,6 +49,9 @@ export async function POST(req: Request) {
     }
 
     const blog = await Blog.create(body);
+    invalidateCache('blogs');
+    invalidateCache('blog:');
+    invalidateCache('stats');
     revalidatePath('/blog');
     revalidatePath('/sitemap.xml');
     if (blog.slug) {

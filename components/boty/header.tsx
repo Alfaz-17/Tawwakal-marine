@@ -5,7 +5,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { Menu, X, Search, ChevronDown, ArrowRight, FileText, HelpCircle, Phone, Mail, ShieldCheck } from "lucide-react"
-import api from "@/lib/api"
 import { motion, AnimatePresence } from "framer-motion"
 import { Logo } from "@/components/common/logo"
 
@@ -13,31 +12,8 @@ export function Header() {
   const pathname = usePathname()
   const router = useRouter()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [categories, setCategories] = useState<any[]>([])
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const [mobileOpenSector, setMobileOpenSector] = useState<string | null>(null)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    
-    const fetchCategories = async () => {
-      try {
-        const catRes = await api.get("/categories")
-        if (Array.isArray(catRes.data)) {
-          setCategories(catRes.data)
-        }
-      } catch (err) {
-        console.error("Navigation data fetch failed:", err)
-      }
-    }
-    
-    fetchCategories()
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
 
   // Scroll locking for mobile menu
   useEffect(() => {

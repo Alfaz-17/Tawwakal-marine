@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import connectToDatabase from '@/lib/db';
 import { Order } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { sendInquiryEmail } from '@/lib/email';
 import { isValidObjectId } from 'mongoose';
+import { getCache, setCache, invalidateCache } from '@/lib/cache';
 
 // Create new order / RFQ (public)
 export async function POST(req: Request) {
@@ -68,30 +69,35 @@ export async function POST(req: Request) {
       status: 'pending',
     });
 
-    // Send notification email without failing DB persistence if SMTP is slow/unavailable
-    try {
-      const firstItem = normalizedItems[0];
-      const productTitle = firstItem?.productTitle || 'Unknown Product';
-      const quantity = firstItem?.quantity || 1;
+    invalidateCache('orders');
+    invalidateCache('stats');
 
-      await sendInquiryEmail({
-        customerName,
-        customerPhone,
-        customerEmail,
-        productTitle,
-        partNumber: firstItem?.partNumber,
-        modelNumber: firstItem?.modelNumber,
-        preferredCondition: firstItem?.preferredCondition,
-        deliveryCountry: body.deliveryCountry ? String(body.deliveryCountry).trim() : undefined,
-        deliveryPort: body.deliveryPort ? String(body.deliveryPort).trim() : undefined,
-        requiredDate: body.requiredDate ? String(body.requiredDate).trim() : undefined,
-        attachments: normalizedAttachments,
-        quantity,
-        notes,
-      });
-    } catch (emailError) {
-      console.error('Failed to send notification email:', emailError);
-    }
+    // Send notification email asynchronously after response so RFQ submits immediately
+    after(async () => {
+      try {
+        const firstItem = normalizedItems[0];
+        const productTitle = firstItem?.productTitle || 'Unknown Product';
+        const quantity = firstItem?.quantity || 1;
+
+        await sendInquiryEmail({
+          customerName,
+          customerPhone,
+          customerEmail,
+          productTitle,
+          partNumber: firstItem?.partNumber,
+          modelNumber: firstItem?.modelNumber,
+          preferredCondition: firstItem?.preferredCondition,
+          deliveryCountry: body.deliveryCountry ? String(body.deliveryCountry).trim() : undefined,
+          deliveryPort: body.deliveryPort ? String(body.deliveryPort).trim() : undefined,
+          requiredDate: body.requiredDate ? String(body.requiredDate).trim() : undefined,
+          attachments: normalizedAttachments,
+          quantity,
+          notes,
+        });
+      } catch (emailError) {
+        console.error('Failed to send notification email:', emailError);
+      }
+    });
 
     return NextResponse.json(order, { status: 201 });
   } catch (error: any) {
@@ -111,13 +117,25 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const cacheKey = 'orders:all';
+    const cached = getCache(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: { 'Cache-Control': 'private, no-store', 'X-Cache': 'HIT' },
+      });
+    }
+
     await connectToDatabase();
     const orders = await Order.find()
       .populate('items.product', 'title slug partNumber')
       .sort({ createdAt: -1 })
       .lean();
 
-    return NextResponse.json(orders);
+    setCache(cacheKey, orders, 60);
+
+    return NextResponse.json(orders, {
+      headers: { 'Cache-Control': 'private, no-store', 'X-Cache': 'MISS' },
+    });
   } catch (error) {
     console.error('Orders GET error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -1,27 +1,22 @@
 "use client"
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { Package, Grid3X3, Award, FileText, ArrowUpRight, ShoppingCart } from 'lucide-react';
 import api from '@/lib/api';
 import Link from 'next/link';
+import useSWR from 'swr';
+
+const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data);
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<any>(null);
+  const { data: stats, error } = useSWR('/products/dashboard/stats', fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 15000,
+  });
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const { data } = await api.get('/products/dashboard/stats');
-        setStats(data);
-      } catch (err) {
-        console.error("Error fetching stats:", err);
-      }
-    };
-    fetchStats();
-  }, []);
-
-  if (!stats) return <div className="text-xs font-bold uppercase tracking-widest animate-pulse p-4">Loading data...</div>;
+  if (!stats && !error) return <div className="text-xs font-bold uppercase tracking-widest animate-pulse p-4">Loading data...</div>;
+  if (!stats) return <div className="text-xs font-bold uppercase tracking-widest text-red-600 p-4">Failed to load dashboard stats.</div>;
 
   const cards = [
     { title: 'Total Products', value: stats.products, icon: Package, href: '/admin/products' },

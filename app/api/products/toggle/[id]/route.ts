@@ -23,20 +23,21 @@ export async function POST(
 
     await connectToDatabase();
 
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).select('featured slug').lean() as any;
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    product.featured = !product.featured;
-    await product.save();
+    const nextFeatured = !product.featured;
+    await Product.updateOne({ _id: id }, { $set: { featured: nextFeatured } });
 
     invalidateCache('product');
     invalidateCache('products');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/products');
 
-    return NextResponse.json(product);
+    return NextResponse.json({ _id: id, featured: nextFeatured });
   } catch (error) {
     console.error('Toggle Featured error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -39,15 +39,23 @@ interface CacheEntry {
 const clientCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<AxiosResponse<any>>>();
 const DEFAULT_TTL_MS = 60 * 1000; // 60 seconds client cache
+let cacheEpoch = 0;
 
 export function clearClientApiCache(prefix?: string) {
+  cacheEpoch++;
   if (!prefix) {
     clientCache.clear();
+    inFlightRequests.clear();
     return;
   }
   for (const key of clientCache.keys()) {
     if (key.includes(prefix)) {
       clientCache.delete(key);
+    }
+  }
+  for (const key of inFlightRequests.keys()) {
+    if (key.includes(prefix)) {
+      inFlightRequests.delete(key);
     }
   }
 }
@@ -84,10 +92,11 @@ const api = {
     }
 
     // 3. Initiate request and track in-flight promise
+    const requestEpoch = cacheEpoch;
     const requestPromise = rawApi
       .get<T, AxiosResponse<T>, D>(url, config)
       .then((response) => {
-        if (isBrowser && !config?.bypassCache) {
+        if (isBrowser && !config?.bypassCache && requestEpoch === cacheEpoch) {
           clientCache.set(cacheKey, {
             data: response.data,
             timestamp: Date.now(),
@@ -112,7 +121,9 @@ const api = {
     config?: AxiosRequestConfig<D>
   ): Promise<R> => {
     clearClientApiCache();
-    return rawApi.post<T, R, D>(url, data, config);
+    const res = await rawApi.post<T, R, D>(url, data, config);
+    clearClientApiCache();
+    return res;
   },
 
   put: async <T = any, R = AxiosResponse<T>, D = any>(
@@ -121,7 +132,9 @@ const api = {
     config?: AxiosRequestConfig<D>
   ): Promise<R> => {
     clearClientApiCache();
-    return rawApi.put<T, R, D>(url, data, config);
+    const res = await rawApi.put<T, R, D>(url, data, config);
+    clearClientApiCache();
+    return res;
   },
 
   delete: async <T = any, R = AxiosResponse<T>, D = any>(
@@ -129,7 +142,9 @@ const api = {
     config?: AxiosRequestConfig<D>
   ): Promise<R> => {
     clearClientApiCache();
-    return rawApi.delete<T, R, D>(url, config);
+    const res = await rawApi.delete<T, R, D>(url, config);
+    clearClientApiCache();
+    return res;
   },
 
   patch: async <T = any, R = AxiosResponse<T>, D = any>(
@@ -138,7 +153,9 @@ const api = {
     config?: AxiosRequestConfig<D>
   ): Promise<R> => {
     clearClientApiCache();
-    return rawApi.patch<T, R, D>(url, data, config);
+    const res = await rawApi.patch<T, R, D>(url, data, config);
+    clearClientApiCache();
+    return res;
   },
 
   interceptors: rawApi.interceptors,

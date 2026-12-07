@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Plus, Trash2, Edit2, Image as ImageIcon, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import api from '@/lib/api';
@@ -14,11 +14,14 @@ import {
   normalizeCoreCategory,
 } from '@/lib/catalog/taxonomy';
 
-const fetcher = (url: string) => api.get(url).then(res => res.data);
+const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data);
 
 export default function AdminCategoryPage() {
-  const { data: categoriesData, error, mutate } = useSWR('/categories', fetcher);
-  const categories = Array.isArray(categoriesData) ? categoriesData : [];
+  const { data: categoriesData, error, mutate } = useSWR('/categories', fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 10000,
+  });
+  const categories = useMemo(() => (Array.isArray(categoriesData) ? categoriesData : []), [categoriesData]);
   
   const [name, setName] = useState('');
   const [coreCategory, setCoreCategory] = useState<string>(CORE_CATEGORIES[0]);
@@ -93,14 +96,14 @@ export default function AdminCategoryPage() {
         imageUrl = await uploadToCloudinary(imageFile, 'categories');
       }
 
-      await api.post('/categories', {
+      const { data: created } = await api.post('/categories', {
         name: name.trim(),
         coreCategory,
         division,
         image: imageUrl,
         description: description.trim()
       });
-      mutate();
+      mutate(created ? [...categories, created] : undefined, { revalidate: !created });
       setName('');
       clearSelectedImage();
       setDescription('');
@@ -142,20 +145,30 @@ export default function AdminCategoryPage() {
     if (!editData.name?.trim()) return;
     setIsUpdating(true);
     setMessage({ type: '', text: '' });
+    const previous = categories;
     try {
       let imageUrl = typeof editData.image === 'string' ? editData.image.trim() : '';
       if (editImageFile) {
         imageUrl = await uploadToCloudinary(editImageFile, 'categories');
       }
 
-      await api.put(`/categories/${id}`, {
-        ...editData,
-        image: imageUrl
-      });
-      mutate();
+      const payload = { ...editData, image: imageUrl };
+      mutate(
+        previous.map((c: any) => (c._id === id ? { ...c, ...payload } : c)),
+        { revalidate: false }
+      );
       handleCancelEdit();
       setMessage({ type: 'success', text: 'Category updated successfully.' });
+
+      const { data: updated } = await api.put(`/categories/${id}`, payload);
+      if (updated) {
+        mutate(
+          previous.map((c: any) => (c._id === id ? updated : c)),
+          { revalidate: false }
+        );
+      }
     } catch (error: any) {
+      mutate(previous, { revalidate: false });
       setMessage({ type: 'error', text: error.response?.data?.error || error.message || 'Could not update category.' });
     } finally {
       setIsUpdating(false);
@@ -164,18 +177,21 @@ export default function AdminCategoryPage() {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Delete this category? Associated products may be affected.')) return;
+    const previous = categories;
+    mutate(previous.filter((c: any) => c._id !== id), { revalidate: false });
+    setMessage({ type: 'success', text: 'Category deleted.' });
     try {
       await api.delete(`/categories/${id}`);
-      mutate();
-      setMessage({ type: 'success', text: 'Category deleted.' });
     } catch (error) {
+      mutate(previous, { revalidate: false });
       setMessage({ type: 'error', text: 'Could not delete category.' });
     }
   };
 
-  const filteredCategories = selectedFilter === 'All'
-    ? categories
-    : categories.filter((c: any) => c.coreCategory === selectedFilter);
+  const filteredCategories = useMemo(
+    () => (selectedFilter === 'All' ? categories : categories.filter((c: any) => c.coreCategory === selectedFilter)),
+    [categories, selectedFilter]
+  );
 
   if (isLoading) return <div className="text-xs font-bold uppercase tracking-widest animate-pulse p-8">Loading Categories...</div>;
 

@@ -26,14 +26,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Hydrate cached admin profile immediately for instant Admin UI render,
+    // then verify session with the server in the background.
+    try {
+      const cachedUser = localStorage.getItem("user");
+      if (cachedUser) {
+        const parsed = JSON.parse(cachedUser);
+        if (parsed && (parsed.id || parsed._id || parsed.email)) {
+          setUser(parsed);
+          setLoading(false);
+        }
+      }
+    } catch {
+      // Ignore malformed cached user
+    }
     checkAuth();
   }, []);
 
   const checkAuth = async () => {
     try {
       const response = await api.get('/auth/me', { bypassCache: true });
-      setUser(response.data.user);
+      const verifiedUser = response.data.user;
+      setUser(verifiedUser);
+      if (typeof window !== 'undefined' && verifiedUser) {
+        localStorage.setItem("user", JSON.stringify(verifiedUser));
+      }
     } catch {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+      }
       setUser(null);
     } finally {
       setLoading(false);

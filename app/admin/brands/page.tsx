@@ -6,10 +6,13 @@ import api from '@/lib/api';
 import { uploadToCloudinary } from '@/lib/utils/cloudinary';
 import useSWR from 'swr';
 
-const fetcher = (url: string) => api.get(url).then(res => res.data);
+const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data);
 
 export default function AdminBrandPage() {
-  const { data: brandsData, error, mutate } = useSWR('/brands', fetcher);
+  const { data: brandsData, error, mutate } = useSWR('/brands', fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 10000,
+  });
   const brands = Array.isArray(brandsData) ? brandsData : [];
   
   const [newBrand, setNewBrand] = useState({ name: '', logo: '' });
@@ -64,19 +67,21 @@ export default function AdminBrandPage() {
       }
       
       if (editingId) {
-        await api.put(`/brands/${editingId}`, { 
-          name: newBrand.name, 
-          logo: logoUrl 
-        });
-        mutate();
+        const previous = brands;
+        const payload = { name: newBrand.name, logo: logoUrl };
+        mutate(previous.map((b: any) => (b._id === editingId ? { ...b, ...payload } : b)), { revalidate: false });
+        const { data: updated } = await api.put(`/brands/${editingId}`, payload);
+        if (updated) {
+          mutate(previous.map((b: any) => (b._id === editingId ? updated : b)), { revalidate: false });
+        }
         setEditingId(null);
         setMessage({ type: 'success', text: 'Brand updated.' });
       } else {
-        await api.post('/brands', { 
+        const { data: created } = await api.post('/brands', { 
           name: newBrand.name, 
           logo: logoUrl 
         });
-        mutate();
+        mutate(created ? [...brands, created] : undefined, { revalidate: !created });
         setMessage({ type: 'success', text: 'Brand added successfully.' });
       }
       
@@ -84,6 +89,7 @@ export default function AdminBrandPage() {
       setLogoFile(null);
       setLogoPreview('');
     } catch (error) {
+      mutate();
       setMessage({ type: 'error', text: 'Something went wrong. Please try again.' });
     } finally {
       setIsUploading(false);
@@ -92,11 +98,13 @@ export default function AdminBrandPage() {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this brand?')) return;
+    const previous = brands;
+    mutate(previous.filter((b: any) => b._id !== id), { revalidate: false });
+    setMessage({ type: 'success', text: 'Brand removed.' });
     try {
       await api.delete(`/brands/${id}`);
-      mutate();
-      setMessage({ type: 'success', text: 'Brand removed.' });
     } catch (error) {
+      mutate(previous, { revalidate: false });
       setMessage({ type: 'error', text: 'Could not delete. Please try again.' });
     }
   };

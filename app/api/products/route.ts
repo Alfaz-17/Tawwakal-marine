@@ -6,6 +6,10 @@ import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
 import { PUBLISHED_PRODUCT_FILTER } from '@/lib/seo/product-seo';
+import {
+  slugifyProductTitle,
+  validateAndNormalizeProductPayload,
+} from '@/lib/product-validation';
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -166,16 +170,17 @@ export async function POST(req: Request) {
     }
 
     await connectToDatabase();
-    const body = await req.json();
-
-    if (!body?.title?.trim()) {
-      return NextResponse.json({ error: 'Product name is required' }, { status: 400 });
+    const rawBody = await req.json();
+    const validation = validateAndNormalizeProductPayload(rawBody, 'create');
+    if (!validation.valid) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
     }
+    const body = validation.data;
 
     // Auto-resolve Brand ObjectId from brandName so brand filters & pages always match
     if (body.brandName && !body.brand) {
       const matchedBrand = await Brand.findOne({
-        name: new RegExp(`^${escapeRegex(body.brandName.trim())}$`, 'i'),
+        name: new RegExp(`^${escapeRegex(body.brandName)}$`, 'i'),
       }).select('_id').lean() as any;
       if (matchedBrand) {
         body.brand = matchedBrand._id;
@@ -183,19 +188,14 @@ export async function POST(req: Request) {
     }
 
     // Ensure unique slug before insert
-    const baseSlug = (body.slug?.trim() || body.title)
-      .toLowerCase()
-      .trim()
-      .replace(/[^\w ]+/g, '')
-      .replace(/ +/g, '-');
-    if (baseSlug) {
-      const existingSlug = await Product.findOne({ slug: baseSlug }).select('_id').lean();
-      body.slug = existingSlug ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
-    }
+    const baseSlug = slugifyProductTitle(body.slug || body.title) || `product-${Date.now().toString(36)}`;
+    const existingSlug = await Product.findOne({ slug: baseSlug }).select('_id').lean();
+    body.slug = existingSlug ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
 
     const product = await Product.create(body);
     invalidateCache('products');
     invalidateCache('product');
+    invalidateCache('stats');
 
     revalidatePath('/');
     revalidatePath('/products');

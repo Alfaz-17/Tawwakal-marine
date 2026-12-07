@@ -22,17 +22,21 @@ export function Footer() {
   const [categories, setCategories] = useState<any[]>(DEFAULT_FOOTER_CATEGORIES)
   
   useEffect(() => {
-    const fetchCategories = async () => {
+    let active = true
+    const timer = setTimeout(async () => {
       try {
-        const res = await api.get('/categories')
-        if (Array.isArray(res.data)) {
+        const res = await api.get('/categories', { ttlMs: 5 * 60 * 1000 })
+        if (active && Array.isArray(res.data) && res.data.length > 0) {
           setCategories(res.data.slice(0, 6))
         }
-      } catch (e) {
+      } catch {
         // Fallback to static links if API fails
       }
+    }, 800)
+    return () => {
+      active = false
+      clearTimeout(timer)
     }
-    fetchCategories()
   }, [])
   
   if (pathname?.startsWith("/admin")) return null
@@ -82,7 +86,7 @@ export function Footer() {
           
           {/* Column 1: Brand & Bio */}
           <div className="space-y-3">
-            <Logo size="md" variant="white" />
+            <Logo size="md" variant="white" priority={false} />
             <p className="text-xs text-white/70 leading-relaxed">
               Global supplier and stockist of marine equipment, ship spare parts, and industrial automation components. Worldwide express delivery.
             </p>

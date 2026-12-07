@@ -7,7 +7,6 @@ import {
   Upload, 
   X, 
   ChevronLeft, 
-  Sparkles, 
   Plus, 
   Loader2, 
   Crop,
@@ -74,35 +73,28 @@ export default function AdminProductFormPage() {
   const [bgProcessingIndex, setBgProcessingIndex] = useState<{type: 'main' | 'gallery', index?: number} | null>(null);
   const [bgStatus, setBgStatus] = useState('');
 
-  const [isAiEnabled, setIsAiEnabled] = useState(true);
-  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
   const [isWatermarkEnabled, setIsWatermarkEnabled] = useState(true);
 
   useEffect(() => {
-    const fetchCategories = async () => {
+    const fetchInitial = async () => {
       try {
-        const res = await api.get('/categories');
-        setCategories(res.data);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-      }
-    };
-
-    const fetchSettings = async () => {
-      try {
-        const res = await fetch('/api/settings');
-        if (res.ok) {
-          const data = await res.json();
-          setGlobalSettings(data);
-          setIsWatermarkEnabled(data.applyWatermark);
+        const [catRes, settingsData] = await Promise.all([
+          api.get('/categories'),
+          fetch('/api/settings').then(r => (r.ok ? r.json() : null)),
+        ]);
+        if (Array.isArray(catRes.data)) {
+          setCategories(catRes.data);
+        }
+        if (settingsData) {
+          setGlobalSettings(settingsData);
+          setIsWatermarkEnabled(settingsData.applyWatermark);
         }
       } catch (error) {
-        console.error('Error fetching settings:', error);
+        console.error('Error fetching initial product form data:', error);
       }
     };
 
-    fetchCategories();
-    fetchSettings();
+    fetchInitial();
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -123,64 +115,6 @@ export default function AdminProductFormPage() {
     }
   };
 
-
-  const analyzeImage = async (file: File) => {
-    if (!isAiEnabled) return;
-    
-    setIsAiAnalyzing(true);
-    setMessage({ type: 'info', text: 'Analyzing image with AI...' });
-
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      
-      const categoryNames = categories.map(c => c.name);
-      formData.append('categories', JSON.stringify(categoryNames));
-
-      const response = await fetch('/api/ai/analyze', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'AI analysis failed');
-      }
-
-      const data = await response.json();
-
-      setFormData(prev => ({
-        ...prev,
-        title: data.title || prev.title,
-        description: data.description || prev.description,
-        slug: data.slug || prev.slug,
-        metaTitle: data.title || prev.metaTitle,
-        metaDescription: data.metaDescription || prev.metaDescription,
-        brandName: data.brand || prev.brandName,
-        sku: data.sku || prev.sku,
-        keywords: data.keywords || prev.keywords,
-        specifications: data.specifications || prev.specifications,
-      }));
-
-      if (data.categoryName && categories.length > 0) {
-        const matchedCategory = categories.find(cat => 
-          cat.name.toLowerCase() === data.categoryName.toLowerCase() ||
-          cat.name.toLowerCase().includes(data.categoryName.toLowerCase()) ||
-          data.categoryName.toLowerCase().includes(cat.name.toLowerCase())
-        );
-        if (matchedCategory) {
-          setFormData(prev => ({ ...prev, category: matchedCategory._id }));
-        }
-      }
-
-      setMessage({ type: 'success', text: 'AI analysis complete! Fields auto-populated.' });
-    } catch (error) {
-      console.error('AI Analysis Error:', error);
-      setMessage({ type: 'error', text: 'AI analysis failed. Please fill details manually.' });
-    } finally {
-      setIsAiAnalyzing(false);
-    }
-  };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -291,35 +225,39 @@ export default function AdminProductFormPage() {
     setMessage({ type: "", text: "" });
 
     try {
-      let mainImageUrl = '';
-      let secondaryImageUrls: string[] = [];
+      if (!formData.title.trim()) {
+        setIsLoading(false);
+        setMessage({ type: "error", text: "Product Name is required." });
+        return;
+      }
+
+      if (!formData.category) {
+        setIsLoading(false);
+        setMessage({ type: "error", text: "Category selection is required." });
+        return;
+      }
 
       setIsUploading(true);
-      
-      // Upload main image with watermark
-      if (imageFile) {
-        let fileToUpload = imageFile;
-        if (isWatermarkEnabled) {
-             fileToUpload = await addWatermark(imageFile, globalSettings.watermarkText);
-        }
-        mainImageUrl = await uploadToCloudinary(fileToUpload);
-      }
 
-      // Upload secondary images with watermark
-      for (const file of imagesFile) {
-        let fileToUpload = file;
-        if (isWatermarkEnabled) {
-            fileToUpload = await addWatermark(file, globalSettings.watermarkText);
-        }
-        const url = await uploadToCloudinary(fileToUpload);
-        secondaryImageUrls.push(url);
-      }
-      
+      const uploadSingle = async (file: File) => {
+        const fileToUpload = isWatermarkEnabled
+          ? await addWatermark(file, globalSettings.watermarkText)
+          : file;
+        return uploadToCloudinary(fileToUpload);
+      };
+
+      const [mainImageUrl, secondaryImageUrls] = await Promise.all([
+        imageFile ? uploadSingle(imageFile) : Promise.resolve(''),
+        imagesFile.length > 0 ? Promise.all(imagesFile.map(uploadSingle)) : Promise.resolve<string[]>([]),
+      ]);
+
       setIsUploading(false);
       
       const payload = {
         ...formData,
-        category: formData.category || undefined,
+        title: formData.title.trim(),
+        slug: formData.slug.trim() || undefined,
+        category: formData.category,
         image: mainImageUrl,
         images: secondaryImageUrls
       };
@@ -358,7 +296,7 @@ export default function AdminProductFormPage() {
       setImagesFile([]);
       setImagePreviews([]);
 
-      setTimeout(() => router.push('/admin/products'), 1500);
+      router.push('/admin/products');
     } catch (error: any) {
       console.error("Error creating product details:", error);
       const errorDetail = error.response?.data?.error || error.response?.data?.message || error.message;
@@ -389,7 +327,7 @@ export default function AdminProductFormPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-12">
-        {/* Top Section: AI Toggle and Image Upload - Full Width */}
+        {/* Top Section: Image Upload - Full Width */}
         <div className="space-y-12">
            <div className="bg-white p-10 border border-border space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-4 mb-2">
@@ -404,19 +342,6 @@ export default function AdminProductFormPage() {
                     >
                       <motion.div
                         animate={{ x: isWatermarkEnabled ? 20 : 0 }}
-                        className="w-3 h-3 bg-white rounded-full shadow-sm"
-                      />
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">AI Analysis</span>
-                    <button
-                      type="button"
-                      onClick={() => setIsAiEnabled(!isAiEnabled)}
-                      className={`w-10 h-5 rounded-full p-1 transition-colors ${isAiEnabled ? 'bg-accent' : 'bg-gray-200'}`}
-                    >
-                      <motion.div
-                        animate={{ x: isAiEnabled ? 20 : 0 }}
                         className="w-3 h-3 bg-white rounded-full shadow-sm"
                       />
                     </button>
@@ -441,17 +366,6 @@ export default function AdminProductFormPage() {
                           </button>
                           
                           <div className="bg-white/90 backdrop-blur-md p-1.5 rounded-2xl border border-border shadow-2xl flex flex-col gap-2">
-                            {isAiEnabled && (
-                              <button
-                                 type="button"
-                                 disabled={isAiAnalyzing}
-                                 onClick={() => imageFile && analyzeImage(imageFile)}
-                                 className="bg-primary p-2 text-white rounded-xl disabled:opacity-50 hover:bg-black transition-colors active:scale-95"
-                                 title="AI Analysis"
-                               >
-                                 <Sparkles className="w-4 h-4" />
-                               </button>
-                             )}
                              <button
                                type="button"
                                onClick={() => imagePreview && setCropTarget({ type: 'main', url: imagePreview })}
@@ -485,7 +399,7 @@ export default function AdminProductFormPage() {
                     <label className="block w-full border-2 border-dashed border-border py-12 text-center cursor-pointer bg-muted/10 hover:border-accent transition-colors">
                        <Upload className="w-8 h-8 text-muted-foreground mx-auto mb-4" />
                        <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Upload Main Product Image</span>
-                       <p className="text-[8px] text-muted-foreground mt-2 uppercase tracking-tighter">AI will help fill in the product details</p>
+                       <p className="text-[8px] text-muted-foreground mt-2 uppercase tracking-tighter">Optional — placeholder displays automatically if omitted</p>
                        <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
                     </label>
                  )}
@@ -552,7 +466,12 @@ export default function AdminProductFormPage() {
         {/* Middle Section: Details */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="space-y-8 bg-white p-10 border border-border">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">Information</h2>
+            <div className="border-b border-border pb-4 mb-6">
+              <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Product Details</h2>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Only <span className="font-bold text-primary">Product Name *</span> and <span className="font-bold text-primary">Category *</span> are required. All other fields are optional.
+              </p>
+            </div>
             
             <div className="space-y-6">
                <div className="space-y-2">
@@ -560,64 +479,17 @@ export default function AdminProductFormPage() {
                   <input
                     name="title"
                     placeholder="Enter product name"
-                    className={`w-full px-4 py-4 bg-muted/20 border outline-none text-xs transition-colors ${isAiAnalyzing ? 'border-accent' : 'border-border focus:border-accent'}`}
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs transition-colors"
                     value={formData.title}
                     onChange={handleChange}
                     required
                   />
                </div>
 
-               <div className="grid grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Brand</label>
-                    <input
-                      name="brandName"
-                      placeholder="e.g. Siemens"
-                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                      value={formData.brandName}
-                      onChange={handleChange}
-                    />
-                 </div>
-                 <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">SKU</label>
-                    <input
-                      name="sku"
-                      placeholder="e.g. SMP-001"
-                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                      value={formData.sku}
-                      onChange={handleChange}
-                    />
-                 </div>
-               </div>
-
-               {/* Part Number & Model Number Row */}
-               <div className="grid grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-accent uppercase tracking-widest">Manufacturer Part # *</label>
-                    <input
-                      name="partNumber"
-                      placeholder="e.g. 6ES7315-2EH14-0AB0"
-                      className="w-full px-4 py-4 bg-muted/20 border border-accent/40 focus:border-accent outline-none text-xs font-mono font-bold"
-                      value={formData.partNumber}
-                      onChange={handleChange}
-                    />
-                 </div>
-                 <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Model Designation</label>
-                    <input
-                      name="modelNumber"
-                      placeholder="e.g. CPU 315-2 DP"
-                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                      value={formData.modelNumber}
-                      onChange={handleChange}
-                    />
-                 </div>
-               </div>
-
                {/* Core Category & Subcategory Filter Cascade */}
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Core Sector</label>
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Core Sector (Optional)</label>
                     <select
                       className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
                       value={selectedCoreFilter}
@@ -631,7 +503,7 @@ export default function AdminProductFormPage() {
                  </div>
 
                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Subcategory *</label>
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Category *</label>
                     <select
                       name="category"
                       className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs font-bold uppercase"
@@ -639,7 +511,7 @@ export default function AdminProductFormPage() {
                       onChange={handleChange}
                       required
                     >
-                      <option value="">Select Subcategory</option>
+                      <option value="">Select Category</option>
                       {categories
                         .filter(cat =>
                           selectedCoreFilter === 'All' ||
@@ -652,6 +524,53 @@ export default function AdminProductFormPage() {
                           </option>
                         ))}
                     </select>
+                 </div>
+               </div>
+
+               <div className="grid grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Brand (Optional)</label>
+                    <input
+                      name="brandName"
+                      placeholder="e.g. Siemens"
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                      value={formData.brandName}
+                      onChange={handleChange}
+                    />
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">SKU (Optional)</label>
+                    <input
+                      name="sku"
+                      placeholder="e.g. SMP-001"
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                      value={formData.sku}
+                      onChange={handleChange}
+                    />
+                 </div>
+               </div>
+
+               {/* Part Number & Model Number Row */}
+               <div className="grid grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-accent uppercase tracking-widest">Manufacturer Part # (Optional)</label>
+                    <input
+                      name="partNumber"
+                      placeholder="e.g. 6ES7315-2EH14-0AB0"
+                      className="w-full px-4 py-4 bg-muted/20 border border-accent/40 focus:border-accent outline-none text-xs font-mono font-bold"
+                      value={formData.partNumber}
+                      onChange={handleChange}
+                    />
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Model Designation (Optional)</label>
+                    <input
+                      name="modelNumber"
+                      placeholder="e.g. CPU 315-2 DP"
+                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                      value={formData.modelNumber}
+                      onChange={handleChange}
+                    />
                  </div>
                </div>
 
@@ -772,7 +691,7 @@ export default function AdminProductFormPage() {
           </div>
 
           <div className="space-y-8 bg-white p-10 border border-border">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">SEO & Meta</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">SEO &amp; Meta (Optional)</h2>
             
             <div className="space-y-6">
                <div className="space-y-2">
@@ -811,14 +730,13 @@ export default function AdminProductFormPage() {
           </div>
 
           <div className="bg-white p-10 border border-border flex flex-col">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">Description</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">Description (Optional)</h2>
             <textarea
               name="description"
-              placeholder="Enter comprehensive product description"
+              placeholder="Optional: Enter product description"
               className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs flex-grow min-h-[200px]"
               value={formData.description}
               onChange={handleChange}
-              required
             />
           </div>
         </div>
@@ -827,7 +745,7 @@ export default function AdminProductFormPage() {
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={isLoading || isUploading || isAiAnalyzing}
+            disabled={isLoading || isUploading}
             className="w-full lg:w-1/2 py-5 bg-primary text-white font-bold uppercase tracking-[0.3em] text-xs hover:bg-accent transition-all shadow-2xl flex items-center justify-center gap-4 disabled:opacity-70"
           >
             {isLoading || isUploading ? (

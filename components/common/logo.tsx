@@ -5,9 +5,10 @@ interface LogoProps {
   className?: string
   variant?: 'light' | 'dark' | 'white'
   size?: 'sm' | 'md' | 'lg'
+  priority?: boolean
 }
 
-export function Logo({ className = "", variant = 'dark', size = 'md' }: LogoProps) {
+export function Logo({ className = "", variant = 'dark', size = 'md', priority = true }: LogoProps) {
   const isWhite = variant === 'white'
 
   const sizeHeights = {
@@ -31,7 +32,7 @@ export function Logo({ className = "", variant = 'dark', size = 'md' }: LogoProp
           width={240}
           height={135}
           unoptimized
-          priority
+          priority={priority}
           className={`${sizeHeights} w-auto object-contain`}
         />
       </div>

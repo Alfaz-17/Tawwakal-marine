@@ -31,7 +31,7 @@ export default function AdminBlogEditPage() {
   useEffect(() => {
     const fetchBlog = async () => {
       try {
-        const { data } = await api.get(`/blogs/${id}`);
+        const { data } = await api.get(`/blogs/${id}`, { bypassCache: true });
         setFormData({
           title: data.title || '',
           excerpt: data.excerpt || '',
@@ -80,7 +80,7 @@ export default function AdminBlogEditPage() {
       });
 
       setMessage({ type: "success", text: "Blog post updated successfully." });
-      setTimeout(() => router.push('/admin/blogs'), 2000);
+      router.push('/admin/blogs');
     } catch (error: any) {
       console.error("Error updating blog:", error);
       setMessage({ type: "error", text: "Could not update. Please try again." });

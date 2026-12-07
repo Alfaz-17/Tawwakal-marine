@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useDeferredValue, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Edit, Trash2, Search, Star } from 'lucide-react';
 import api from '@/lib/api';
@@ -8,7 +8,7 @@ import useSWR from 'swr';
 import { ProductCsvImport } from '@/components/admin/product-csv-import';
 import { ProductImage } from '@/components/common/product-image';
 
-const fetcher = (url: string) => api.get(url).then(res => res.data);
+const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data);
 
 const STATUS_TABS = [
   { id: 'all', label: 'All' },
@@ -23,53 +23,97 @@ function getEffectiveStatus(product: any): string {
 }
 
 export default function AdminProductListPage() {
-  const { data: productsData, error: prodError, mutate: mutateProducts } = useSWR("/products?includeUnpublished=true", fetcher);
-  const { data: categoriesData } = useSWR("/categories", fetcher);
+  const { data: productsData, error: prodError, mutate: mutateProducts } = useSWR(
+    "/products?includeUnpublished=true",
+    fetcher,
+    { revalidateOnFocus: false, dedupingInterval: 10000 }
+  );
+  const { data: categoriesData } = useSWR("/categories", fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 30000,
+  });
 
-  const products = Array.isArray(productsData) ? productsData : [];
-  const categories = Array.isArray(categoriesData) ? categoriesData : [];
+  const products = useMemo(() => (Array.isArray(productsData) ? productsData : []), [productsData]);
+  const categories = useMemo(() => (Array.isArray(categoriesData) ? categoriesData : []), [categoriesData]);
 
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearch = useDeferredValue(searchTerm);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 25;
   const [message, setMessage] = useState({ type: '', text: '' });
 
   const isLoading = !prodError && productsData === undefined;
 
-  const filteredProducts = products.filter((product: any) => {
-    const term = searchTerm.toLowerCase();
-    const matchesSearch = !searchTerm ||
-                         product.title?.toLowerCase().includes(term) ||
-                         product.partNumber?.toLowerCase().includes(term) ||
-                         product.modelNumber?.toLowerCase().includes(term) ||
-                         product.sku?.toLowerCase().includes(term) ||
-                         product.brandName?.toLowerCase().includes(term) ||
-                         (product.brand?.name && product.brand.name.toLowerCase().includes(term)) ||
-                         product.description?.toLowerCase().includes(term);
-    const matchesCategory = !selectedCategory || product.category?._id === selectedCategory;
-    const effectiveStatus = getEffectiveStatus(product);
-    const matchesStatus = selectedStatus === 'all' || effectiveStatus === selectedStatus;
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: products.length,
+      published: 0,
+      verified: 0,
+      'research-candidate': 0,
+      archived: 0,
+    };
+    for (const p of products) {
+      const s = getEffectiveStatus(p);
+      counts[s] = (counts[s] || 0) + 1;
+    }
+    return counts;
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    const term = deferredSearch.trim().toLowerCase();
+    return products.filter((product: any) => {
+      const matchesSearch = !term ||
+                           product.title?.toLowerCase().includes(term) ||
+                           product.partNumber?.toLowerCase().includes(term) ||
+                           product.modelNumber?.toLowerCase().includes(term) ||
+                           product.sku?.toLowerCase().includes(term) ||
+                           product.brandName?.toLowerCase().includes(term) ||
+                           (product.brand?.name && product.brand.name.toLowerCase().includes(term)) ||
+                           product.description?.toLowerCase().includes(term);
+      const matchesCategory = !selectedCategory || product.category?._id === selectedCategory;
+      const effectiveStatus = getEffectiveStatus(product);
+      const matchesStatus = selectedStatus === 'all' || effectiveStatus === selectedStatus;
+      return matchesSearch && matchesCategory && matchesStatus;
+    });
+  }, [products, deferredSearch, selectedCategory, selectedStatus]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * itemsPerPage;
+    return filteredProducts.slice(start, start + itemsPerPage);
+  }, [filteredProducts, safePage]);
 
   const handleStatusChange = async (productId: string, nextStatus: string) => {
+    const previous = products;
+    mutateProducts(
+      previous.map((p: any) => (p._id === productId ? { ...p, status: nextStatus } : p)),
+      { revalidate: false }
+    );
+    setMessage({ type: 'success', text: `Product status updated to ${nextStatus}.` });
     try {
       await api.put(`/products/${productId}`, { status: nextStatus });
-      mutateProducts();
-      setMessage({ type: 'success', text: `Product status updated to ${nextStatus}.` });
     } catch (error: any) {
+      mutateProducts(previous, { revalidate: false });
       setMessage({ type: 'error', text: error?.response?.data?.error || 'Could not update product status.' });
     }
   };
 
   const handleToggleFeatured = async (product: any) => {
+    const previous = products;
+    const updatedFeatured = !product.featured;
+    mutateProducts(
+      previous.map((p: any) => (p._id === product._id ? { ...p, featured: updatedFeatured } : p)),
+      { revalidate: false }
+    );
+    setMessage({ type: 'success', text: `Product ${updatedFeatured ? 'marked as featured' : 'removed from featured'}.` });
     try {
-      const updatedFeatured = !product.featured;
       await api.post(`/products/toggle/${product._id}`);
-      mutateProducts();
-      setMessage({ type: 'success', text: `Product ${updatedFeatured ? 'marked as featured' : 'removed from featured'}.` });
     } catch (error) {
       console.error("Error toggling featured", error);
+      mutateProducts(previous, { revalidate: false });
       setMessage({ type: 'error', text: 'Could not update. Please try again.' });
     }
   };
@@ -77,11 +121,16 @@ export default function AdminProductListPage() {
   const handleDelete = async (productId: string) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
 
+    const previous = products;
+    mutateProducts(
+      previous.filter((p: any) => p._id !== productId),
+      { revalidate: false }
+    );
+    setMessage({ type: 'success', text: 'Product deleted.' });
     try {
       await api.delete(`/products/${productId}`);
-      mutateProducts();
-      setMessage({ type: 'success', text: 'Product deleted.' });
     } catch (error) {
+      mutateProducts(previous, { revalidate: false });
       setMessage({ type: 'error', text: 'Could not delete. Please try again.' });
     }
   };
@@ -117,14 +166,12 @@ export default function AdminProductListPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         {STATUS_TABS.map(tab => {
-          const count = tab.id === 'all'
-            ? products.length
-            : products.filter((p: any) => getEffectiveStatus(p) === tab.id).length;
+          const count = statusCounts[tab.id] || 0;
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setSelectedStatus(tab.id)}
+              onClick={() => { setSelectedStatus(tab.id); setCurrentPage(1); }}
               className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
                 selectedStatus === tab.id
                   ? 'bg-primary text-white border-primary'
@@ -146,7 +193,7 @@ export default function AdminProductListPage() {
                 placeholder="Search by name or brand..."
                 className="w-full pl-10 pr-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
               />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             </div>
@@ -157,7 +204,7 @@ export default function AdminProductListPage() {
             <select
               className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs uppercase font-bold tracking-widest"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
             >
               <option value="">All Categories</option>
               {categories.map((cat: any) => (
@@ -180,7 +227,7 @@ export default function AdminProductListPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {filteredProducts.map((product: any) => {
+              {paginatedProducts.map((product: any) => {
                 const status = getEffectiveStatus(product);
                 return (
                 <tr key={product._id} className="hover:bg-muted/30 transition-colors">
@@ -266,6 +313,34 @@ export default function AdminProductListPage() {
             </tbody>
           </table>
         </div>
+        {filteredProducts.length > itemsPerPage && (
+          <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-muted/10 text-xs">
+            <span className="text-muted-foreground font-semibold">
+              Showing {(safePage - 1) * itemsPerPage + 1}–{Math.min(safePage * itemsPerPage, filteredProducts.length)} of {filteredProducts.length} products
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 border border-border bg-white font-bold uppercase tracking-wider text-[10px] disabled:opacity-40 hover:border-accent"
+              >
+                Prev
+              </button>
+              <span className="px-2 font-bold text-primary text-[11px]">
+                Page {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 border border-border bg-white font-bold uppercase tracking-wider text-[10px] disabled:opacity-40 hover:border-accent"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

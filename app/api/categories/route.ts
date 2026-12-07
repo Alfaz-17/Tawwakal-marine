@@ -88,6 +88,7 @@ export async function POST(req: Request) {
 
     const category = await Category.create(categoryPayload);
     invalidateCache('categories');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/products');
     revalidatePath('/sitemap.xml');

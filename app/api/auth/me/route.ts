@@ -12,12 +12,12 @@ export async function GET(req: Request) {
     }
 
     await connectToDatabase();
-    const user = await User.findById(session.userId).select('-password');
+    const user = await User.findById(session.userId).select('name email').lean();
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ user });
+    return NextResponse.json({ user }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     console.error('Me error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

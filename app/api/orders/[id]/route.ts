@@ -3,6 +3,7 @@ import connectToDatabase from '@/lib/db';
 import { Order } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
+import { invalidateCache } from '@/lib/cache';
 
 const ALLOWED_STATUSES = ['pending', 'quoted', 'confirmed', 'completed', 'cancelled'];
 
@@ -75,6 +76,9 @@ export async function PUT(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
+    invalidateCache('orders');
+    invalidateCache('stats');
+
     return NextResponse.json(updatedOrder);
   } catch (error) {
     console.error('Order PUT error:', error);
@@ -104,6 +108,9 @@ export async function DELETE(
     if (!deletedOrder) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
+
+    invalidateCache('orders');
+    invalidateCache('stats');
 
     return NextResponse.json({ message: 'Order deleted successfully' });
   } catch (error) {

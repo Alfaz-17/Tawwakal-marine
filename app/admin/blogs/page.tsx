@@ -1,42 +1,40 @@
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Trash2, Edit2, FileText, Search, Calendar } from 'lucide-react';
+import { Plus, Trash2, Edit2, FileText, Search } from 'lucide-react';
 import api from '@/lib/api';
+import useSWR from 'swr';
+
+const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data);
 
 export default function AdminBlogListPage() {
-  const [blogs, setBlogs] = useState<any[]>([]);
+  const { data: blogsData, error, mutate } = useSWR('/blogs', fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 10000,
+  });
+  const blogs = useMemo(() => (Array.isArray(blogsData) ? blogsData : []), [blogsData]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const isLoading = !error && blogsData === undefined;
   const [message, setMessage] = useState({ type: '', text: '' });
-
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        const { data } = await api.get('/blogs');
-        setBlogs(data);
-      } catch (error) {
-        console.error('Error fetching blogs:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchBlogs();
-  }, []);
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this blog post?')) return;
+    const previous = blogs;
+    mutate(previous.filter((b: any) => b._id !== id), { revalidate: false });
+    setMessage({ type: 'success', text: 'Blog post deleted.' });
     try {
       await api.delete(`/blogs/${id}`);
-      setBlogs(blogs.filter(b => b._id !== id));
-      setMessage({ type: 'success', text: 'Blog post deleted.' });
     } catch (error) {
+      mutate(previous, { revalidate: false });
       setMessage({ type: 'error', text: 'Could not delete. Please try again.' });
     }
   };
 
-  const filteredBlogs = blogs.filter(b => b.title.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredBlogs = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    return q ? blogs.filter((b: any) => b.title?.toLowerCase().includes(q)) : blogs;
+  }, [blogs, searchTerm]);
 
   if (isLoading) return <div className="text-xs font-bold uppercase tracking-widest animate-pulse">Loading Blog Posts...</div>;
 

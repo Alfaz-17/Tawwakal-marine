@@ -39,6 +39,7 @@ export async function PUT(
     }
 
     invalidateCache('brands');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/brands');
 
@@ -75,6 +76,7 @@ export async function DELETE(
     }
 
     invalidateCache('brands');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/brands');
 

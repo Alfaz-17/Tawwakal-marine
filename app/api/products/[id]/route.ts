@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
 import { isProductPublished } from '@/lib/seo/product-seo';
+import { validateAndNormalizeProductPayload } from '@/lib/product-validation';
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -88,6 +89,7 @@ export async function DELETE(
 
     invalidateCache('product');
     invalidateCache('products');
+    invalidateCache('stats');
 
     revalidatePath('/');
     revalidatePath('/products');
@@ -115,12 +117,17 @@ export async function PUT(
 
     const { id } = await params;
     await connectToDatabase();
-    const body = await req.json();
+    const rawBody = await req.json();
+    const validation = validateAndNormalizeProductPayload(rawBody, 'update');
+    if (!validation.valid) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+    const body = validation.data;
 
     // Auto-resolve Brand ObjectId if brandName is provided
     if (body.brandName) {
       const matchedBrand = await Brand.findOne({
-        name: new RegExp(`^${escapeRegex(String(body.brandName).trim())}$`, 'i'),
+        name: new RegExp(`^${escapeRegex(String(body.brandName))}$`, 'i'),
       }).select('_id').lean() as any;
       if (matchedBrand) {
         body.brand = matchedBrand._id;
@@ -144,6 +151,7 @@ export async function PUT(
 
     invalidateCache('product');
     invalidateCache('products');
+    invalidateCache('stats');
 
     revalidatePath('/');
     revalidatePath('/products');

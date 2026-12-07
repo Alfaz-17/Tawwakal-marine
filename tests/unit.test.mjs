@@ -27,6 +27,7 @@ import {
   normalizeProductImageSrc,
   resolveProductImage,
 } from '../lib/product-image.ts';
+import { validateAndNormalizeProductPayload } from '../lib/product-validation.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -398,6 +399,45 @@ test('Product Image: builds deduplicated gallery list and handles Next image opt
   assert.equal(isNextImageOptimizable('/placeholder.svg'), false);
   assert.equal(isNextImageOptimizable('https://res.cloudinary.com/aedvwuiw/image/upload/v1/unit-1.jpg'), true);
   assert.equal(isNextImageOptimizable('https://vendor.example.com/external.jpg'), false);
+});
+
+// 10. Product Form & API Minimal Required Fields Tests
+test('Product Validation: allows create with only Product Name and Category, making all other fields optional', () => {
+  const validCatId = '507f1f77bcf86cd799439011';
+
+  const minimalCreate = validateAndNormalizeProductPayload(
+    {
+      title: '  Siemens S7-300 Module  ',
+      category: validCatId,
+      description: '',
+      partNumber: '',
+      brandName: '',
+      slug: '',
+      image: '',
+      images: ['', '  '],
+    },
+    'create'
+  );
+  assert.equal(minimalCreate.valid, true);
+  assert.equal(minimalCreate.data.title, 'Siemens S7-300 Module');
+  assert.equal(minimalCreate.data.category, validCatId);
+  assert.equal(minimalCreate.data.slug, undefined);
+  assert.deepEqual(minimalCreate.data.images, []);
+
+  const missingTitle = validateAndNormalizeProductPayload({ title: '  ', category: validCatId }, 'create');
+  assert.equal(missingTitle.valid, false);
+
+  const missingCat = validateAndNormalizeProductPayload({ title: 'Valid Product', category: '' }, 'create');
+  assert.equal(missingCat.valid, false);
+
+  const partialStatusUpdate = validateAndNormalizeProductPayload({ status: 'verified' }, 'update');
+  assert.equal(partialStatusUpdate.valid, true);
+
+  const clearTitleUpdate = validateAndNormalizeProductPayload({ title: '  ' }, 'update');
+  assert.equal(clearTitleUpdate.valid, false);
+
+  const clearCategoryUpdate = validateAndNormalizeProductPayload({ category: '' }, 'update');
+  assert.equal(clearCategoryUpdate.valid, false);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

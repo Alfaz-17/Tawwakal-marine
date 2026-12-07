@@ -284,6 +284,7 @@ export async function POST(req: Request) {
 
     invalidateCache('products');
     invalidateCache('product');
+    invalidateCache('stats');
     revalidatePath('/products');
     revalidatePath('/sitemap.xml');
     revalidatePath('/image-sitemap.xml');

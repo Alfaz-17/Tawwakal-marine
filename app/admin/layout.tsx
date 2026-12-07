@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@/components/contexts/auth-context';
+import { AuthProvider, useAuth } from '@/components/contexts/auth-context';
 import { 
   Menu, 
   X, 
@@ -22,7 +22,7 @@ import { MarineLoader } from '@/components/common/marine-loader';
 import { Logo } from '@/components/common/logo';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+function AdminShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
@@ -154,5 +154,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </main>
       </div>
     </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AuthProvider>
+      <AdminShell>{children}</AdminShell>
+    </AuthProvider>
   );
 }

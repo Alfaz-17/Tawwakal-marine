@@ -53,7 +53,7 @@ export default function AdminBlogFormPage() {
       });
 
       setMessage({ type: "success", text: "Blog post published successfully." });
-      setTimeout(() => router.push('/admin/blogs'), 2000);
+      router.push('/admin/blogs');
     } catch (error: any) {
       console.error("Error creating blog:", error);
       setMessage({ type: "error", text: "Could not publish. Please try again." });

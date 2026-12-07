@@ -14,7 +14,7 @@ export function Hero() {
           alt="Tawwakal Marine &amp; Automation - Global Supplier &amp; Stockist of Industrial &amp; Marine Automation Parts"
           fill
           priority
-          quality={95}
+          quality={85}
           sizes="100vw"
           className="object-cover object-[75%_center] sm:object-right lg:object-center select-none"
         />

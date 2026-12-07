@@ -52,7 +52,7 @@ const nextConfig = {
       },
       {
         // Long cache for static assets — improves Core Web Vitals
-        source: '/(.*)\\.(jpg|jpeg|png|webp|avif|svg|ico)',
+        source: '/(.*)\\.(jpg|jpeg|png|webp|avif|svg|ico|gif)',
         headers: [
           {
             key: 'Cache-Control',

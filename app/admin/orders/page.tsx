@@ -1,9 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Package, Phone, Mail, Calendar, Loader2, Trash2, CheckCircle, Clock, XCircle, AlertCircle } from "lucide-react"
 import api from "@/lib/api"
+import useSWR from "swr"
+
+const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data)
 
 interface OrderItem {
   product: any
@@ -38,36 +41,30 @@ const statusConfig: Record<string, { label: string; color: string; icon: any }> 
 }
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data: ordersData, error, mutate } = useSWR<Order[]>("/orders", fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 10000,
+  })
+  const orders = useMemo(() => (Array.isArray(ordersData) ? ordersData : []), [ordersData])
+  const loading = !error && ordersData === undefined
   const [updating, setUpdating] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
 
-  useEffect(() => {
-    fetchOrders()
-  }, [])
-
-  const fetchOrders = async () => {
-    try {
-      const { data } = await api.get("/orders")
-      setOrders(data)
-    } catch (err) {
-      console.error("Failed to fetch orders:", err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const updateStatus = async (orderId: string, newStatus: string) => {
+    const previous = orders
     setUpdating(orderId)
     setErrorMsg('')
+    mutate(
+      previous.map(order =>
+        order._id === orderId ? { ...order, status: newStatus as Order['status'] } : order
+      ),
+      { revalidate: false }
+    )
     try {
       await api.put(`/orders/${orderId}`, { status: newStatus })
-      setOrders(orders.map(order => 
-        order._id === orderId ? { ...order, status: newStatus as Order['status'] } : order
-      ))
     } catch (err: any) {
       console.error("Failed to update order:", err)
+      mutate(previous, { revalidate: false })
       setErrorMsg(err.response?.data?.error || 'Failed to update order status.')
     } finally {
       setUpdating(null)
@@ -76,12 +73,14 @@ export default function AdminOrdersPage() {
 
   const deleteOrder = async (orderId: string) => {
     if (!confirm("Are you sure you want to delete this order?")) return
+    const previous = orders
     setErrorMsg('')
+    mutate(previous.filter(order => order._id !== orderId), { revalidate: false })
     try {
       await api.delete(`/orders/${orderId}`)
-      setOrders(orders.filter(order => order._id !== orderId))
     } catch (err: any) {
       console.error("Failed to delete order:", err)
+      mutate(previous, { revalidate: false })
       setErrorMsg(err.response?.data?.error || 'Failed to delete order.')
     }
   }

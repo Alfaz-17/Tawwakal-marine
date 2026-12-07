@@ -81,9 +81,9 @@ export async function PUT(
 
     invalidateCache('categories');
     invalidateCache('products');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/products');
-    revalidatePath('/sitemap.xml');
     revalidatePath('/sitemap.xml');
     if (updatedCategory.slug) {
       revalidatePath(`/products/${updatedCategory.slug}`);
@@ -123,6 +123,7 @@ export async function DELETE(
 
     invalidateCache('categories');
     invalidateCache('products');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/products');
     revalidatePath('/sitemap.xml');

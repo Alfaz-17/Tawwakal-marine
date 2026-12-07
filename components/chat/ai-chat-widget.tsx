@@ -44,6 +44,7 @@ function parseTextWithLinks(text: string) {
 
 export function AiChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
+  const [hasOpened, setHasOpened] = useState(false)
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "model",
@@ -100,7 +101,10 @@ export function AiChatWidget() {
     <>
       {/* Floating Button */}
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setHasOpened(true)
+          setIsOpen(true)
+        }}
         className={cn(
           "fixed bottom-24 right-6 z-50 p-3.5 bg-accent text-white rounded-full shadow-xl hover:scale-105 transition-all duration-300",
           isOpen ? "scale-0 opacity-0 pointer-events-none" : "scale-100 opacity-100"
@@ -110,7 +114,8 @@ export function AiChatWidget() {
         <Headset size={24} />
       </button>
 
-      {/* Chat Window */}
+      {/* Chat Window (mounted lazily on first open to keep initial DOM light) */}
+      {hasOpened && (
       <div
         className={cn(
           "fixed bottom-24 right-6 z-50 w-[90vw] max-w-[400px] h-[550px] max-h-[75vh] flex flex-col shadow-2xl transition-all duration-300 transform origin-bottom-right rounded-lg overflow-hidden border border-border bg-white",
@@ -197,6 +202,7 @@ export function AiChatWidget() {
           </form>
         </div>
       </div>
+      )}
     </>
   )
 }

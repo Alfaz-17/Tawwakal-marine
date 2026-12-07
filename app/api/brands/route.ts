@@ -49,9 +49,10 @@ export async function POST(req: Request) {
     const body = await req.json();
     const brand = await Brand.create(body);
     invalidateCache('brands');
+    invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/brands');
-    return NextResponse.json(brand);
+    return NextResponse.json(brand, { status: 201 });
   } catch (error) {
     console.error('Brands POST error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

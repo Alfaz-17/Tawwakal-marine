@@ -4,6 +4,7 @@ import connectToDatabase from '@/lib/db';
 import { Blog } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
+import { getCache, setCache, invalidateCache } from '@/lib/cache';
 
 export async function GET(
   req: Request,
@@ -11,6 +12,17 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const cacheKey = `blog:${id}`;
+    const cached = getCache(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: {
+          'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
+          'X-Cache': 'HIT',
+        },
+      });
+    }
+
     await connectToDatabase();
 
     let blog;
@@ -24,7 +36,14 @@ export async function GET(
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
 
-    return NextResponse.json(blog);
+    setCache(cacheKey, blog, 180);
+
+    return NextResponse.json(blog, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
+        'X-Cache': 'MISS',
+      },
+    });
   } catch (error) {
     console.error('Blog GET error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -63,6 +82,9 @@ export async function PUT(
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
 
+    invalidateCache('blogs');
+    invalidateCache('blog:');
+    invalidateCache('stats');
     revalidatePath('/blog');
     revalidatePath(`/blog/${updatedBlog.slug || id}`);
 
@@ -100,6 +122,9 @@ export async function DELETE(
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
 
+    invalidateCache('blogs');
+    invalidateCache('blog:');
+    invalidateCache('stats');
     revalidatePath('/blog');
     revalidatePath(`/blog/${deletedBlog.slug || id}`);
 

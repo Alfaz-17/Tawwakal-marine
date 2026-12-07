@@ -3,22 +3,36 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import { Settings } from '@/lib/models';
 import { getSession } from '@/lib/auth';
+import { getCache, setCache, invalidateCache } from '@/lib/cache';
 
 export async function GET() {
   try {
+    const cacheKey = 'settings:global';
+    const cached = getCache(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: { 'X-Cache': 'HIT' },
+      });
+    }
+
     await connectDB();
-    let settings = await Settings.findOne();
+    let settings = await Settings.findOne().lean();
     
     if (!settings) {
-      settings = await Settings.create({
+      const created = await Settings.create({
         autoBackgroundRemoval: false,
         applyWatermark: true,
         watermarkText: 'Tawwakal Automation',
         geminiModel: 'gemini-2.5-flash'
       });
+      settings = created.toObject();
     }
+
+    setCache(cacheKey, settings, 300);
     
-    return NextResponse.json(settings);
+    return NextResponse.json(settings, {
+      headers: { 'X-Cache': 'MISS' },
+    });
   } catch (error) {
     console.error('Error fetching settings:', error);
     return NextResponse.json({ error: 'Failed to fetch settings' }, { status: 500 });
@@ -52,6 +66,8 @@ export async function POST(request: Request) {
         geminiModel: geminiModel || 'gemini-2.5-flash'
       });
     }
+
+    invalidateCache('settings');
 
     return NextResponse.json(settings);
   } catch (error) {
