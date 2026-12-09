@@ -53,6 +53,31 @@ const categorySeoDescriptions: Record<string, { title: string; description: stri
     description: 'Consilium Salwico, Tyco, and Apollo marine fire detection loops, optical smoke detectors, heat sensors, and addressable fire control panels.',
     keywords: ['Consilium Salwico fire alarm', 'marine smoke detector', 'ship fire alarm panel'],
   },
+  'kongsberg-marine-automation': {
+    title: 'Kongsberg Marine Automation Spares (RCU-502, RTB-420, RMP-420, RHUB-200-5)',
+    description: 'New / Unused Kongsberg RCU-502, RTB-420, RDIOR-420, RMP-420, RHUB-200-5, RSER-200 modules & operator keyboards. Single-piece or bulk quotes.',
+    keywords: ['Kongsberg RCU-502', 'Kongsberg RTB-420', 'Kongsberg RDIOR-420', 'Kongsberg RMP-420', 'Kongsberg RHUB-200-5', 'Kongsberg RSER-200'],
+  },
+  'watch-cabin-units': {
+    title: 'Watch Cabin Unit (WCU) Displays — New / Unused Marine Alarm Panels',
+    description: '15 pcs New / Unused Watch Cabin Unit displays available for single spare orders or bulk fleet purchase. Request photos, specs & B2B quote.',
+    keywords: ['Watch Cabin Unit display', 'WCU display marine', 'ship cabin alarm unit'],
+  },
+  'network-switches': {
+    title: 'HP A3600 & Industrial Network Switches — New / Unused Stock',
+    description: 'New / Unused HP A3600 switches (8 pcs) and marine/industrial Ethernet hardware for legacy control networks. Single or bulk quotes via Tawwakal.',
+    keywords: ['HP A3600 switch', 'HPE 3600 series spare', 'industrial network switch'],
+  },
+  'pcb-boards': {
+    title: 'Industrial & Marine Electronic PCB Boards — Bulk Lot (218 Pcs)',
+    description: '218 pcs New / Unused industrial and marine electronic PCB boards open for wholesale lot or selective enquiries. Request photos & quotation.',
+    keywords: ['marine PCB boards', 'industrial electronic circuit boards bulk', 'PCB board surplus'],
+  },
+  'mtl-intrinsic-safety-modules': {
+    title: 'MTL Intrinsic Safety Modules — 500 Pcs New / Unused (Bulk & Spares)',
+    description: '500 pcs New / Unused MTL intrinsic safety isolators & modules available for bulk traders and single-spare procurement. Request SKU list & quote.',
+    keywords: ['MTL modules', 'MTL intrinsic safety', 'Eaton MTL barriers bulk', 'hazardous area isolators'],
+  },
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

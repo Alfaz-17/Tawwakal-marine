@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import Link from "next/link"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
 import { Search, SlidersHorizontal, X, FileText, Cpu, Anchor, Layers } from "lucide-react"
 import api from "@/lib/api"
@@ -29,6 +30,7 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
   const [selectedDivision, setSelectedDivision] = useState(searchParams.get('division') || "all")
   const [loading, setLoading] = useState(!(hasInitialProducts && hasInitialCategories))
   const [showFilters, setShowFilters] = useState(false)
+  const [showAllCategories, setShowAllCategories] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 12
 
@@ -249,7 +251,7 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
             >
               All
             </button>
-            {categories.slice(0, 6).map((cat) => (
+            {(showAllCategories ? categories : categories.slice(0, 8)).map((cat) => (
               <button
                 key={cat._id}
                 onClick={() => handleCategoryChange(cat.slug || cat._id)}
@@ -262,6 +264,15 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
                 {cat.name}
               </button>
             ))}
+            {categories.length > 8 && (
+              <button
+                type="button"
+                onClick={() => setShowAllCategories((prev) => !prev)}
+                className="px-3.5 py-2 uppercase text-[11px] tracking-wider font-bold rounded-full border border-border text-[#008C95] hover:bg-muted/40 transition-all"
+              >
+                {showAllCategories ? "Show Fewer" : `+${categories.length - 8} More`}
+              </button>
+            )}
           </div>
 
           {/* Mobile Filter Button */}
@@ -310,13 +321,13 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-6">
               If the item or spare part you are seeking is not currently in the catalog, submit your part number directly. We handle custom sourcing.
             </p>
-            <a
+            <Link
               href={searchTerm ? `/contact?partNumber=${encodeURIComponent(searchTerm)}` : "/contact"}
               className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white text-xs font-bold uppercase tracking-wider rounded"
             >
               <FileText className="w-4 h-4" />
               <span>Submit Sourcing Requirement</span>
-            </a>
+            </Link>
           </div>
         )}
 

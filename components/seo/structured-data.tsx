@@ -142,15 +142,15 @@ export default function StructuredData() {
         "@type": "SiteNavigationElement",
         "position": 1,
         "name": "Marine Equipment & Ship Spares",
-        "description": "Tested shipboard automation, marine radars, ECDIS, and engine room spares.",
-        "url": "https://tawwakalautomation.com/products"
+        "description": "Shipboard automation, Kongsberg control modules, marine radars, and engine room spares.",
+        "url": "https://tawwakalautomation.com/products?division=marine-automation"
       },
       {
         "@type": "SiteNavigationElement",
         "position": 2,
         "name": "Industrial Automation & PLCs",
-        "description": "Siemens, ABB, Danfoss, and Allen-Bradley PLCs, HMIs, and VFD inverters.",
-        "url": "https://tawwakalautomation.com/products"
+        "description": "Siemens, ABB, Danfoss, and Eaton MTL intrinsic safety isolators, PLCs, HMIs, and drives.",
+        "url": "https://tawwakalautomation.com/products?division=industrial-automation"
       },
       {
         "@type": "SiteNavigationElement",

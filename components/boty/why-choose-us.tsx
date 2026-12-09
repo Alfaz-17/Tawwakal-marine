@@ -12,14 +12,14 @@ export function WhyChooseUs() {
       stat: "In Stock"
     },
     {
-      title: "Tested Before Dispatch",
+      title: "Verified Part Identification",
       icon: ShieldCheck,
-      stat: "Quality Check"
+      stat: "Photo Check"
     },
     {
-      title: "Fast Worldwide Shipping",
+      title: "Worldwide Air Logistics",
       icon: Clock,
-      stat: "24-48h Dispatch"
+      stat: "Global Export"
     },
     {
       title: "Secure Export Packaging",

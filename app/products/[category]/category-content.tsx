@@ -232,13 +232,13 @@ export default function CategoryContent({
             </p>
             <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#061D45]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0095A8]" /> Tested Before Dispatch
+                <ShieldCheck className="w-4 h-4 text-[#0095A8]" /> Pre-Dispatch Photo &amp; Part Verification
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-[#0095A8]" /> 24–48h Global Air Delivery
+                <Globe className="w-4 h-4 text-[#0095A8]" /> Worldwide Air Courier Support
               </span>
               <Link href="/contact" className="inline-flex items-center gap-1.5 text-[#0095A8] hover:underline">
-                <FileText className="w-4 h-4" /> Request Exact Part Quote &rarr;
+                <FileText className="w-4 h-4" /> Request Single or Bulk Quote &rarr;
               </Link>
             </div>
           </div>

@@ -59,11 +59,11 @@ const ProductSchema = new Schema({
   brandName: { type: String, index: true }, // Fallback for quick search & display
   condition: { 
     type: String, 
-    enum: ['refurbished-tested', 'brand-new-sealed', 'new-open-box', 'used-tested', 'reconditioned'], 
+    enum: ['new-unused', 'refurbished-tested', 'brand-new-sealed', 'new-open-box', 'used-tested', 'reconditioned'], 
     default: 'refurbished-tested' 
   },
-  testingStatus: { type: String, default: '100% Bench & I/O Tested' },
-  warranty: { type: String, default: '12 Months Technical Warranty' },
+  testingStatus: { type: String, default: '' },
+  warranty: { type: String, default: '' },
   originLocation: { type: String, default: 'Bhavnagar / Alang Stock Hub' },
   specifications: { type: Schema.Types.Mixed },
   keywords: [{ type: String }],
@@ -124,6 +124,10 @@ const preSaveProduct = function(this: any) {
       .replace(/[^\w ]+/g, '')
       .replace(/ +/g, '-');
   }
+  if (this.condition === 'new-unused') {
+    if (this.testingStatus === '100% Bench & I/O Tested') this.testingStatus = '';
+    if (this.warranty === '12 Months Technical Warranty') this.warranty = '';
+  }
 };
 
 ProductSchema.pre('save', preSaveProduct);
@@ -154,6 +158,10 @@ const preSaveBlog = function(this: any) {
       .trim()
       .replace(/[^\w ]+/g, '')
       .replace(/ +/g, '-');
+  }
+  if (this.condition === 'new-unused') {
+    if (this.testingStatus === '100% Bench & I/O Tested') this.testingStatus = '';
+    if (this.warranty === '12 Months Technical Warranty') this.warranty = '';
   }
 };
 
@@ -210,7 +218,7 @@ const StockRecordSchema = new Schema({
   quantity: { type: Number, default: 0, min: 0 },
   condition: {
     type: String,
-    enum: ['refurbished-tested', 'brand-new-sealed', 'new-open-box', 'used-tested', 'reconditioned'],
+    enum: ['new-unused', 'refurbished-tested', 'brand-new-sealed', 'new-open-box', 'used-tested', 'reconditioned'],
     default: 'refurbished-tested'
   },
   location: { type: String, trim: true },

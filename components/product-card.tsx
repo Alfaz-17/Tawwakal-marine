@@ -4,6 +4,7 @@ import Link from "next/link"
 import { CheckCircle2, ArrowRight } from "lucide-react"
 import { ProductImage } from "@/components/common/product-image"
 import { normalizeProductImageSrc } from "@/lib/product-image"
+import { formatProductCondition } from "@/lib/seo/product-seo"
 
 interface ProductCardProps {
   product: {
@@ -37,21 +38,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const brandName = product.brandName || product.brand?.name || ''
   const partNumber = product.partNumber || product.sku || product.modelNumber || ''
   const altText = `${product.title}${partNumber ? ` [${partNumber}]` : ''}${brandName ? ` - ${brandName}` : ''} | Tawwakal Marine`
-
-  const formatCondition = (cond?: string) => {
-    switch (cond) {
-      case 'brand-new-sealed':
-        return 'Brand New (Sealed)'
-      case 'new-open-box':
-        return 'New Surplus'
-      case 'used-tested':
-        return 'Tested & Working'
-      case 'reconditioned':
-        return 'Reconditioned'
-      default:
-        return 'Tested & Working'
-    }
-  }
 
   return (
     <Link 
@@ -94,7 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
           {/* Condition */}
           <div className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-500">
             <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-            <span className="truncate">{formatCondition(product.condition)}</span>
+            <span className="truncate">{formatProductCondition(product.condition)}</span>
           </div>
         </div>
 

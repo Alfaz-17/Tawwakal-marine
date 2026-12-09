@@ -6,6 +6,7 @@ import {
   buildProductFaqs,
   buildProductMetaDescription,
   buildProductSeoTitle,
+  formatProductCondition,
   isProductIndexable,
 } from '../lib/seo/product-seo.ts';
 import {
@@ -438,6 +439,24 @@ test('Product Validation: allows create with only Product Name and Category, mak
 
   const clearCategoryUpdate = validateAndNormalizeProductPayload({ category: '' }, 'update');
   assert.equal(clearCategoryUpdate.valid, false);
+});
+
+// 11. New / Unused Condition Truthfulness Tests
+test('Product SEO: formats new-unused cleanly without false tested/warranty claims', () => {
+  assert.equal(formatProductCondition('new-unused'), 'New / Unused');
+
+  const faqs = buildProductFaqs({
+    title: 'Kongsberg RCU-502 Remote Controller Unit (24 Pcs New / Unused)',
+    partNumber: 'RCU-502',
+    brandName: 'Kongsberg Maritime',
+    condition: 'new-unused',
+    testingStatus: '',
+    warranty: '',
+  });
+  const condFaq = faqs.find((f) => f.question.includes('condition'));
+  assert.ok(condFaq);
+  assert.ok(condFaq.answer.includes('New / Unused'));
+  assert.equal(/12 Months|Bench & I\/O Tested|factory-sealed/i.test(condFaq.answer.replace('not represented as refurbished, bench-tested, or factory-sealed', '')), false);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

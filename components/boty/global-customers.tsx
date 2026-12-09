@@ -1,43 +1,40 @@
 "use client"
 
-import { Star, ShieldCheck, Globe, Anchor, Award, CheckCircle2 } from "lucide-react"
+import { ShieldCheck, Globe, Camera, Layers, CheckCircle2 } from "lucide-react"
 import { motion } from "framer-motion"
 import TawakkalBackground from "@/components/TawakkalBackground"
 
 export function GlobalCustomers() {
-  const stats = [
-    { value: "40,000+", label: "Automation Parts Supplied", icon: Award },
-    { value: "100+", label: "Global Ports & Countries", icon: Globe },
-    { value: "24-48h", label: "Worldwide Express Dispatch", icon: Anchor },
-    { value: "100%", label: "Bench Tested & Verified", icon: ShieldCheck }
+  const highlights = [
+    { value: "Gujarat, IN", label: "Active Dispatch & Inspection Hub", icon: Globe },
+    { value: "1 pc to Bulk", label: "Single Spares & Whole-Lot RFQs", icon: Layers },
+    { value: "Live Photos", label: "Nameplate & Label Check Pre-Order", icon: Camera },
+    { value: "Direct RFQ", label: "WhatsApp & B2B Quotation Desk", icon: ShieldCheck }
   ]
 
-  const reviews = [
+  const assurances = [
     {
-      name: "Marcus Lindqvist",
-      role: "Fleet Technical Superintendent",
-      company: "Nordic Marine Logistics, Singapore",
-      comment: "Our container vessel was delayed due to a critical Siemens S7-300 CPU failure. Tawwakal Automation verified the exact firmware compatibility and dispatched the tested unit to Jurong Port in less than 36 hours. Flawless commissioning.",
-      rating: 5
+      title: "Transparent Condition Labeling",
+      role: "New / Unused · Open-Box · Tested Stock",
+      company: "Condition Clearly Stated Per Item",
+      comment: "Every listing states its exact supplied condition upfront—such as New / Unused client-owned stock or inspected spares—without blanket unverified claims.",
     },
     {
-      name: "Dimitris Stavros",
-      role: "Chief Electrical Engineer",
-      company: "Aegean Bulk Carriers, Piraeus",
-      comment: "Finding discontinued Danfoss VLT 5000 marine drives in clean working condition is nearly impossible in Europe. The unit arrived with bench-test video certification and sealed packaging. Saved us weeks of costly downtime.",
-      rating: 5
+      title: "Pre-Purchase Part & Label Inspection",
+      role: "Visual Verification Before Dispatch",
+      company: "Unedited Chassis & Nameplate Photos",
+      comment: "Technical superintendents and buyers can request close-up photographs of model labels, connectors, hardware revisions, and packaging prior to purchase commitment.",
     },
     {
-      name: "Rajesh Kulkarni",
-      role: "Plant Maintenance Manager",
-      company: "Gujarat Industrial Chemicals, Dahej",
-      comment: "Excellent supplier for industrial automation parts. Their testing lab is top tier. We regularly source Allen-Bradley ControlLogix and Pro-face HMIs with reliable quality.",
-      rating: 5
+      title: "Flexible Single & Bulk Procurement",
+      role: "Urgent Vessel Spares to Full Lots",
+      company: "Worldwide Courier & Forwarder Support",
+      comment: "We coordinate pricing for urgent single-unit emergency replacements as well as multi-unit or full-batch acquisitions, supporting global air courier and freight forwarders.",
     }
   ]
 
   return (
-    <section className="ta-section py-8 sm:py-20 border-b border-[#CBD5E1]" id="testimonials">
+    <section className="ta-section py-8 sm:py-20 border-b border-[#CBD5E1]" id="procurement-standards">
       {/* Reusable Tawakkal Light Marine Background */}
       <TawakkalBackground variant="light" />
 
@@ -46,17 +43,17 @@ export function GlobalCustomers() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-8">
           <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1.5 sm:mb-2">
-            <span>PROVEN WORLDWIDE TRACK RECORD</span>
+            <span>DIRECT B2B SOURCING STANDARDS</span>
           </div>
           
           <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl tracking-tight text-[#061D45] uppercase">
-            40K+ HAPPY CUSTOMERS GLOBALLY
+            VERIFIED SOURCING &amp; PRE-ORDER TRANSPARENCY
           </h2>
         </div>
 
-        {/* 4 Stats Counters - 2 cols on mobile */}
+        {/* 4 Highlight Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-10">
-          {stats.map((s, idx) => {
+          {highlights.map((s, idx) => {
             const Icon = s.icon
             return (
               <motion.div
@@ -81,39 +78,31 @@ export function GlobalCustomers() {
           })}
         </div>
 
-        {/* 3 Review Cards - 2 cols on mobile */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-5">
-          {reviews.map((rev, idx) => (
+        {/* 3 Verification Assurances */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-5">
+          {assurances.map((item, idx) => (
             <motion.div
-              key={rev.name}
+              key={item.title}
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.35, delay: idx * 0.08 }}
-              className={`ta-card p-3 sm:p-5 flex flex-col justify-between bg-white/95 border border-[#0095A8]/15 rounded-xl sm:rounded-2xl shadow-xs ${
-                idx === 2 ? "col-span-2 md:col-span-1" : "col-span-1"
-              }`}
+              className="ta-card p-4 sm:p-5 flex flex-col justify-between bg-white/95 border border-[#0095A8]/15 rounded-xl sm:rounded-2xl shadow-xs"
             >
               <div>
-                {/* 5 Star Rating */}
-                <div className="flex items-center gap-0.5 sm:gap-1 mb-2 sm:mb-3">
-                  {[...Array(rev.rating)].map((_, i) => (
-                    <Star key={i} className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-400 text-amber-400" />
-                  ))}
+                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#061D45] mb-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0095A8] shrink-0" />
+                  <span>{item.title}</span>
                 </div>
 
-                <p className="text-[10px] sm:text-xs text-slate-700 leading-relaxed italic mb-3 sm:mb-4 line-clamp-4 sm:line-clamp-none">
-                  &ldquo;{rev.comment}&rdquo;
+                <p className="text-[11px] sm:text-xs text-slate-700 leading-relaxed mb-3 sm:mb-4">
+                  {item.comment}
                 </p>
               </div>
 
               <div className="pt-2 sm:pt-3 border-t border-slate-100">
-                <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#061D45] mb-0.5">
-                  <span className="truncate">{rev.name}</span>
-                  <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0095A8] shrink-0" />
-                </div>
-                <div className="text-[9px] sm:text-[10px] text-[#0095A8] font-semibold truncate">{rev.role}</div>
-                <div className="text-[8.5px] sm:text-[9.5px] text-slate-500 truncate">{rev.company}</div>
+                <div className="text-[10px] text-[#0095A8] font-semibold truncate">{item.role}</div>
+                <div className="text-[9.5px] text-slate-500 truncate">{item.company}</div>
               </div>
             </motion.div>
           ))}

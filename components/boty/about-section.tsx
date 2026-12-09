@@ -12,7 +12,7 @@ export function AboutSection() {
     { label: "Spares Categories", value: "50+" },
     { label: "OEM Brands", value: "15+" },
     { label: "Global Ports", value: "80+" },
-    { label: "Express Dispatch", value: "24-48h" },
+    { label: "Supply Model", value: "Single & Bulk" },
   ]
 
   return (
@@ -85,7 +85,7 @@ export function AboutSection() {
             </p>
 
             <p className="text-[11px] sm:text-sm text-muted-foreground leading-relaxed">
-              We help vessel operators and factories avoid costly downtime. Every part is inspected, tested by technicians, and dispatched with fast worldwide delivery.
+              We help vessel operators and factories source critical replacement and surplus spares efficiently. Live photographs, nameplate checks, and clear condition details are provided ahead of worldwide dispatch.
             </p>
 
             {/* 4 Stats Grid - 2 cols on mobile */}

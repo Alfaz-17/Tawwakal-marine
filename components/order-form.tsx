@@ -10,6 +10,7 @@ interface OrderFormProps {
   productTitle: string
   partNumber?: string
   modelNumber?: string
+  defaultCondition?: string
   onClose?: () => void
 }
 
@@ -20,19 +21,36 @@ interface AttachmentItem {
   size?: number
 }
 
-export function OrderForm({ productId, productTitle, partNumber, modelNumber, onClose }: OrderFormProps) {
+export function OrderForm({
+  productId,
+  productTitle,
+  partNumber,
+  modelNumber,
+  defaultCondition,
+  onClose,
+}: OrderFormProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [uploadingAttachment, setUploadingAttachment] = useState(false)
-  const [success, setSuccess] = useState(false)
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null)
   const [error, setError] = useState("")
-  
+  const [purchaseType, setPurchaseType] = useState<"single" | "multi" | "bulk">("single")
+  const [requestPhotos, setRequestPhotos] = useState(true)
+
+  const initialCondition =
+    defaultCondition === "new-unused"
+      ? "new-unused"
+      : defaultCondition === "brand-new-sealed"
+        ? "brand-new-sealed"
+        : "any"
+
   const [formData, setFormData] = useState({
     customerName: "",
+    companyName: "",
     customerPhone: "",
     customerEmail: "",
     quantity: 1,
-    preferredCondition: "any",
+    preferredCondition: initialCondition,
     deliveryCountry: "",
     deliveryPort: "",
     requiredDate: "",
@@ -74,8 +92,24 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
     setError("")
 
     try {
-      await api.post("/orders", {
+      const noteParts: string[] = []
+      if (purchaseType === "bulk") {
+        noteParts.push("Purchase Type: Bulk / Full-Lot Enquiry")
+      } else if (purchaseType === "multi") {
+        noteParts.push("Purchase Type: Multiple Pieces")
+      } else {
+        noteParts.push("Purchase Type: Single Piece")
+      }
+      if (requestPhotos) {
+        noteParts.push("Requested: Actual chassis & label photos before PO")
+      }
+      if (formData.notes.trim()) {
+        noteParts.push(formData.notes.trim())
+      }
+
+      const res = await api.post("/orders", {
         customerName: formData.customerName.trim(),
+        companyName: formData.companyName.trim() || undefined,
         customerPhone: formData.customerPhone.trim(),
         customerEmail: formData.customerEmail.trim(),
         deliveryCountry: formData.deliveryCountry.trim() || undefined,
@@ -88,33 +122,50 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
           ...(partNumber ? { partNumber } : {}),
           ...(modelNumber ? { modelNumber } : {}),
           preferredCondition: formData.preferredCondition,
-          quantity: formData.quantity
+          quantity: Math.max(1, Number(formData.quantity) || 1)
         }],
-        notes: formData.notes.trim()
+        notes: noteParts.join(" | ")
       })
 
-      setSuccess(true)
-      setTimeout(() => {
-        setIsOpen(false)
-        setSuccess(false)
-        setAttachments([])
-        setFormData({
-          customerName: "",
-          customerPhone: "",
-          customerEmail: "",
-          quantity: 1,
-          preferredCondition: "any",
-          deliveryCountry: "",
-          deliveryPort: "",
-          requiredDate: "",
-          notes: ""
+      const refCode = res?.data?._id
+        ? `TWK-${String(res.data._id).slice(-6).toUpperCase()}`
+        : `TWK-${Date.now().toString(36).toUpperCase()}`
+      setSubmittedRef(refCode)
+
+      if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
+        (window as any).gtag("event", "rfq_submit", {
+          product_title: productTitle,
+          part_number: partNumber || modelNumber || "",
+          purchase_type: purchaseType,
+          quantity: Math.max(1, Number(formData.quantity) || 1),
         })
-      }, 2500)
+      }
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to submit quotation request. Please try again.")
     } finally {
       setLoading(false)
     }
+  }
+
+  const resetFormAndClose = () => {
+    setIsOpen(false)
+    setSubmittedRef(null)
+    setAttachments([])
+    setPurchaseType("single")
+    setRequestPhotos(true)
+    setFormData({
+      customerName: "",
+      companyName: "",
+      customerPhone: "",
+      customerEmail: "",
+      quantity: 1,
+      preferredCondition: initialCondition,
+      deliveryCountry: "",
+      deliveryPort: "",
+      requiredDate: "",
+      notes: ""
+    })
+    onClose?.()
   }
 
   return (
@@ -124,7 +175,7 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
         className="w-full py-4 bg-primary hover:bg-accent text-white font-semibold uppercase tracking-wider text-xs transition-all duration-300 flex items-center justify-center gap-2 rounded-full shadow-md hover:shadow-lg"
       >
         <FileText className="w-4 h-4" />
-        Request a Quote for this Item
+        Request Current Price &amp; Photos (Single / Bulk)
       </button>
 
       <AnimatePresence>
@@ -151,17 +202,39 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
                 <X className="w-5 h-5" />
               </button>
 
-              {success ? (
-                <div className="text-center py-8">
-                  <div className="w-14 h-14 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto mb-4">
+              {submittedRef ? (
+                <div className="text-center py-6 space-y-4">
+                  <div className="w-14 h-14 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto">
                     <Check className="w-7 h-7" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#0B153B] mb-2 uppercase tracking-wide">
-                    Quotation Request Received
-                  </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Our team will review your requirement for <strong>{productTitle}</strong> and follow up with commercial terms.
-                  </p>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-accent mb-1">
+                      Ref: {submittedRef}
+                    </p>
+                    <h3 className="text-lg font-bold text-[#0B153B] mb-2 uppercase tracking-wide">
+                      Quotation Request Received
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Our sales desk is verifying current pricing{requestPhotos ? ", label close-up photos," : ""} and dispatch options for <strong>{productTitle}</strong> ({formData.quantity} pcs).
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2 pt-2">
+                    <a
+                      href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, following up on RFQ ${submittedRef} for ${productTitle} (${formData.quantity} pcs, ${purchaseType}).`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-2.5 rounded-lg bg-[#25D366] text-white font-bold uppercase tracking-wider text-xs"
+                    >
+                      Fast-Track on WhatsApp ({submittedRef})
+                    </a>
+                    <button
+                      type="button"
+                      onClick={resetFormAndClose}
+                      className="w-full py-2 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-muted/40"
+                    >
+                      Done &amp; Close
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <>
@@ -182,18 +255,32 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
                   )}
 
                   <form onSubmit={handleSubmit} className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                        Contact / Company Name *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.customerName}
-                        onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                        className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                        placeholder="e.g. Acme Marine Services"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                          Your Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={formData.customerName}
+                          onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
+                          placeholder="e.g. Rajesh Patel"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                          Company / Vessel Name
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.companyName}
+                          onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
+                          placeholder="e.g. Nordic Marine Ltd"
+                        />
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -224,26 +311,71 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
                       </div>
                     </div>
 
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                        Enquiry Type (Single vs Bulk)
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5 mb-3">
+                        {(
+                          [
+                            { id: "single", label: "Single Piece" },
+                            { id: "multi", label: "Multiple Pcs" },
+                            { id: "bulk", label: "Bulk / Full Lot" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setPurchaseType(opt.id)
+                              if (opt.id === "single") {
+                                setFormData((prev) => ({ ...prev, quantity: 1 }))
+                              } else if (opt.id === "multi" && formData.quantity < 2) {
+                                setFormData((prev) => ({ ...prev, quantity: 2 }))
+                              } else if (opt.id === "bulk" && formData.quantity < 5) {
+                                setFormData((prev) => ({ ...prev, quantity: 10 }))
+                              }
+                            }}
+                            className={`py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider rounded border transition-colors ${
+                              purchaseType === opt.id
+                                ? "bg-[#061D45] text-white border-[#061D45]"
+                                : "bg-[#F4F7FA] text-[#0B153B] border-border hover:border-accent"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
                           Required Quantity
                         </label>
-                        <div className="flex items-center border border-border rounded overflow-hidden">
+                        <div className="flex items-center border border-border rounded overflow-hidden bg-white">
                           <button
                             type="button"
-                            onClick={() => setFormData({ ...formData, quantity: Math.max(1, formData.quantity - 1) })}
-                            className="w-9 h-8 flex items-center justify-center text-primary bg-[#F4F7FA] hover:bg-muted text-base font-bold"
+                            onClick={() => setFormData({ ...formData, quantity: Math.max(1, Number(formData.quantity || 1) - 1) })}
+                            className="w-9 h-8 flex items-center justify-center text-primary bg-[#F4F7FA] hover:bg-muted text-base font-bold shrink-0"
                           >
                             −
                           </button>
-                          <span className="flex-1 text-center text-xs font-bold text-primary">
-                            {formData.quantity} unit(s)
-                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            value={formData.quantity}
+                            onChange={(e) => {
+                              const parsed = parseInt(e.target.value, 10)
+                              setFormData({ ...formData, quantity: Number.isFinite(parsed) && parsed > 0 ? parsed : 1 })
+                            }}
+                            aria-label="Required quantity"
+                            className="w-full h-8 text-center text-xs font-bold text-primary focus:outline-none [appearance:textfield]"
+                          />
                           <button
                             type="button"
-                            onClick={() => setFormData({ ...formData, quantity: formData.quantity + 1 })}
-                            className="w-9 h-8 flex items-center justify-center text-primary bg-[#F4F7FA] hover:bg-muted text-base font-bold"
+                            onClick={() => setFormData({ ...formData, quantity: Number(formData.quantity || 1) + 1 })}
+                            className="w-9 h-8 flex items-center justify-center text-primary bg-[#F4F7FA] hover:bg-muted text-base font-bold shrink-0"
                           >
                             +
                           </button>
@@ -259,6 +391,7 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
                           onChange={(e) => setFormData({ ...formData, preferredCondition: e.target.value })}
                           className="w-full px-3 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded font-medium"
                         >
+                          <option value="new-unused">New / Unused</option>
                           <option value="any">Any Verified Condition</option>
                           <option value="brand-new-sealed">Brand New (Sealed)</option>
                           <option value="new-open-box">New Surplus / Open Box</option>
@@ -356,16 +489,26 @@ export function OrderForm({ productId, productTitle, partNumber, modelNumber, on
                       </div>
                     )}
 
+                    <label className="flex items-center gap-2 text-[11px] text-[#0B153B] font-medium cursor-pointer pt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={requestPhotos}
+                        onChange={(e) => setRequestPhotos(e.target.checked)}
+                        className="w-3.5 h-3.5 accent-accent"
+                      />
+                      <span>Send live unit &amp; nameplate photos before order confirmation</span>
+                    </label>
+
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                        Requirement Details / Vessel Notes
+                        Requirement Details / Revision Notes
                       </label>
                       <textarea
                         value={formData.notes}
                         onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                         className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded resize-none"
                         rows={2}
-                        placeholder="Mention serial numbers, voltage, vessel name/IMO, or special shipping instructions..."
+                        placeholder="Mention required revision, bulk target offer, vessel name, or shipping instructions..."
                       />
                     </div>
 

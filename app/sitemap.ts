@@ -5,17 +5,18 @@ import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://tawwakalautomation.com'
+  const staticLastModified = new Date('2026-12-09T00:00:00.000Z')
   
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
-    { url: `${baseUrl}/products`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.95 },
-    { url: `${baseUrl}/brands`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${baseUrl}/services`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/privacy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.5 },
-    { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.5 },
+    { url: baseUrl, lastModified: staticLastModified, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/products`, lastModified: staticLastModified, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${baseUrl}/brands`, lastModified: staticLastModified, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${baseUrl}/about`, lastModified: staticLastModified, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${baseUrl}/contact`, lastModified: staticLastModified, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${baseUrl}/services`, lastModified: staticLastModified, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${baseUrl}/blog`, lastModified: staticLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/privacy`, lastModified: staticLastModified, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${baseUrl}/terms`, lastModified: staticLastModified, changeFrequency: 'yearly', priority: 0.5 },
   ]
 
   try {

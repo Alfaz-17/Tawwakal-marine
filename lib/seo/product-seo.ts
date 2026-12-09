@@ -6,6 +6,8 @@ export const PUBLISHED_PRODUCT_FILTER = {
 
 export function formatProductCondition(condition?: string): string {
   switch (condition) {
+    case 'new-unused':
+      return 'New / Unused';
     case 'new':
     case 'brand-new-sealed':
       return 'Brand New (Sealed)';
@@ -167,12 +169,15 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
 
   faqs.push({
     question: `What condition and inspection information applies to ${identifier}?`,
-    answer: `${conditionParts.join('. ')}. Full technical confirmation and unit photographs can be provided alongside your quotation.`,
+    answer:
+      product.condition === 'new-unused'
+        ? `${conditionParts.join('. ')}. This batch is supplied as New / Unused client-owned stock (not represented as refurbished, bench-tested, or factory-sealed). Unedited chassis and nameplate photos are available upon enquiry prior to order confirmation.`
+        : `${conditionParts.join('. ')}. Full technical confirmation and unit photographs can be provided alongside your quotation.`,
   });
 
   faqs.push({
-    question: `How can I request availability and pricing for ${identifier}?`,
-    answer: `Use the Request Quotation form on this page with your required quantity and delivery port, or contact our team directly at sales@tawwakalautomation.com or +91 6356547827 for commercial terms and dispatch lead time.`,
+    question: `Can I order individual pieces or bulk quantities of ${identifier}?`,
+    answer: `Both single-piece spares and multi-unit or bulk lot enquiries are supported. Submit your required quantity and delivery port in the quotation form on this page, or contact sales@tawwakalautomation.com / +91 6356547827 for current pricing and dispatch lead time.`,
   });
 
   return faqs;

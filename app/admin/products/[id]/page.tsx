@@ -104,8 +104,8 @@ export default function AdminProductEditPage() {
           imageRightsConfirmed: Boolean(prod.imageRightsConfirmed),
           metaTitle: prod.metaTitle || '',
           metaDescription: prod.metaDescription || '',
-          testingStatus: prod.testingStatus || '100% Bench & I/O Tested with Video Verification',
-          warranty: prod.warranty || '12 Months Technical Warranty',
+          testingStatus: prod.testingStatus ?? (prod.condition === 'new-unused' ? '' : '100% Bench & I/O Tested with Video Verification'),
+          warranty: prod.warranty ?? (prod.condition === 'new-unused' ? '' : '12 Months Technical Warranty'),
           originLocation: prod.originLocation || 'Bhavnagar / Alang Stock Hub',
           featured: prod.featured || false
         });
@@ -131,6 +131,19 @@ export default function AdminProductEditPage() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
+    if (name === 'condition') {
+      setFormData(prev => ({
+        ...prev,
+        condition: value,
+        ...(value === 'new-unused'
+          ? {
+              testingStatus: prev.testingStatus.includes('100% Bench') ? '' : prev.testingStatus,
+              warranty: prev.warranty.includes('12 Months Technical Warranty') ? '' : prev.warranty,
+            }
+          : {}),
+      }));
+      return;
+    }
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
@@ -484,6 +497,7 @@ export default function AdminProductEditPage() {
                     value={formData.condition}
                     onChange={handleChange}
                   >
+                    <option value="new-unused">New / Unused</option>
                     <option value="refurbished-tested">100% Bench &amp; I/O Tested (Refurbished)</option>
                     <option value="brand-new-sealed">Brand New Factory Sealed</option>
                     <option value="new-open-box">New Surplus / Open Box</option>

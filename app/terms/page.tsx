@@ -41,10 +41,10 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">
-                2. Bench Testing &amp; Quality Guarantee
+                2. Inspection, Testing &amp; Condition Disclosure
               </h2>
               <p>
-                Every module, PLC rack, drive inverter, and sensor undergoes rigorous simulation testing on specialized test benches prior to release. Live video simulation proof and high-resolution inspection photos are provided to the buyer before final dispatch.
+                Applicable equipment stocked in-house for bench verification is checked prior to release. Where inventory is explicitly listed as <strong>New / Unused (Client-Owned / Surplus Stock)</strong>, items are offered strictly in New / Unused condition with unedited unit and label photographs shared upon enquiry prior to order confirmation, and are not claimed to be bench-tested, refurbished, factory-sealed, or certified unless explicitly documented in writing.
               </p>
             </section>
 
@@ -53,9 +53,10 @@ export default function TermsPage() {
                 3. Technical Warranty Policy
               </h2>
               <ul className="list-disc pl-5 mt-2 space-y-1 text-slate-600">
-                <li><strong className="text-slate-800">Refurbished &amp; Surplus Tested Equipment:</strong> Covered by our 12-Month Technical Replacement / Repair Warranty.</li>
-                <li><strong className="text-slate-800">Brand New Sealed Equipment:</strong> Covered by standard factory specifications and original manufacturer seal integrity.</li>
-                <li>Warranty covers functional electronic defects under normal operating conditions. Damage caused by improper vessel power surges, incorrect wiring, or moisture ingress is excluded.</li>
+                <li><strong className="text-slate-800">Tawwakal Tested / Refurbished Stock (Where Applicable):</strong> Covered only when a warranty term is explicitly stated on the formal quotation and product listing.</li>
+                <li><strong className="text-slate-800">New / Unused Surplus &amp; Client-Owned Stock:</strong> Supplied strictly as New / Unused as inspected per pre-order photographs; any warranty, return, or commercial inspection terms are confirmed in writing on your quotation.</li>
+                <li><strong className="text-slate-800">Brand New Sealed Equipment:</strong> Covered by standard factory specifications where original OEM seal integrity is explicitly stated.</li>
+                <li>Exclusions apply to damage caused by improper vessel power surges, incorrect wiring, or moisture ingress.</li>
               </ul>
             </section>
 

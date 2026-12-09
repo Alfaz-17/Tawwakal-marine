@@ -102,9 +102,39 @@ export function Header() {
       image: "/categories/power-supply.webp",
       desc: "24V DC DIN-rail supplies & safety relays" 
     },
+    { 
+      name: "MTL Intrinsic Safety Modules", 
+      href: "/products/mtl-intrinsic-safety-modules", 
+      image: "/categories/amplifier.webp",
+      desc: "Intrinsic safety isolators & barriers (New / Unused bulk & spares)" 
+    },
+    { 
+      name: "Industrial & Marine Switches", 
+      href: "/products/network-switches", 
+      image: "/categories/switch.webp",
+      desc: "HP A3600 & enterprise automation Ethernet switches" 
+    },
+    { 
+      name: "Electronic PCB Boards", 
+      href: "/products/pcb-boards", 
+      image: "/categories/pcb.webp",
+      desc: "Marine & industrial electronic circuit boards (bulk & spares)" 
+    },
   ]
 
   const marineAutomationDropdown = [
+    { 
+      name: "Kongsberg Marine Automation", 
+      href: "/products/kongsberg-marine-automation", 
+      image: "/categories/control-unit.webp",
+      desc: "RCU-502, RTB-420, RDIOR-420, RMP-420, RHUB-200-5, RSER-200 & keyboards" 
+    },
+    { 
+      name: "Watch Cabin Unit Displays", 
+      href: "/products/watch-cabin-units", 
+      image: "/categories/alarm.webp",
+      desc: "Marine watch cabin alarm display units (single & lot)" 
+    },
     { 
       name: "Engine Room Controls & AMS", 
       href: "/products/engine-room-controls", 

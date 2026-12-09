@@ -107,6 +107,17 @@ export default function AdminProductFormPage() {
         category: value,
         coreCategory: selectedCat?.coreCategory || prev.coreCategory
       }));
+    } else if (name === 'condition') {
+      setFormData(prev => ({
+        ...prev,
+        condition: value,
+        ...(value === 'new-unused'
+          ? {
+              testingStatus: prev.testingStatus.includes('100% Bench') ? '' : prev.testingStatus,
+              warranty: prev.warranty.includes('12 Months Technical Warranty') ? '' : prev.warranty,
+            }
+          : {}),
+      }));
     } else {
       setFormData(prev => ({
         ...prev,
@@ -584,6 +595,7 @@ export default function AdminProductFormPage() {
                       value={formData.condition}
                       onChange={handleChange}
                     >
+                      <option value="new-unused">New / Unused</option>
                       <option value="refurbished-tested">100% Bench &amp; I/O Tested (Refurbished)</option>
                       <option value="brand-new-sealed">Brand New Factory Sealed</option>
                       <option value="new-open-box">New Surplus / Open Box</option>

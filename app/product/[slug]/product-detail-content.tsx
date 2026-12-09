@@ -311,9 +311,14 @@ export default function ProductDetailContent({
               {/* Quick Action Buttons: WhatsApp, Direct Call & Datasheet */}
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
                 <a
-                  href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, I need a quotation and availability check for: ${product.title} (Part No: ${primaryPartNumber || product.modelNumber || slug}). Please share pricing and delivery timeline.`)}`}
+                  href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, I need current pricing, label photos, and availability for: ${product.title} (${primaryPartNumber || product.modelNumber || slug}) — please quote for single-piece and bulk availability.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+                      (window as any).gtag('event', 'whatsapp_click', { product_slug: slug, product_title: product.title })
+                    }
+                  }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
                 >
                   <MessageCircle className="w-4 h-4 fill-white" />
@@ -322,6 +327,11 @@ export default function ProductDetailContent({
 
                 <a
                   href="tel:+916356547827"
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+                      (window as any).gtag('event', 'phone_click', { product_slug: slug })
+                    }
+                  }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#061D45] hover:bg-[#0095A8] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:-translate-y-0.5"
                 >
                   <Phone className="w-4 h-4" />
@@ -368,6 +378,7 @@ export default function ProductDetailContent({
                 productTitle={product.title}
                 partNumber={primaryPartNumber || undefined}
                 modelNumber={product.modelNumber || undefined}
+                defaultCondition={product.condition}
               />
             </section>
 

@@ -48,7 +48,7 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
   );
 
   const resolvedItemCondition =
-    product.condition === 'new' || product.condition === 'brand-new-sealed' || product.condition === 'new-open-box'
+    product.condition === 'new-unused' || product.condition === 'new' || product.condition === 'brand-new-sealed' || product.condition === 'new-open-box'
       ? 'https://schema.org/NewCondition'
       : product.condition === 'refurbished' || product.condition === 'refurbished-tested' || product.condition === 'reconditioned'
         ? 'https://schema.org/RefurbishedCondition'
@@ -99,7 +99,6 @@ export default function ProductStructuredData({ product, slug }: ProductStructur
     ...(partNumber ? { mpn: partNumber } : {}),
     ...(product.modelNumber ? { model: product.modelNumber } : {}),
     category: categoryName,
-    itemCondition: resolvedItemCondition,
     url: canonicalUrl,
     ...(additionalProperty.length > 0 ? { additionalProperty } : {}),
   };
