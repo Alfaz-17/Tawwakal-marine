@@ -22,7 +22,16 @@ export default function StructuredData() {
       "height": 512
     },
     "image": "https://tawwakalautomation.com/og-image.png",
-    "description": "Global stockist and exporter of marine and industrial automation equipment, PLCs, HMIs, VFD drives, navigation electronics, and genuine surplus spare parts.",
+    "description": "Global marine and industrial automation stockist and supplier in Gujarat, India supplying PLCs, HMIs, VFD drives, Kongsberg marine automation spares, intrinsic safety modules, network switches, and navigation electronics.",
+    "knowsAbout": [
+      "Marine Automation Spare Parts",
+      "Industrial Automation Hardware",
+      "Kongsberg Marine Automation Modules",
+      "PLC Systems and I/O Racks",
+      "VFD Drives and HMI Panels",
+      "Intrinsic Safety Isolators and Barriers",
+      "Ship Spare Parts Supply"
+    ],
     "email": "sales@tawwakalautomation.com",
     "telephone": "+916356547827",
     "sameAs": [

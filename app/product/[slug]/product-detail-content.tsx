@@ -242,13 +242,13 @@ export default function ProductDetailContent({
               </div>
             )}
 
-            {/* Quick Sourcing Assurance */}
+            {/* Quick Stockist Assurance */}
             <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0] text-xs text-muted-foreground flex items-center justify-between gap-4">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#008C95] shrink-0" />
-                Technical specification verification prior to dispatch
+                Direct stockist part-number &amp; live nameplate photo verification
               </span>
-              <span className="font-bold text-[#0B153B] uppercase text-[11px] shrink-0">B2B Supply</span>
+              <span className="font-bold text-[#0B153B] uppercase text-[11px] shrink-0">Stockist Direct</span>
             </div>
           </div>
 

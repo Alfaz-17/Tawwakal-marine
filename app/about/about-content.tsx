@@ -46,7 +46,7 @@ export default function AboutContent() {
               ABOUT US
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Marine &amp; Industrial Equipment Supplier supporting business-critical operations with equipment, spare parts, and automation products.
+              Marine &amp; Industrial Automation Stockist and Supplier supporting vessel operators and factories with spare parts, control modules, and fleet automation hardware.
             </p>
           </motion.div>
         </div>
@@ -71,7 +71,7 @@ export default function AboutContent() {
             </h2>
             
             <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">
-              Tawwakal Automation operates as a dedicated B2B supplier of marine equipment, ship spare parts, and industrial automation components. We support shipping companies, engineering businesses, industrial facilities, maintenance teams, and procurement professionals who require reliable equipment options and dependable requirement handling.
+              Tawwakal Marine &amp; Automation operates as a dedicated B2B stockist and supplier of marine equipment, ship spare parts, and industrial automation components. We support shipping companies, ship managers, engineering businesses, industrial facilities, and marine traders with both single-piece emergency spares and bulk stock lots.
             </p>
 
             <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">
@@ -84,7 +84,7 @@ export default function AboutContent() {
                 "Industrial automation systems, PLCs, HMIs, and telemetry boards",
                 "Process pumps, high-pressure valves, and industrial electric motors",
                 "Electrical switchgear, contactors, relays, and circuit breakers",
-                "Requirement-based sourcing assistance for discontinued and legacy components"
+                "Direct stockist availability for discontinued, New / Unused, and legacy components"
               ].map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2.5 text-xs text-foreground/85 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />

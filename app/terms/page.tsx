@@ -43,8 +43,8 @@ export default function TermsPage() {
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">
                 2. Inspection, Testing &amp; Condition Disclosure
               </h2>
-              <p>
-                Applicable equipment stocked in-house for bench verification is checked prior to release. Where inventory is explicitly listed as <strong>New / Unused (Client-Owned / Surplus Stock)</strong>, items are offered strictly in New / Unused condition with unedited unit and label photographs shared upon enquiry prior to order confirmation, and are not claimed to be bench-tested, refurbished, factory-sealed, or certified unless explicitly documented in writing.
+                <p>
+                Applicable equipment stocked in-house for bench verification is checked prior to release. Where inventory is explicitly listed as <strong>New / Unused Stockist Inventory</strong>, items are offered strictly in New / Unused condition with unedited unit and label photographs shared upon enquiry prior to order confirmation, and are not claimed to be bench-tested, refurbished, factory-sealed, or certified unless explicitly documented in writing.
               </p>
             </section>
 
@@ -54,7 +54,7 @@ export default function TermsPage() {
               </h2>
               <ul className="list-disc pl-5 mt-2 space-y-1 text-slate-600">
                 <li><strong className="text-slate-800">Tawwakal Tested / Refurbished Stock (Where Applicable):</strong> Covered only when a warranty term is explicitly stated on the formal quotation and product listing.</li>
-                <li><strong className="text-slate-800">New / Unused Surplus &amp; Client-Owned Stock:</strong> Supplied strictly as New / Unused as inspected per pre-order photographs; any warranty, return, or commercial inspection terms are confirmed in writing on your quotation.</li>
+                <li><strong className="text-slate-800">New / Unused Stockist Inventory:</strong> Supplied strictly in New / Unused condition with pre-order nameplate and visual photo verification; any warranty, return, or inspection terms are confirmed in writing on your quotation.</li>
                 <li><strong className="text-slate-800">Brand New Sealed Equipment:</strong> Covered by standard factory specifications where original OEM seal integrity is explicitly stated.</li>
                 <li>Exclusions apply to damage caused by improper vessel power surges, incorrect wiring, or moisture ingress.</li>
               </ul>

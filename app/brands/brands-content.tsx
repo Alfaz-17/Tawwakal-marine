@@ -48,7 +48,7 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
             SUPPORTED EQUIPMENT BRANDS
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            We handle parts identification, specification review, and sourcing for leading marine and industrial automation manufacturers.
+            As a specialized marine and industrial automation stockist and supplier, we supply replacement and surplus spares across major OEM platforms.
           </p>
         </div>
       </div>
@@ -67,7 +67,7 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
             Manufacturers &amp; OEM Platforms
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Browse brands handled within our supply and sourcing scope. Select a brand to explore compatible spare parts or submit your part number directly.
+            Browse automation brands held and supplied by Tawwakal Marine &amp; Automation. Select a manufacturer to view stocked spare parts or submit your part number for immediate verification.
           </p>
         </div>
         
@@ -120,10 +120,10 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h3 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-1.5">
-              Need Sourcing for Another Manufacturer?
+              Need Another Automation Brand From Our Stock?
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-3">
-              Our sourcing network handles components across a broad range of legacy and active OEMs. If your required equipment manufacturer is not listed, send us your equipment data plate or part numbers.
+              We regularly carry unlisted legacy and active OEM automation hardware in our warehouse. Send us your part numbers or nameplate details to check live stockist availability.
             </p>
             <Link
               href="/contact"

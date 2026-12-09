@@ -456,7 +456,7 @@ test('Product SEO: formats new-unused cleanly without false tested/warranty clai
   const condFaq = faqs.find((f) => f.question.includes('condition'));
   assert.ok(condFaq);
   assert.ok(condFaq.answer.includes('New / Unused'));
-  assert.equal(/12 Months|Bench & I\/O Tested|factory-sealed/i.test(condFaq.answer.replace('not represented as refurbished, bench-tested, or factory-sealed', '')), false);
+  assert.equal(/12 Months|Bench & I\/O Tested|factory-sealed/i.test(condFaq.answer.replace(/not represented as refurbished, bench-tested, or factory-sealed/i, '')), false);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

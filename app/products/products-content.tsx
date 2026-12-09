@@ -155,7 +155,7 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
-            <span>Supply Inventory &amp; Sourcing</span>
+            <span>Stockist Inventory &amp; Part Numbers</span>
           </div>
           <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
             {pageHeading}
@@ -319,14 +319,14 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
           <div className="text-center py-24 border border-dashed border-border rounded bg-white p-8">
             <h3 className="text-base font-bold text-[#0B153B] uppercase mb-2">No Matching Products Found</h3>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-6">
-              If the item or spare part you are seeking is not currently in the catalog, submit your part number directly. We handle custom sourcing.
+              If your required part number is not visible in the online catalog yet, contact our sales desk directly to check unlisted warehouse stock.
             </p>
             <Link
               href={searchTerm ? `/contact?partNumber=${encodeURIComponent(searchTerm)}` : "/contact"}
               className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white text-xs font-bold uppercase tracking-wider rounded"
             >
               <FileText className="w-4 h-4" />
-              <span>Submit Sourcing Requirement</span>
+              <span>Submit Part Enquiry</span>
             </Link>
           </div>
         )}
@@ -425,9 +425,9 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 mt-24 pt-12 border-t border-border">
         <div className="grid md:grid-cols-2 gap-8">
           <div className="p-6 bg-white rounded border border-border">
-            <h3 className="text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">Technical Sourcing Support</h3>
+            <h3 className="text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">Direct Stockist Verification</h3>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              When sourcing marine and industrial components, specification accuracy matters. Tawwakal Automation helps procurement teams verify part numbers, manufacturer model codes, and compatibility before shipping.
+              Every industrial and marine automation module is matched by part number, nameplate photo, and condition disclosure prior to quotation and dispatch from Gujarat, India.
             </p>
           </div>
           <div className="p-6 bg-[#0B153B] text-white rounded">

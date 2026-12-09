@@ -13,7 +13,7 @@ export function CoreServices() {
       subtitle: "Vessel Propulsion, Navigation & Cargo Systems",
       icon: Anchor,
       image: "/real-marine-ecr.webp",
-      description: "Complete sourcing and hardware supply for ship bridge navigation consoles, propulsion governors, oil mist detection, boiler controls, and ballast tank management.",
+      description: "Direct stockist hardware supply for ship bridge consoles, Kongsberg control modules, propulsion governors, oil mist detection, and engine room spares.",
       features: [
         "Main & Aux Engine Governors",
         "Oil Mist Detectors (Graviner Mk5/6)",

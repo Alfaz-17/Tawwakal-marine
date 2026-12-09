@@ -16,8 +16,8 @@ export function GlobalCustomers() {
     {
       title: "Transparent Condition Labeling",
       role: "New / Unused · Open-Box · Tested Stock",
-      company: "Condition Clearly Stated Per Item",
-      comment: "Every listing states its exact supplied condition upfront—such as New / Unused client-owned stock or inspected spares—without blanket unverified claims.",
+      company: "Condition Clearly Stated Per Listing",
+      comment: "Every listing states its exact supplied condition upfront—including New / Unused stockist inventory and inspected spares—without blanket unverified claims.",
     },
     {
       title: "Pre-Purchase Part & Label Inspection",
@@ -43,11 +43,11 @@ export function GlobalCustomers() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-8">
           <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1.5 sm:mb-2">
-            <span>DIRECT B2B SOURCING STANDARDS</span>
+            <span>DIRECT STOCKIST &amp; SUPPLIER STANDARDS</span>
           </div>
           
           <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl tracking-tight text-[#061D45] uppercase">
-            VERIFIED SOURCING &amp; PRE-ORDER TRANSPARENCY
+            STOCKIST VERIFICATION &amp; PRE-ORDER TRANSPARENCY
           </h2>
         </div>
 

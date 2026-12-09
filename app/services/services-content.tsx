@@ -26,10 +26,10 @@ export default function ServicesContent() {
       features: ["PLC Processors & I/O Modules", "Operator Interface Panels (HMI)", "Industrial VFDs & Servo Drives", "Temperature & Pressure Transmitters"]
     },
     {
-      title: "Product Sourcing Assistance",
-      description: "Assisting technical buyers and superintendents in locating hard-to-find, discontinued, or legacy model parts across global procurement networks.",
+      title: "Stockist & Obsolete Part Matching",
+      description: "Checking in-stock and legacy replacement hardware against vessel requisitions, BOM lists, and controller nameplates for fast dispatch.",
       icon: Search,
-      features: ["Obsolete Part Matching", "Nameplate & Serial Identification", "Alternative Sourcing Options", "BOM & Requisition Reviews"]
+      features: ["Obsolete Part Matching", "Nameplate & Serial Verification", "Single & Bulk Lot Supply", "BOM & Requisition Reviews"]
     },
     {
       title: "Electrical & Mechanical Components",
@@ -61,7 +61,7 @@ export default function ServicesContent() {
               OUR SERVICES &amp; CAPABILITIES
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Tawwakal Automation supports marine and industrial businesses with targeted equipment supply, requirement-based sourcing, and specification reviews.
+              Tawwakal Marine &amp; Automation is an industrial and marine automation stockist and supplier supporting commercial vessels, factories, and traders with direct stock, nameplate verification, and worldwide dispatch.
             </p>
           </motion.div>
         </div>

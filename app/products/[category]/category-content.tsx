@@ -222,13 +222,13 @@ export default function CategoryContent({
           <div className="max-w-4xl">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
               <ShieldCheck className="w-4 h-4 text-[#0095A8]" />
-              <span>B2B EQUIPMENT SOURCING</span>
+              <span>AUTOMATION STOCKIST &amp; SUPPLIER</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-[#061D45] uppercase tracking-tight mb-3">
-              Genuine {categoryName} Spares — Worldwide Supply
+              {categoryName} Stockist — Single &amp; Bulk Worldwide Supply
             </h2>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed mb-4">
-              <strong>Tawwakal Marine &amp; Automation</strong> supplies genuine <strong>{categoryName}</strong> spare parts for vessels, ship managers, and industrial plants worldwide, including obsolete and discontinued OEM series.
+              <strong>Tawwakal Marine &amp; Automation</strong> stocks and supplies <strong>{categoryName}</strong> automation and ship spare parts for vessels, ship managers, and industrial plants worldwide, supporting urgent single-unit orders and bulk stock acquisition.
             </p>
             <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#061D45]">
               <span className="inline-flex items-center gap-1.5">

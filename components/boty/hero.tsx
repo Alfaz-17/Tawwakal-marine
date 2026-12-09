@@ -52,7 +52,7 @@ export function Hero() {
 
           {/* Supporting Paragraph */}
           <p className="text-[11px] sm:text-[13px] text-[#202A3A] max-w-lg leading-relaxed mb-3.5 sm:mb-5 font-medium line-clamp-2 sm:line-clamp-none">
-            Tawwakal Marine supplies reliable marine equipment, ship spare parts, and industrial automation parts with fast worldwide delivery.
+            Tawwakal Marine &amp; Automation is a direct stockist and supplier of marine automation equipment, ship spare parts, and industrial automation hardware with worldwide dispatch.
           </p>
 
           {/* Action Buttons - Compact 2-button row on mobile */}
@@ -84,10 +84,10 @@ export function Hero() {
               </div>
               <div>
                 <div className="text-[8.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#0B153B]">
-                  DISPATCH
+                  INVENTORY
                 </div>
                 <div className="text-[7.5px] sm:text-[9px] font-semibold text-muted-foreground uppercase leading-tight">
-                  24–48 HOURS
+                  SINGLE &amp; BULK
                 </div>
               </div>
             </div>
@@ -99,10 +99,10 @@ export function Hero() {
               </div>
               <div>
                 <div className="text-[8.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#0B153B]">
-                  QUALITY
+                  VERIFICATION
                 </div>
                 <div className="text-[7.5px] sm:text-[9px] font-semibold text-muted-foreground uppercase leading-tight">
-                  TESTED SPARES
+                  LIVE LABEL PHOTOS
                 </div>
               </div>
             </div>

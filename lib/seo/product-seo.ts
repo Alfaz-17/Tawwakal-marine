@@ -171,7 +171,7 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
     question: `What condition and inspection information applies to ${identifier}?`,
     answer:
       product.condition === 'new-unused'
-        ? `${conditionParts.join('. ')}. This batch is supplied as New / Unused client-owned stock (not represented as refurbished, bench-tested, or factory-sealed). Unedited chassis and nameplate photos are available upon enquiry prior to order confirmation.`
+        ? `${conditionParts.join('. ')}. Supplied in New / Unused condition by Tawwakal Marine & Automation (marine and industrial automation stockist and supplier). Not represented as refurbished, bench-tested, or factory-sealed unless explicitly documented on your quote. Unedited chassis and nameplate photos are available upon enquiry prior to order confirmation.`
         : `${conditionParts.join('. ')}. Full technical confirmation and unit photographs can be provided alongside your quotation.`,
   });
 
