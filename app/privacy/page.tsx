@@ -39,7 +39,7 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc pl-5 mt-2 space-y-1 text-slate-600">
                 <li>Contact person name, official company name, and vessel / facility identification.</li>
-                <li>Corporate email address and direct telephone / WhatsApp numbers.</li>
+                <li>Corporate email address and direct business telephone numbers.</li>
                 <li>Manufacturer part numbers, required technical specifications, and delivery destination ports.</li>
               </ul>
             </section>

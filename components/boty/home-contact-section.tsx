@@ -76,7 +76,7 @@ export function HomeContactSection() {
                 <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-[#0095A8] mx-auto mb-2 sm:mb-3" />
                 <h4 className="text-sm sm:text-base font-bold text-white uppercase">Quote Request Sent!</h4>
                 <p className="text-[11px] sm:text-xs text-slate-300 max-w-sm mx-auto mt-1">
-                  We received your part requirement and our team will reply via email or WhatsApp shortly.
+                  We received your part requirement and our team will reply via email or phone shortly.
                 </p>
                 <button
                   onClick={() => setStatus("idle")}
@@ -138,7 +138,7 @@ export function HomeContactSection() {
 
                   <div className="space-y-1">
                     <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                      WhatsApp / Phone
+                      Phone Number
                     </label>
                     <input
                       type="tel"

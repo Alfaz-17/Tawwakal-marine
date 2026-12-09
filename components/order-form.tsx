@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { X, FileText, Check, Loader2, Paperclip } from "lucide-react"
+import { X, FileText, Check, Loader2, Paperclip, Mail, ChevronDown } from "lucide-react"
 import api from "@/lib/api"
 
 interface OrderFormProps {
@@ -11,6 +11,8 @@ interface OrderFormProps {
   partNumber?: string
   modelNumber?: string
   defaultCondition?: string
+  mode?: "inline" | "modal"
+  nameInputId?: string
   onClose?: () => void
 }
 
@@ -27,6 +29,8 @@ export function OrderForm({
   partNumber,
   modelNumber,
   defaultCondition,
+  mode = "inline",
+  nameInputId = "rfq-customer-name",
   onClose,
 }: OrderFormProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -36,13 +40,17 @@ export function OrderForm({
   const [error, setError] = useState("")
   const [purchaseType, setPurchaseType] = useState<"single" | "multi" | "bulk">("single")
   const [requestPhotos, setRequestPhotos] = useState(true)
+  const [showOptionalFields, setShowOptionalFields] = useState(false)
 
   const initialCondition =
-    defaultCondition === "new-unused"
-      ? "new-unused"
-      : defaultCondition === "brand-new-sealed"
-        ? "brand-new-sealed"
-        : "any"
+    defaultCondition === "new-unused" ||
+    defaultCondition === "brand-new-sealed" ||
+    defaultCondition === "new-open-box" ||
+    defaultCondition === "refurbished-tested" ||
+    defaultCondition === "used-tested" ||
+    defaultCondition === "reconditioned"
+      ? defaultCondition
+      : "any"
 
   const [formData, setFormData] = useState({
     customerName: "",
@@ -147,12 +155,15 @@ export function OrderForm({
     }
   }
 
-  const resetFormAndClose = () => {
-    setIsOpen(false)
+  const resetFormAndClose = (closeModal = false) => {
+    if (closeModal) {
+      setIsOpen(false)
+    }
     setSubmittedRef(null)
     setAttachments([])
     setPurchaseType("single")
     setRequestPhotos(true)
+    setShowOptionalFields(false)
     setFormData({
       customerName: "",
       companyName: "",
@@ -165,17 +176,377 @@ export function OrderForm({
       requiredDate: "",
       notes: ""
     })
-    onClose?.()
+    if (closeModal) {
+      onClose?.()
+    }
+  }
+
+  const confirmationContent = submittedRef ? (
+    <div className="text-center py-4 sm:py-5 space-y-4">
+      <div className="w-12 h-12 bg-[#008C95]/15 text-[#008C95] rounded-full flex items-center justify-center mx-auto">
+        <Check className="w-6 h-6" />
+      </div>
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[#008C95] mb-1">
+          RFQ Reference: {submittedRef}
+        </p>
+        <h3 className="text-base sm:text-lg font-bold text-[#0B153B] mb-1.5 uppercase tracking-wide">
+          Quotation Request Received
+        </h3>
+        <p className="text-xs text-muted-foreground leading-relaxed max-w-md mx-auto">
+          Our sales desk is preparing formal pricing{requestPhotos ? ", live nameplate photos," : ""} and dispatch options for{" "}
+          <strong>{productTitle}</strong> ({formData.quantity} pcs) and will reply to{" "}
+          <strong>{formData.customerEmail || formData.customerPhone}</strong>.
+        </p>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => resetFormAndClose(mode === "modal")}
+          className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B153B] hover:bg-[#008C95] text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
+        >
+          {mode === "modal" ? "Done & Close" : "Submit Another RFQ"}
+        </button>
+        <a
+          href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`RFQ ${submittedRef}: ${productTitle}`)}`}
+          className="flex-1 py-2.5 px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-xs font-bold uppercase tracking-wider text-[#0B153B] inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <Mail className="w-3.5 h-3.5 text-[#008C95]" />
+          <span>Email Sales Desk</span>
+        </a>
+      </div>
+    </div>
+  ) : null
+
+  const formContent = (
+    <>
+      {error && (
+        <div className="mb-3 p-3 bg-red-50 text-red-600 text-xs border border-red-200 rounded-xl">
+          {error}
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        className={`space-y-3 ${mode === "modal" ? "max-h-[70vh] overflow-y-auto pr-1" : ""}`}
+      >
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+            Enquiry Type (Single vs Bulk)
+          </label>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                { id: "single", label: "Single Piece" },
+                { id: "multi", label: "Multiple Pcs" },
+                { id: "bulk", label: "Bulk / Full Lot" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setPurchaseType(opt.id)
+                  if (opt.id === "single") {
+                    setFormData((prev) => ({ ...prev, quantity: 1 }))
+                  } else if (opt.id === "multi" && formData.quantity < 2) {
+                    setFormData((prev) => ({ ...prev, quantity: 2 }))
+                  } else if (opt.id === "bulk" && formData.quantity < 5) {
+                    setFormData((prev) => ({ ...prev, quantity: 10 }))
+                  }
+                }}
+                className={`py-2 px-2 text-[10px] font-bold uppercase tracking-wider rounded-lg border transition-colors cursor-pointer ${
+                  purchaseType === opt.id
+                    ? "bg-[#061D45] text-white border-[#061D45]"
+                    : "bg-white text-[#0B153B] border-[#DDE4EC] hover:border-[#008C95]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor={nameInputId}
+              className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1"
+            >
+              Your Name *
+            </label>
+            <input
+              id={nameInputId}
+              type="text"
+              required
+              value={formData.customerName}
+              onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+              className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+              placeholder="e.g. Rajesh Patel"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+              Company / Vessel Name
+            </label>
+            <input
+              type="text"
+              value={formData.companyName}
+              onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+              className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+              placeholder="e.g. Nordic Marine Ltd"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+              Business Email *
+            </label>
+            <input
+              type="email"
+              required
+              value={formData.customerEmail}
+              onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
+              className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+              placeholder="procurement@company.com"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+              Phone Number *
+            </label>
+            <input
+              type="tel"
+              required
+              value={formData.customerPhone}
+              onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
+              className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+              placeholder="+91 / International Number"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+              Required Qty
+            </label>
+            <div className="flex items-center border border-[#DDE4EC] rounded-lg overflow-hidden bg-white">
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, quantity: Math.max(1, Number(formData.quantity || 1) - 1) })}
+                className="w-8 h-8 flex items-center justify-center text-[#0B153B] bg-[#F4F7FA] hover:bg-slate-200 text-base font-bold shrink-0 cursor-pointer"
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <input
+                type="number"
+                min={1}
+                value={formData.quantity}
+                onChange={(e) => {
+                  const parsed = parseInt(e.target.value, 10)
+                  setFormData({ ...formData, quantity: Number.isFinite(parsed) && parsed > 0 ? parsed : 1 })
+                }}
+                aria-label="Required quantity"
+                className="w-full h-8 text-center text-xs font-bold text-[#0B153B] focus:outline-none [appearance:textfield]"
+              />
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, quantity: Number(formData.quantity || 1) + 1 })}
+                className="w-8 h-8 flex items-center justify-center text-[#0B153B] bg-[#F4F7FA] hover:bg-slate-200 text-base font-bold shrink-0 cursor-pointer"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+              Delivery Country
+            </label>
+            <input
+              type="text"
+              value={formData.deliveryCountry}
+              onChange={(e) => setFormData({ ...formData, deliveryCountry: e.target.value })}
+              className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+              placeholder="e.g. UAE, Singapore"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+              Delivery Port / City
+            </label>
+            <input
+              type="text"
+              value={formData.deliveryPort}
+              onChange={(e) => setFormData({ ...formData, deliveryPort: e.target.value })}
+              className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+              placeholder="e.g. Jebel Ali"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+            Requirement Notes / Revision Details
+          </label>
+          <textarea
+            value={formData.notes}
+            onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+            className="w-full px-3.5 py-2 bg-white border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg resize-none"
+            rows={2}
+            placeholder="Target quantity offer, required hardware revision, vessel name, or courier instructions..."
+          />
+        </div>
+
+        <label className="flex items-center gap-2 text-[11px] text-[#0B153B] font-medium cursor-pointer">
+          <input
+            type="checkbox"
+            checked={requestPhotos}
+            onChange={(e) => setRequestPhotos(e.target.checked)}
+            className="w-3.5 h-3.5 accent-[#008C95]"
+          />
+          <span>Send actual unit &amp; nameplate photos with my quotation</span>
+        </label>
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowOptionalFields((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#008C95] hover:text-[#061D45] transition-colors cursor-pointer"
+          >
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showOptionalFields ? "rotate-180" : ""}`} />
+            <span>
+              {showOptionalFields
+                ? "Hide condition preference, target date & file attachment"
+                : "Add condition preference, target date or BOM/nameplate file (Optional)"}
+            </span>
+          </button>
+
+          {showOptionalFields && (
+            <div className="mt-2.5 p-3 rounded-xl bg-white/80 border border-[#DDE4EC] space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                    Condition Preference
+                  </label>
+                  <select
+                    value={formData.preferredCondition}
+                    onChange={(e) => setFormData({ ...formData, preferredCondition: e.target.value })}
+                    className="w-full px-2.5 py-2 bg-[#F4F7FA] border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg font-medium"
+                  >
+                    <option value="new-unused">New / Unused</option>
+                    <option value="any">Any Verified Condition</option>
+                    <option value="brand-new-sealed">Brand New (Sealed)</option>
+                    <option value="new-open-box">New Surplus / Open Box</option>
+                    <option value="refurbished-tested">Refurbished &amp; Tested</option>
+                    <option value="used-tested">Used / Tested Working</option>
+                    <option value="reconditioned">Reconditioned</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                    Required By Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.requiredDate}
+                    onChange={(e) => setFormData({ ...formData, requiredDate: e.target.value })}
+                    className="w-full px-2.5 py-2 bg-[#F4F7FA] border border-[#DDE4EC] focus:border-[#008C95] focus:outline-none text-xs rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                    Attachment (PDF / Img)
+                  </label>
+                  <label className="w-full px-2.5 py-2 bg-[#F4F7FA] border border-dashed border-[#CBD5E1] hover:border-[#008C95] text-xs rounded-lg flex items-center gap-1.5 cursor-pointer text-[#0B153B] font-medium">
+                    {uploadingAttachment ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#008C95]" />
+                        <span>Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Paperclip className="w-3.5 h-3.5 text-[#008C95] shrink-0" />
+                        <span className="truncate">Attach BOM / label</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept=".pdf,image/png,image/jpeg,image/webp"
+                      onChange={handleAttachmentUpload}
+                      disabled={uploadingAttachment}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {attachments.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {attachments.map((att, idx) => (
+                    <span
+                      key={`${att.url}-${idx}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 text-[11px] font-medium text-[#0B153B]"
+                    >
+                      <span className="truncate max-w-[160px]">{att.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}
+                        className="text-red-500 hover:text-red-700"
+                        aria-label="Remove attachment"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || uploadingAttachment}
+          className="w-full py-3.5 bg-[#0B153B] hover:bg-[#008C95] text-white font-bold uppercase tracking-wider text-xs transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 rounded-xl shadow-sm hover:shadow-md cursor-pointer"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Submitting RFQ...
+            </>
+          ) : (
+            <>
+              <FileText className="w-4 h-4" />
+              Submit Request for Quotation (RFQ)
+            </>
+          )}
+        </button>
+      </form>
+    </>
+  )
+
+  if (mode === "inline") {
+    return <div>{confirmationContent || formContent}</div>
   }
 
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full py-4 bg-primary hover:bg-accent text-white font-semibold uppercase tracking-wider text-xs transition-all duration-300 flex items-center justify-center gap-2 rounded-full shadow-md hover:shadow-lg"
+        className="w-full py-4 bg-primary hover:bg-accent text-white font-semibold uppercase tracking-wider text-xs transition-all duration-300 flex items-center justify-center gap-2 rounded-full shadow-md hover:shadow-lg cursor-pointer"
       >
         <FileText className="w-4 h-4" />
-        Request Current Price &amp; Photos (Single / Bulk)
+        Request Quotation (Single / Bulk RFQ)
       </button>
 
       <AnimatePresence>
@@ -191,10 +562,11 @@ export function OrderForm({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white w-full max-w-md p-6 sm:p-8 rounded-[32px] border border-black/[0.08] shadow-2xl relative"
+              className="bg-white w-full max-w-lg p-6 sm:p-7 rounded-[28px] border border-black/[0.08] shadow-2xl relative"
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                type="button"
                 onClick={() => !loading && setIsOpen(false)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Close dialog"
@@ -202,333 +574,19 @@ export function OrderForm({
                 <X className="w-5 h-5" />
               </button>
 
-              {submittedRef ? (
-                <div className="text-center py-6 space-y-4">
-                  <div className="w-14 h-14 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto">
-                    <Check className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-accent mb-1">
-                      Ref: {submittedRef}
-                    </p>
-                    <h3 className="text-lg font-bold text-[#0B153B] mb-2 uppercase tracking-wide">
-                      Quotation Request Received
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Our sales desk is verifying current pricing{requestPhotos ? ", label close-up photos," : ""} and dispatch options for <strong>{productTitle}</strong> ({formData.quantity} pcs).
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2 pt-2">
-                    <a
-                      href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, following up on RFQ ${submittedRef} for ${productTitle} (${formData.quantity} pcs, ${purchaseType}).`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-2.5 rounded-lg bg-[#25D366] text-white font-bold uppercase tracking-wider text-xs"
-                    >
-                      Fast-Track on WhatsApp ({submittedRef})
-                    </a>
-                    <button
-                      type="button"
-                      onClick={resetFormAndClose}
-                      className="w-full py-2 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-muted/40"
-                    >
-                      Done &amp; Close
-                    </button>
-                  </div>
+              {!submittedRef && (
+                <div className="mb-4 pb-3 border-b border-border">
+                  <span className="text-[#008C95] text-[10px] font-bold uppercase tracking-widest block mb-1">B2B RFQ</span>
+                  <h2 className="text-lg font-bold text-[#0B153B] uppercase tracking-tight">Request Quotation</h2>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                    {productTitle}
+                    {partNumber ? ` · Part: ${partNumber}` : ""}
+                    {modelNumber && modelNumber !== partNumber ? ` · Model: ${modelNumber}` : ""}
+                  </p>
                 </div>
-              ) : (
-                <>
-                  <div className="mb-4 pb-3 border-b border-border">
-                    <span className="text-accent text-[10px] font-bold uppercase tracking-widest block mb-1">B2B RFQ</span>
-                    <h2 className="text-lg font-bold text-[#0B153B] uppercase tracking-tight">Request Quotation</h2>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                      {productTitle}
-                      {partNumber ? ` · Part: ${partNumber}` : ""}
-                      {modelNumber && modelNumber !== partNumber ? ` · Model: ${modelNumber}` : ""}
-                    </p>
-                  </div>
-
-                  {error && (
-                    <div className="mb-4 p-3 bg-red-50 text-red-600 text-xs border border-red-200 rounded">
-                      {error}
-                    </div>
-                  )}
-
-                  <form onSubmit={handleSubmit} className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Your Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={formData.customerName}
-                          onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="e.g. Rajesh Patel"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Company / Vessel Name
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.companyName}
-                          onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="e.g. Nordic Marine Ltd"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Phone Number *
-                        </label>
-                        <input
-                          type="tel"
-                          required
-                          value={formData.customerPhone}
-                          onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="+91 / International Number"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Business Email
-                        </label>
-                        <input
-                          type="email"
-                          value={formData.customerEmail}
-                          onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="procurement@company.com"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                        Enquiry Type (Single vs Bulk)
-                      </label>
-                      <div className="grid grid-cols-3 gap-1.5 mb-3">
-                        {(
-                          [
-                            { id: "single", label: "Single Piece" },
-                            { id: "multi", label: "Multiple Pcs" },
-                            { id: "bulk", label: "Bulk / Full Lot" },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setPurchaseType(opt.id)
-                              if (opt.id === "single") {
-                                setFormData((prev) => ({ ...prev, quantity: 1 }))
-                              } else if (opt.id === "multi" && formData.quantity < 2) {
-                                setFormData((prev) => ({ ...prev, quantity: 2 }))
-                              } else if (opt.id === "bulk" && formData.quantity < 5) {
-                                setFormData((prev) => ({ ...prev, quantity: 10 }))
-                              }
-                            }}
-                            className={`py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider rounded border transition-colors ${
-                              purchaseType === opt.id
-                                ? "bg-[#061D45] text-white border-[#061D45]"
-                                : "bg-[#F4F7FA] text-[#0B153B] border-border hover:border-accent"
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Required Quantity
-                        </label>
-                        <div className="flex items-center border border-border rounded overflow-hidden bg-white">
-                          <button
-                            type="button"
-                            onClick={() => setFormData({ ...formData, quantity: Math.max(1, Number(formData.quantity || 1) - 1) })}
-                            className="w-9 h-8 flex items-center justify-center text-primary bg-[#F4F7FA] hover:bg-muted text-base font-bold shrink-0"
-                          >
-                            −
-                          </button>
-                          <input
-                            type="number"
-                            min={1}
-                            value={formData.quantity}
-                            onChange={(e) => {
-                              const parsed = parseInt(e.target.value, 10)
-                              setFormData({ ...formData, quantity: Number.isFinite(parsed) && parsed > 0 ? parsed : 1 })
-                            }}
-                            aria-label="Required quantity"
-                            className="w-full h-8 text-center text-xs font-bold text-primary focus:outline-none [appearance:textfield]"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setFormData({ ...formData, quantity: Number(formData.quantity || 1) + 1 })}
-                            className="w-9 h-8 flex items-center justify-center text-primary bg-[#F4F7FA] hover:bg-muted text-base font-bold shrink-0"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Preferred Condition
-                        </label>
-                        <select
-                          value={formData.preferredCondition}
-                          onChange={(e) => setFormData({ ...formData, preferredCondition: e.target.value })}
-                          className="w-full px-3 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded font-medium"
-                        >
-                          <option value="new-unused">New / Unused</option>
-                          <option value="any">Any Verified Condition</option>
-                          <option value="brand-new-sealed">Brand New (Sealed)</option>
-                          <option value="new-open-box">New Surplus / Open Box</option>
-                          <option value="refurbished-tested">Refurbished &amp; Tested</option>
-                          <option value="used-tested">Used / Tested Working</option>
-                          <option value="reconditioned">Reconditioned</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Delivery Country
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.deliveryCountry}
-                          onChange={(e) => setFormData({ ...formData, deliveryCountry: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="e.g. UAE, Singapore, India"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Delivery Port / City
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.deliveryPort}
-                          onChange={(e) => setFormData({ ...formData, deliveryPort: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                          placeholder="e.g. Jebel Ali, Rotterdam"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Required Date
-                        </label>
-                        <input
-                          type="date"
-                          value={formData.requiredDate}
-                          onChange={(e) => setFormData({ ...formData, requiredDate: e.target.value })}
-                          className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                          Attachment (PDF / Image)
-                        </label>
-                        <label className="w-full px-3 py-2 bg-[#F4F7FA] border border-dashed border-border hover:border-accent text-xs rounded flex items-center gap-2 cursor-pointer text-primary font-medium">
-                          {uploadingAttachment ? (
-                            <>
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
-                              <span>Uploading...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Paperclip className="w-3.5 h-3.5 text-accent shrink-0" />
-                              <span className="truncate">Attach nameplate / BOM</span>
-                            </>
-                          )}
-                          <input
-                            type="file"
-                            accept=".pdf,image/png,image/jpeg,image/webp"
-                            onChange={handleAttachmentUpload}
-                            disabled={uploadingAttachment}
-                            className="hidden"
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    {attachments.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {attachments.map((att, idx) => (
-                          <span
-                            key={`${att.url}-${idx}`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 text-[11px] font-medium text-[#0B153B]"
-                          >
-                            <span className="truncate max-w-[160px]">{att.name}</span>
-                            <button
-                              type="button"
-                              onClick={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}
-                              className="text-red-500 hover:text-red-700"
-                              aria-label="Remove attachment"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <label className="flex items-center gap-2 text-[11px] text-[#0B153B] font-medium cursor-pointer pt-0.5">
-                      <input
-                        type="checkbox"
-                        checked={requestPhotos}
-                        onChange={(e) => setRequestPhotos(e.target.checked)}
-                        className="w-3.5 h-3.5 accent-accent"
-                      />
-                      <span>Send live unit &amp; nameplate photos before order confirmation</span>
-                    </label>
-
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                        Requirement Details / Revision Notes
-                      </label>
-                      <textarea
-                        value={formData.notes}
-                        onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                        className="w-full px-3.5 py-2 bg-[#F4F7FA] border border-border focus:border-accent focus:outline-none text-xs rounded resize-none"
-                        rows={2}
-                        placeholder="Mention required revision, bulk target offer, vessel name, or shipping instructions..."
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading || uploadingAttachment}
-                      className="w-full py-3 bg-accent text-white font-bold uppercase tracking-wider text-xs hover:bg-accent/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 rounded shadow-sm"
-                    >
-                      {loading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Submitting Enquiry...
-                        </>
-                      ) : (
-                        "Submit Quotation Request"
-                      )}
-                    </button>
-                  </form>
-                </>
               )}
+
+              {confirmationContent || formContent}
             </motion.div>
           </motion.div>
         )}

@@ -34,9 +34,6 @@ export default function StructuredData() {
     ],
     "email": "sales@tawwakalautomation.com",
     "telephone": "+916356547827",
-    "sameAs": [
-      "https://wa.me/916356547827"
-    ],
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Near Alang Ship Breaking Yard Road, Kumbharwada",

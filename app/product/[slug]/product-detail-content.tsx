@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X, Mail, MessageCircle, Phone, ExternalLink } from "lucide-react"
+import { ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X, Mail, FileText, ExternalLink } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { ProductImage } from "@/components/common/product-image"
@@ -308,34 +308,36 @@ export default function ProductDetailContent({
                 </div>
               </div>
 
-              {/* Quick Action Buttons: WhatsApp, Direct Call & Datasheet */}
+              {/* Quick Action Buttons: Click-to-RFQ, Email & Datasheet */}
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
-                <a
-                  href={`https://wa.me/916356547827?text=${encodeURIComponent(`Hello Tawwakal Automation, I need current pricing, label photos, and availability for: ${product.title} (${primaryPartNumber || product.modelNumber || slug}) — please quote for single-piece and bulk availability.`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
                   onClick={() => {
-                    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-                      (window as any).gtag('event', 'whatsapp_click', { product_slug: slug, product_title: product.title })
+                    const rfqEl = document.getElementById("rfq-form")
+                    if (rfqEl) {
+                      rfqEl.scrollIntoView({ behavior: "smooth", block: "start" })
                     }
+                    window.setTimeout(() => {
+                      document.getElementById("rfq-customer-name")?.focus()
+                    }, 350)
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#008C95] hover:bg-[#061D45] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white" />
-                  <span>Instant WhatsApp Quote</span>
-                </a>
+                  <FileText className="w-4 h-4" />
+                  <span>Request Quote (RFQ)</span>
+                </button>
 
                 <a
-                  href="tel:+916356547827"
+                  href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`RFQ: ${product.title} (${primaryPartNumber || product.modelNumber || slug})`)}&body=${encodeURIComponent(`Hello Tawwakal Automation,\n\nPlease provide current pricing, dispatch lead time, and unit/nameplate photos for:\nProduct: ${product.title}\nPart/Model: ${primaryPartNumber || product.modelNumber || "N/A"}\nRequired Quantity:\nDelivery Country / Port:\n`)}`}
                   onClick={() => {
                     if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-                      (window as any).gtag('event', 'phone_click', { product_slug: slug })
+                      (window as any).gtag('event', 'email_rfq_click', { product_slug: slug, product_title: product.title })
                     }
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#061D45] hover:bg-[#0095A8] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:-translate-y-0.5"
                 >
-                  <Phone className="w-4 h-4" />
-                  <span>Call +91 6356547827</span>
+                  <Mail className="w-4 h-4" />
+                  <span>Email Sales Desk</span>
                 </a>
 
                 {product.datasheetUrl && (
@@ -358,22 +360,27 @@ export default function ProductDetailContent({
               )}
             </div>
 
-            {/* Request a Quote Form Section */}
-            <section className="my-4 p-5 sm:p-6 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0]">
+            {/* Inline Click-to-RFQ Form Section */}
+            <section
+              id="rfq-form"
+              className="my-4 p-5 sm:p-6 rounded-2xl bg-[#FAF8F5] border border-[#CBD5E1] scroll-mt-28 shadow-2xs"
+            >
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
                 <div>
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B153B]">
-                    Request a Quotation for this Item
+                    Request Quotation (Single / Bulk RFQ)
                   </h2>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Submit your details and required quantity for commercial pricing.
+                    Submit quantity and destination port for formal pricing and nameplate photos.
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#008C95]/10 text-[#008C95] text-[10px] font-bold uppercase tracking-wider">
-                  RFQ
+                  Click-to-RFQ
                 </span>
               </div>
               <OrderForm
+                mode="inline"
+                nameInputId="rfq-customer-name"
                 productId={product._id}
                 productTitle={product.title}
                 partNumber={primaryPartNumber || undefined}

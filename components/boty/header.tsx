@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
-import { Menu, X, Search, ChevronDown, ArrowRight, FileText, HelpCircle, Phone, Mail, ShieldCheck } from "lucide-react"
+import { Menu, X, Search, ChevronDown, ArrowRight, FileText, HelpCircle, Mail, ShieldCheck } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Logo } from "@/components/common/logo"
 
@@ -221,16 +221,8 @@ export function Header() {
       <div className="bg-[#061D45] text-white text-[11px] sm:text-xs border-b border-white/10 py-1.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           
-          {/* Left Contact Details: Phone, Email & GST */}
+          {/* Left Contact Details: Email & GST */}
           <div className="flex items-center gap-3 sm:gap-5 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
-            <a 
-              href="tel:+916356547827" 
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#0095A8] transition-colors font-semibold shrink-0"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
-              <span>+91 6356547827</span>
-            </a>
-
             <a 
               href="mailto:sales@tawwakalautomation.com" 
               className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#0095A8] transition-colors font-semibold shrink-0"

@@ -177,7 +177,7 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
 
   faqs.push({
     question: `Can I order individual pieces or bulk quantities of ${identifier}?`,
-    answer: `Both single-piece spares and multi-unit or bulk lot enquiries are supported. Submit your required quantity and delivery port in the quotation form on this page, or contact sales@tawwakalautomation.com / +91 6356547827 for current pricing and dispatch lead time.`,
+    answer: `Both single-piece spares and multi-unit or bulk lot enquiries are supported. Submit your required quantity and delivery port in the quotation form on this page, or email sales@tawwakalautomation.com for current pricing and dispatch lead time.`,
   });
 
   const seenQuestions = new Set<string>();

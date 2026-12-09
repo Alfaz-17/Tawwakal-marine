@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     if (!emailResult.success) {
       console.error('Failed to send contact email:', emailResult.error);
       return NextResponse.json(
-        { error: 'Unable to dispatch enquiry email right now. Please contact sales@tawwakalautomation.com or WhatsApp +91 6356547827.' },
+        { error: 'Unable to dispatch enquiry email right now. Please contact sales@tawwakalautomation.com or call +91 6356547827.' },
         { status: 503 }
       );
     }

@@ -72,7 +72,7 @@ export default function ContactFormSection() {
     {
       icon: Phone,
       title: "Sales & Technical Desk",
-      details: ["+91 6356547827 (Call / WhatsApp)"],
+      details: ["+91 6356547827"],
       action: "tel:+916356547827",
     },
     {
@@ -86,7 +86,7 @@ export default function ContactFormSection() {
       title: "Enquiry Response Hours",
       details: [
         "Monday – Saturday: 09:00 – 20:00 IST",
-        "Urgent vessel enquiries: Monitored 24/7 via WhatsApp",
+        "Urgent vessel enquiries: Priority B2B RFQ & Email Desk",
       ],
       action: null,
     },
@@ -301,7 +301,7 @@ export default function ContactFormSection() {
 
                   {status === "error" && (
                     <p className="text-red-600 font-medium text-center text-xs mt-2">
-                      {errorMsg || "Submission could not be completed. Please email us directly at sales@tawwakalautomation.com or WhatsApp +91 6356547827."}
+                      {errorMsg || "Submission could not be completed. Please email us directly at sales@tawwakalautomation.com or call +91 6356547827."}
                     </p>
                   )}
                 </form>

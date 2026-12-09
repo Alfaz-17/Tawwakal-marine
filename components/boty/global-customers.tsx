@@ -9,7 +9,7 @@ export function GlobalCustomers() {
     { value: "Gujarat, IN", label: "Active Dispatch & Inspection Hub", icon: Globe },
     { value: "1 pc to Bulk", label: "Single Spares & Whole-Lot RFQs", icon: Layers },
     { value: "Live Photos", label: "Nameplate & Label Check Pre-Order", icon: Camera },
-    { value: "Direct RFQ", label: "WhatsApp & B2B Quotation Desk", icon: ShieldCheck }
+    { value: "Direct RFQ", label: "Online & Email B2B Quotation Desk", icon: ShieldCheck }
   ]
 
   const assurances = [

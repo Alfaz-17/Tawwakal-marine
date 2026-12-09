@@ -6,7 +6,6 @@ import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Header } from "@/components/boty/header"
 import { Footer } from "@/components/boty/footer"
-import { FloatingWhatsappButton } from "@/components/common/floating-whatsapp-button"
 import StructuredData from "@/components/seo/structured-data"
 import { AiChatWidget } from "@/components/chat/ai-chat-widget"
 
@@ -149,7 +148,6 @@ export default function RootLayout({
           {children}
         </div>
         <Footer />
-        <FloatingWhatsappButton />
         <AiChatWidget />
         <Analytics />
       </body>

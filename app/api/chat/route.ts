@@ -37,7 +37,7 @@ Our business details:
 - Business: Tawwakal Marine & Automation - Marine & Industrial Equipment Supplier.
 - Core areas: Marine equipment, ship spare parts, industrial automation, electrical and mechanical components.
 - Contact email: sales@tawwakalautomation.com
-- Phone / WhatsApp: +91 6356547827
+- Phone: +91 6356547827
 - We handle B2B supply enquiries with prompt quotation and worldwide air dispatch.
 `;
 
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     if (rateLimit.count > 10) {
       return NextResponse.json({ 
         role: "model",
-        content: "I apologize, but you have reached the maximum number of daily messages (10). Please contact us directly at sales@tawwakalautomation.com or WhatsApp +91 6356547827 for immediate assistance!"
+        content: "I apologize, but you have reached the maximum number of daily messages (10). Please contact us directly at sales@tawwakalautomation.com or call +91 6356547827 for immediate assistance!"
       });
     }
 
@@ -119,7 +119,7 @@ export async function POST(req: Request) {
 
     if (!isAskingForProduct) {
       if (lastMessage.includes("email") || lastMessage.includes("contact") || lastMessage.includes("phone")) {
-        return NextResponse.json({ role: "model", content: "You can reach our team directly at sales@tawwakalautomation.com, call/WhatsApp +91 6356547827, or use our Contact Us page." });
+        return NextResponse.json({ role: "model", content: "You can reach our team directly at sales@tawwakalautomation.com, call +91 6356547827, or use our Contact Us page." });
       }
       if (lastMessage.includes("shipping") || lastMessage.includes("ship") || lastMessage.includes("delivery")) {
         return NextResponse.json({ role: "model", content: "We supply and deliver equipment and spare parts to domestic and international facilities with secure logistics and full documentation." });
