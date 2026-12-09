@@ -31,6 +31,17 @@ export default function ProductDetailContent({
   const [loading, setLoading] = useState(!initialProduct)
   const [lightboxImage, setLightboxImage] = useState<string | null>(null)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+  const [isMainImageFallback, setIsMainImageFallback] = useState(false)
+
+  const scrollToRfq = () => {
+    const rfqEl = document.getElementById("rfq-form")
+    if (rfqEl) {
+      rfqEl.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+    window.setTimeout(() => {
+      document.getElementById("rfq-company-name")?.focus()
+    }, 350)
+  }
 
   useEffect(() => {
     setSelectedImageIndex(0)
@@ -156,8 +167,14 @@ export default function ProductDetailContent({
           <div className="space-y-4">
             {/* Primary Main Image */}
             <div 
-              className="relative aspect-square bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden cursor-pointer group"
-              onClick={() => setLightboxImage(currentDisplayImage)}
+              className={`relative aspect-square bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden group ${
+                hasUploadedImages && !isMainImageFallback ? "cursor-pointer" : ""
+              }`}
+              onClick={() => {
+                if (hasUploadedImages && !isMainImageFallback) {
+                  setLightboxImage(currentDisplayImage)
+                }
+              }}
             >
               <ProductImage
                 src={currentDisplayImage}
@@ -165,7 +182,11 @@ export default function ProductDetailContent({
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
-                fallbackClassName="object-contain bg-[#F1F6FA] group-hover:scale-105 transition-transform duration-300"
+                fallbackClassName="object-contain bg-[#F1F6FA] pb-16 sm:pb-20"
+                showMissingNotice
+                missingNoticeVariant="detail"
+                onRequestMissingPhoto={scrollToRfq}
+                onFallbackChange={setIsMainImageFallback}
                 priority
               />
 
@@ -312,15 +333,7 @@ export default function ProductDetailContent({
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
                 <button
                   type="button"
-                  onClick={() => {
-                    const rfqEl = document.getElementById("rfq-form")
-                    if (rfqEl) {
-                      rfqEl.scrollIntoView({ behavior: "smooth", block: "start" })
-                    }
-                    window.setTimeout(() => {
-                      document.getElementById("rfq-customer-name")?.focus()
-                    }, 350)
-                  }}
+                  onClick={scrollToRfq}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#008C95] hover:bg-[#061D45] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
                 >
                   <FileText className="w-4 h-4" />
@@ -368,23 +381,25 @@ export default function ProductDetailContent({
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
                 <div>
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B153B]">
-                    Request Quotation (Single / Bulk RFQ)
+                    Instant Quotation (Click-to-RFQ)
                   </h2>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Submit quantity and destination port for formal pricing and nameplate photos.
+                    Enter your company name and email or contact info — product details are attached automatically.
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#008C95]/10 text-[#008C95] text-[10px] font-bold uppercase tracking-wider">
-                  Click-to-RFQ
+                  RFQ Only
                 </span>
               </div>
               <OrderForm
                 mode="inline"
-                nameInputId="rfq-customer-name"
+                nameInputId="rfq-company-name"
                 productId={product._id}
                 productTitle={product.title}
                 partNumber={primaryPartNumber || undefined}
                 modelNumber={product.modelNumber || undefined}
+                brandName={brandName || undefined}
+                conditionLabel={conditionLabel}
                 defaultCondition={product.condition}
               />
             </section>

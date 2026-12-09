@@ -187,7 +187,7 @@ const OrderAttachmentSchema = new Schema({
 
 const OrderSchema = new Schema({
   customerName: { type: String, required: true },
-  customerPhone: { type: String, required: true },
+  customerPhone: { type: String },
   customerEmail: { type: String },
   companyName: { type: String },               // B2B Company / Ship Management
   vesselName: { type: String },                // Vessel Name (for marine deliveries)

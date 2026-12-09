@@ -4,17 +4,17 @@ import { sendContactEmail } from '@/lib/email';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const name = String(body.name || '').trim();
+    const company = body.company ? String(body.company).trim() : '';
+    const name = String(body.name || company || '').trim();
     const email = String(body.email || '').trim();
     const phone = body.phone ? String(body.phone).trim() : '';
-    const company = body.company ? String(body.company).trim() : '';
     const message = String(body.message || '').trim();
 
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: 'Name, email, and requirement message are required' }, { status: 400 });
+    if (!name || !(email || phone) || !message) {
+      return NextResponse.json({ error: 'Company/name, email or contact phone, and requirement details are required' }, { status: 400 });
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Please provide a valid email address' }, { status: 400 });
     }
 

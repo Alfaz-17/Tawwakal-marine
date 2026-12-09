@@ -87,7 +87,7 @@ async function deliverEmail({
 
 interface InquiryEmailData {
   customerName: string;
-  customerPhone: string;
+  customerPhone?: string;
   customerEmail?: string;
   productTitle: string;
   partNumber?: string;
@@ -133,7 +133,7 @@ export async function sendInquiryEmail(data: InquiryEmailData) {
       <div style="background: #F4F7FA; padding: 15px; border-radius: 6px; margin: 20px 0; border: 1px solid #DDE4EC;">
         <h3 style="margin-top: 0; color: #0B153B;">Customer Details</h3>
         <p><strong>Name / Company:</strong> ${escapeHtml(customerName)}</p>
-        <p><strong>Phone:</strong> ${escapeHtml(customerPhone)}</p>
+        <p><strong>Phone / Contact Info:</strong> ${escapeHtml(customerPhone) || 'Not provided'}</p>
         <p><strong>Email:</strong> ${escapeHtml(customerEmail) || 'Not provided'}</p>
         <hr style="border: 0; border-top: 1px solid #DDE4EC;" />
         <h3 style="margin-top: 15px; color: #0B153B;">Requirement Details</h3>
@@ -161,7 +161,7 @@ export async function sendInquiryEmail(data: InquiryEmailData) {
 
 interface ContactEmailData {
   name: string;
-  email: string;
+  email?: string;
   phone?: string;
   company?: string;
   message: string;
@@ -178,8 +178,8 @@ export async function sendContactEmail(data: ContactEmailData) {
       <div style="background: #F4F7FA; padding: 15px; border-radius: 6px; margin: 20px 0; border: 1px solid #DDE4EC;">
         <h3 style="margin-top: 0; color: #0B153B;">Sender Details</h3>
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-        <p><strong>Phone:</strong> ${escapeHtml(phone) || 'N/A'}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email) || 'Not provided'}</p>
+        <p><strong>Phone:</strong> ${escapeHtml(phone) || 'Not provided'}</p>
         <p><strong>Company:</strong> ${escapeHtml(company) || 'N/A'}</p>
         <hr style="border: 0; border-top: 1px solid #DDE4EC;" />
         <h3 style="margin-top: 15px; color: #0B153B;">Message / Requirement</h3>
@@ -193,6 +193,6 @@ export async function sendContactEmail(data: ContactEmailData) {
   return deliverEmail({
     subject: `General Enquiry: ${name} (${company || 'Direct'})`,
     html,
-    replyTo: email,
+    replyTo: email || undefined,
   });
 }

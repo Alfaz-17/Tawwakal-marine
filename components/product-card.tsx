@@ -39,13 +39,13 @@ export function ProductCard({ product }: ProductCardProps) {
   const partNumber = product.partNumber || product.sku || product.modelNumber || ''
   const altText = `${product.title}${partNumber ? ` [${partNumber}]` : ''}${brandName ? ` - ${brandName}` : ''} | Tawwakal Marine`
 
+  const productSlug = product.slug || product._id
+  const productHref = `/product/${productSlug}`
+
   return (
-    <Link 
-      href={`/product/${product.slug || product._id}`} 
-      className="group flex flex-col h-full bg-white rounded-xl sm:rounded-2xl border border-slate-200 hover:border-[#0095A8] hover:shadow-lg transition-all duration-300 overflow-hidden"
-    >
+    <div className="group flex flex-col h-full bg-white rounded-xl sm:rounded-2xl border border-slate-200 hover:border-[#0095A8] hover:shadow-lg transition-all duration-300 overflow-hidden">
       {/* Product Image - Clean, uncluttered canvas */}
-      <div className="aspect-square relative w-full overflow-hidden bg-slate-50/70 border-b border-slate-100 flex items-center justify-center">
+      <Link href={productHref} className="aspect-square relative w-full overflow-hidden bg-slate-50/70 border-b border-slate-100 flex items-center justify-center">
         <ProductImage
           src={primaryImage}
           alt={altText}
@@ -53,13 +53,15 @@ export function ProductCard({ product }: ProductCardProps) {
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="object-contain p-3.5 sm:p-5 group-hover:scale-105 transition-transform duration-300"
-          fallbackClassName="object-cover group-hover:scale-105 transition-transform duration-300"
+          fallbackClassName="object-contain p-3 pb-10 sm:pb-11 group-hover:scale-105 transition-transform duration-300"
+          showMissingNotice
+          missingNoticeVariant="card"
         />
-      </div>
+      </Link>
       
       {/* Product Information */}
       <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2.5">
-        <div>
+        <Link href={productHref} className="block">
           {/* Brand & Part Number Row */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[11px] font-bold tracking-wider text-[#0095A8] uppercase truncate">
@@ -82,16 +84,19 @@ export function ProductCard({ product }: ProductCardProps) {
             <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
             <span className="truncate">{formatProductCondition(product.condition)}</span>
           </div>
-        </div>
+        </Link>
 
         {/* Action Bar */}
         <div className="pt-2 border-t border-slate-100 flex items-center justify-end">
-          <span className="text-xs font-semibold text-[#0095A8] group-hover:text-[#061D45] flex items-center gap-1 transition-colors">
+          <Link
+            href={`${productHref}#rfq-form`}
+            className="text-xs font-semibold text-[#0095A8] hover:text-[#061D45] flex items-center gap-1 transition-colors"
+          >
             Request RFQ
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-          </span>
+          </Link>
         </div>
       </div>
-    </Link>
+    </div>
   )
 }

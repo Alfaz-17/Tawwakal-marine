@@ -17,14 +17,20 @@ export default function ContactFormSection() {
   });
 
   useEffect(() => {
+    const product = searchParams.get("product");
     const partNumber = searchParams.get("partNumber");
+    const model = searchParams.get("model");
     const brand = searchParams.get("brand");
+    const condition = searchParams.get("condition");
     const quantity = searchParams.get("quantity");
     const destination = searchParams.get("destination");
-    if (partNumber || brand || destination) {
+    if (product || partNumber || model || brand || condition || quantity || destination) {
       const parts = [
+        product ? `Product: ${product}` : "",
         partNumber ? `Part Number / Model: ${partNumber}` : "",
+        model && model !== partNumber ? `Model: ${model}` : "",
         brand ? `Brand: ${brand}` : "",
+        condition ? `Condition: ${condition}` : "",
         quantity ? `Quantity: ${quantity}` : "",
         destination ? `Delivery Port / City: ${destination}` : "",
       ].filter(Boolean);
@@ -44,11 +50,23 @@ export default function ContactFormSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("loading");
     setErrorMsg("");
 
+    if (!formData.email.trim() && !formData.phone.trim()) {
+      setErrorMsg("Please provide your Business Email or Phone / Contact Info.");
+      setStatus("error");
+      return;
+    }
+
+    setStatus("loading");
+
     try {
-      const res = await api.post("/contact", formData);
+      const payload = {
+        ...formData,
+        name: formData.name.trim() || formData.company.trim(),
+        company: formData.company.trim() || formData.name.trim(),
+      };
+      const res = await api.post("/contact", payload);
       if (res.status === 200 || res.status === 201) {
         setStatus("success");
         setFormData({ name: "", email: "", phone: "", company: "", message: "" });
@@ -215,7 +233,7 @@ export default function ContactFormSection() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-[#0B153B] uppercase tracking-wider">
-                        Full Name *
+                        Company / Contact Name *
                       </label>
                       <input
                         type="text"
@@ -224,12 +242,12 @@ export default function ContactFormSection() {
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 border border-[#E2E8F0] focus:border-[#008C95] outline-none bg-[#FAF8F5]/50 focus:bg-white text-xs rounded-xl transition-colors"
                         required
-                        placeholder="e.g. David Miller"
+                        placeholder="e.g. Apex Marine / David Miller"
                       />
                     </div>
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-[#0B153B] uppercase tracking-wider">
-                        Business Email *
+                        Business Email
                       </label>
                       <input
                         type="email"
@@ -237,7 +255,6 @@ export default function ContactFormSection() {
                         value={formData.email}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 border border-[#E2E8F0] focus:border-[#008C95] outline-none bg-[#FAF8F5]/50 focus:bg-white text-xs rounded-xl transition-colors"
-                        required
                         placeholder="procurement@company.com"
                       />
                     </div>
@@ -246,20 +263,20 @@ export default function ContactFormSection() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-[#0B153B] uppercase tracking-wider">
-                        Phone Number
+                        Phone / Contact Info
                       </label>
                       <input
-                        type="tel"
+                        type="text"
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 border border-[#E2E8F0] focus:border-[#008C95] outline-none bg-[#FAF8F5]/50 focus:bg-white text-xs rounded-xl transition-colors"
-                        placeholder="+91 / International Number"
+                        placeholder="+91 / Phone or direct contact"
                       />
                     </div>
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-[#0B153B] uppercase tracking-wider">
-                        Company / Vessel Name
+                        Vessel / Facility (Optional)
                       </label>
                       <input
                         type="text"
@@ -267,7 +284,7 @@ export default function ContactFormSection() {
                         value={formData.company}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 border border-[#E2E8F0] focus:border-[#008C95] outline-none bg-[#FAF8F5]/50 focus:bg-white text-xs rounded-xl transition-colors"
-                        placeholder="e.g. Apex Marine / Industrial Plant"
+                        placeholder="e.g. MV Vessel or Plant Name"
                       />
                     </div>
                   </div>

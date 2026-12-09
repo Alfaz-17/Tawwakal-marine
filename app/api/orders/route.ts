@@ -12,15 +12,16 @@ export async function POST(req: Request) {
     await connectToDatabase();
     const body = await req.json();
 
-    const customerName = String(body.customerName || '').trim();
-    const customerPhone = String(body.customerPhone || '').trim();
+    const rawCompany = body.companyName ? String(body.companyName).trim() : '';
+    const customerName = String(body.customerName || rawCompany || '').trim();
+    const customerPhone = body.customerPhone ? String(body.customerPhone).trim() : '';
     const customerEmail = body.customerEmail ? String(body.customerEmail).trim() : '';
     const notes = body.notes ? String(body.notes).trim() : '';
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
-    if (!customerName || !customerPhone || rawItems.length === 0) {
+    if (!customerName || !(customerPhone || customerEmail) || rawItems.length === 0) {
       return NextResponse.json(
-        { error: 'Customer name, phone, and at least one item are required' },
+        { error: 'Company or buyer name, email or contact phone, and product selection are required' },
         { status: 400 }
       );
     }
