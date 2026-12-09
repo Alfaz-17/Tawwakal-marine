@@ -6,6 +6,7 @@ import {
   buildProductFaqs,
   buildProductMetaDescription,
   buildProductSeoTitle,
+  buildProductStructuredDataPayload,
   formatProductCondition,
   isProductIndexable,
 } from '../lib/seo/product-seo.ts';
@@ -457,6 +458,40 @@ test('Product SEO: formats new-unused cleanly without false tested/warranty clai
   assert.ok(condFaq);
   assert.ok(condFaq.answer.includes('New / Unused'));
   assert.equal(/12 Months|Bench & I\/O Tested|factory-sealed/i.test(condFaq.answer.replace(/not represented as refurbished, bench-tested, or factory-sealed/i, '')), false);
+});
+
+test('Structured Data: quote-only items omit Product schema to avoid GSC 1 invalid item error', () => {
+  const quoteOnly = buildProductStructuredDataPayload(
+    {
+      title: 'Kongsberg RTB-420 Remote Termination Board (48 Pcs New / Unused)',
+      partNumber: 'RTB-420',
+      brandName: 'Kongsberg Maritime',
+      condition: 'new-unused',
+      price: 0,
+      reviews: [],
+    },
+    'kongsberg-rtb-420-remote-termination-board-48-pcs',
+    []
+  );
+  assert.equal(quoteOnly.primarySchema['@type'], 'WebPage');
+  assert.equal(quoteOnly.primarySchema.offers, undefined);
+  assert.equal(quoteOnly.faqSchema?.['@type'], 'FAQPage');
+
+  const priced = buildProductStructuredDataPayload(
+    {
+      title: 'Kongsberg RTB-420 Remote Termination Board (48 Pcs New / Unused)',
+      partNumber: 'RTB-420',
+      brandName: 'Kongsberg Maritime',
+      condition: 'new-unused',
+      price: 250,
+    },
+    'kongsberg-rtb-420-remote-termination-board-48-pcs',
+    ['https://res.cloudinary.com/demo/image/upload/sample.jpg']
+  );
+  assert.equal(priced.primarySchema['@type'], 'Product');
+  assert.equal(priced.primarySchema.offers.price, '250.00');
+  assert.equal(priced.primarySchema.offers.itemCondition, 'https://schema.org/NewCondition');
+  assert.equal(priced.primarySchema.itemCondition, undefined);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
