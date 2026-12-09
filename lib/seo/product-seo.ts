@@ -180,7 +180,23 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
     answer: `Both single-piece spares and multi-unit or bulk lot enquiries are supported. Submit your required quantity and delivery port in the quotation form on this page, or contact sales@tawwakalautomation.com / +91 6356547827 for current pricing and dispatch lead time.`,
   });
 
-  return faqs;
+  const seenQuestions = new Set<string>();
+  return faqs.filter((item) => {
+    const q = item.question.trim();
+    const a = item.answer.trim();
+    if (!q || !a) return false;
+    const norm = q.toLowerCase();
+    if (seenQuestions.has(norm)) return false;
+    seenQuestions.add(norm);
+    return true;
+  });
+}
+
+function toSafeIsoDate(rawDate: unknown): string | undefined {
+  if (!rawDate) return undefined;
+  const parsed = new Date(rawDate as any);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return parsed.toISOString().split('T')[0];
 }
 
 export function buildProductStructuredDataPayload(
@@ -356,20 +372,23 @@ export function buildProductStructuredDataPayload(
       worstRating: '1',
     };
 
-    productData.review = validReviews.slice(0, 5).map((r: any) => ({
-      '@type': 'Review',
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: r.rating,
-        bestRating: '5',
-      },
-      author: {
-        '@type': 'Person',
-        name: r.userName || 'Verified Client',
-      },
-      ...(r.comment ? { reviewBody: r.comment } : {}),
-      ...(r.date ? { datePublished: new Date(r.date).toISOString().split('T')[0] } : {}),
-    }));
+    productData.review = validReviews.slice(0, 5).map((r: any) => {
+      const safeDate = toSafeIsoDate(r.date);
+      return {
+        '@type': 'Review',
+        reviewRating: {
+          '@type': 'Rating',
+          ratingValue: r.rating,
+          bestRating: '5',
+        },
+        author: {
+          '@type': 'Person',
+          name: r.userName || 'Verified Client',
+        },
+        ...(r.comment ? { reviewBody: r.comment } : {}),
+        ...(safeDate ? { datePublished: safeDate } : {}),
+      };
+    });
   }
 
   return { primarySchema: productData, faqSchema };

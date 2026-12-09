@@ -231,6 +231,7 @@ export function parseCsvMatrix(csvText: string): string[][] {
 const VALID_STATUSES = new Set(['research-candidate', 'verified', 'published', 'archived']);
 const VALID_AVAILABILITY = new Set(['in-stock', 'on-demand', 'out-of-stock']);
 const VALID_CONDITIONS = new Set([
+  'new-unused',
   'refurbished-tested',
   'brand-new-sealed',
   'new-open-box',

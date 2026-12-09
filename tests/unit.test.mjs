@@ -494,5 +494,35 @@ test('Structured Data: quote-only items omit Product schema to avoid GSC 1 inval
   assert.equal(priced.primarySchema.itemCondition, undefined);
 });
 
+test('Schema Hardening: handles malformed review dates, duplicate FAQs, and CSV new-unused cleanly', () => {
+  const withBadDateAndDupFaq = buildProductStructuredDataPayload(
+    {
+      title: 'Kongsberg RCU-502',
+      partNumber: 'RCU-502',
+      brandName: 'Kongsberg Maritime',
+      condition: 'new-unused',
+      reviews: [{ rating: 5, userName: 'Inspector', date: 'not-a-valid-date', comment: 'Good' }],
+      questions: [
+        { question: 'What are the exact identification details for Kongsberg RCU-502?', answer: 'Duplicate custom answer' },
+        { question: '   ', answer: 'Empty question ignored' },
+      ],
+    },
+    'kongsberg-rcu-502',
+    []
+  );
+  assert.equal(withBadDateAndDupFaq.primarySchema['@type'], 'Product');
+  assert.equal(withBadDateAndDupFaq.primarySchema.review[0].datePublished, undefined);
+
+  const faqNames = withBadDateAndDupFaq.faqSchema.mainEntity.map((q) => q.name.toLowerCase());
+  assert.equal(new Set(faqNames).size, faqNames.length);
+  assert.equal(faqNames.some((q) => !q.trim()), false);
+
+  const parsedNewUnusedCsv = parseMasterCatalogueCsv([
+    'title,partNumber,categorySlug,condition,status',
+    'Kongsberg RCU-502,RCU-502,kongsberg-marine-automation,new-unused,published',
+  ].join('\n'));
+  assert.equal(parsedNewUnusedCsv.rows[0].condition, 'new-unused');
+});
+
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

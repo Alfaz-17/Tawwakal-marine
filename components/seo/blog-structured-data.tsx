@@ -19,13 +19,22 @@ export default function BlogStructuredData({ blog, slug }: BlogStructuredDataPro
 
   const articleUrl = `https://tawwakalautomation.com/blog/${slug}`;
 
+  const toSafeIso = (val?: string): string | undefined => {
+    if (!val) return undefined;
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  };
+
+  const publishedIso = toSafeIso(blog.date);
+  const modifiedIso = toSafeIso(blog.updatedAt || blog.date);
+
   const articleData = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": blog.title,
     "image": [imageUrl],
-    ...(blog.date ? { "datePublished": new Date(blog.date).toISOString() } : {}),
-    ...(blog.updatedAt || blog.date ? { "dateModified": new Date(blog.updatedAt || blog.date!).toISOString() } : {}),
+    ...(publishedIso ? { "datePublished": publishedIso } : {}),
+    ...(modifiedIso ? { "dateModified": modifiedIso } : {}),
     "author": [{
       "@type": "Organization",
       "name": "Tawwakal Marine & Automation",

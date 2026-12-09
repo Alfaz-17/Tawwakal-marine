@@ -45,7 +45,7 @@ export async function GET() {
       else if (p.availability === 'on-demand') availability = 'preorder'
 
       const condition =
-        p.condition === 'new' || p.condition === 'brand-new-sealed' || p.condition === 'new-open-box'
+        p.condition === 'new-unused' || p.condition === 'new' || p.condition === 'brand-new-sealed' || p.condition === 'new-open-box'
           ? 'new'
           : p.condition === 'refurbished' || p.condition === 'refurbished-tested' || p.condition === 'reconditioned'
             ? 'refurbished'

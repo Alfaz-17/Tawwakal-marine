@@ -91,11 +91,11 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
            <div className="text-center py-16 border border-dashed border-[#E2E8F0] rounded-2xl bg-white p-6 sm:p-8 mt-6">
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase mb-2">No Specific Catalog Listings for {displayName}</h2>
               <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-5">
-                We frequently source {displayName} equipment upon request. Send us your required part number or equipment nameplate.
+                We carry unlisted and incoming {displayName} equipment in our warehouse. Send us your required part number or equipment nameplate to check availability.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href="/contact" className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors">
-                  Request {displayName} Sourcing
+                  Request {displayName} Quote
                 </Link>
                 <Link href="/products" className="px-5 py-2.5 border border-[#E2E8F0] text-[#0B153B] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#FAF8F5] transition-colors">
                   View All Products

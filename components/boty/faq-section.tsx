@@ -11,28 +11,28 @@ export function FAQSection() {
 
   const faqs = [
     {
-      q: "Are your products tested before shipping?",
-      a: "Yes, we check and test all industrial automation components and marine spare parts on specialized test benches before shipping to verify proper I/O communication, voltage tolerance, and processor load. We also provide recorded video proof upon request and pack each unit securely for international transit."
+      q: "How can I verify product condition and labels before buying?",
+      a: "Every listing clearly states its supplied condition—whether New / Unused, New Open-Box, or Refurbished / Tested where documented. Prior to order confirmation, we share unedited chassis and nameplate photos so your engineering team can verify exact model codes and revisions."
     },
     {
       q: "How can I search for products by exact part number?",
-      a: "Simply enter your exact manufacturer part number (e.g., 6ES7315-2EH14-0AB0, 1756-L73, or ACS800) into our search bar. Our system searches across exact part numbers, model designations, and brand names simultaneously. If a part isn't listed, use our Rapid RFQ bar to request an immediate sourcing check."
+      a: "Enter your manufacturer model or part number (such as RCU-502, RTB-420, RHUB-200-5, 6ES7315-2EH14-0AB0, or ACS800) into our search bar. If you need unlisted inventory or bulk quantities, submit an RFQ directly with our stockist team."
     },
     {
-      q: "What condition are the parts in (surplus, refurbished, new)?",
-      a: "We maintain clear condition grading for all inventory: Brand New Factory Sealed (original packaging), New Surplus / Open Box (unused), and Tested Refurbished units carefully inspected from modernized industrial and marine installations."
+      q: "Do you sell both individual spare parts and bulk lots?",
+      a: "Yes. Tawwakal Marine & Automation supplies both single-piece emergency spares for vessels and factories as well as multi-unit or full-lot wholesale orders across marine and industrial automation hardware."
     },
     {
-      q: "How fast can you deliver to vessel berths or global ports?",
-      a: "Emergency vessel orders are packed and dispatched within 24 to 48 hours. We partner with DHL Express, FedEx Priority, and air cargo networks to deliver directly to ship berths and factories in Singapore, Rotterdam, Dubai, Houston, Antwerp, and across India."
+      q: "How does worldwide shipping from Gujarat, India work?",
+      a: "We coordinate international express courier (DHL, FedEx) and buyer-nominated air freight forwarding from Bhavnagar / Gujarat, India to major maritime ports and industrial hubs worldwide. Estimated dispatch lead time is confirmed per item on your formal quotation."
     },
     {
-      q: "Can you source obsolete or discontinued automation modules?",
-      a: "Yes, this is our core specialization. We stock thousands of hard-to-find and discontinued PLCs (Siemens S7-200/300/400, Allen-Bradley SLC/PLC-5), legacy HMIs (Pro-face, Hakko), and obsolete Danfoss drives."
+      q: "Do you supply legacy or obsolete automation modules?",
+      a: "Yes. We stock hard-to-find and legacy Kongsberg modules, Watch Cabin Unit displays, HP A3600 network switches, intrinsic safety isolators, PLCs, HMIs, and drives in clearly stated condition."
     },
     {
-      q: "What support do you provide if a part has an issue?",
-      a: "All components are tested before packing. If any verified issue arises during installation, we offer an immediate replacement or a full refund."
+      q: "What commercial and inspection terms apply?",
+      a: "Any applicable return, inspection, or warranty coverage depends on the item's supplied condition and is confirmed clearly in writing on your formal quotation before payment."
     }
   ]
 
