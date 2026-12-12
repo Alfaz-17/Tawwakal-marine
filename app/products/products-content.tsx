@@ -13,9 +13,10 @@ import Breadcrumbs from "@/components/seo/breadcrumbs"
 interface ProductsContentProps {
   initialProducts?: any[]
   initialCategories?: any[]
+  initialTotalCount?: number
 }
 
-export default function ProductsContent({ initialProducts, initialCategories }: ProductsContentProps) {
+export default function ProductsContent({ initialProducts, initialCategories, initialTotalCount }: ProductsContentProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
@@ -29,6 +30,10 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || "all")
   const [selectedDivision, setSelectedDivision] = useState(searchParams.get('division') || "all")
   const [loading, setLoading] = useState(!(hasInitialProducts && hasInitialCategories))
+  const [allLoaded, setAllLoaded] = useState(
+    !hasInitialProducts || (typeof initialTotalCount === 'number' && (initialProducts?.length || 0) >= initialTotalCount)
+  )
+  const [loadingFullCatalog, setLoadingFullCatalog] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
@@ -88,6 +93,38 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
     fetchData()
   }, [hasInitialProducts, hasInitialCategories])
 
+  useEffect(() => {
+    if (allLoaded || loadingFullCatalog || !hasInitialProducts) return
+    const needsFullCatalog =
+      Boolean(searchTerm.trim()) ||
+      selectedCategory !== "all" ||
+      selectedDivision !== "all" ||
+      currentPage > 3
+
+    if (!needsFullCatalog) return
+
+    let cancelled = false
+    setLoadingFullCatalog(true)
+    api
+      .get("/products")
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.data)) {
+          setProducts(res.data)
+          setAllLoaded(true)
+        }
+      })
+      .catch((error) => {
+        console.error("Error loading remaining products:", error)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingFullCatalog(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [allLoaded, loadingFullCatalog, hasInitialProducts, searchTerm, selectedCategory, selectedDivision, currentPage])
+
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase()
     const categoryObj = selectedCategory !== "all"
@@ -131,7 +168,12 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
     })
   }, [products, searchTerm, selectedCategory, selectedDivision, categories])
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage)
+  const isFiltering = Boolean(searchTerm.trim()) || selectedCategory !== "all" || selectedDivision !== "all"
+  const effectiveTotalCount =
+    !isFiltering && !allLoaded && typeof initialTotalCount === "number"
+      ? Math.max(initialTotalCount, filteredProducts.length)
+      : filteredProducts.length
+  const totalPages = Math.ceil(effectiveTotalCount / itemsPerPage)
   const currentItems = useMemo(() => {
     const indexOfLastItem = currentPage * itemsPerPage
     const indexOfFirstItem = indexOfLastItem - itemsPerPage
@@ -286,7 +328,10 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
 
         {/* Results Counter */}
         <div className="flex items-center justify-between mb-6 text-xs text-muted-foreground">
-          <span>Showing <strong>{filteredProducts.length}</strong> equipment records</span>
+          <span>
+            Showing <strong>{effectiveTotalCount}</strong> equipment records
+            {loadingFullCatalog ? " (loading catalog...)" : ""}
+          </span>
           {(selectedCategory !== "all" || selectedDivision !== "all" || searchTerm) && (
             <button
               onClick={() => { setSearchTerm(""); updateUrlParam({ category: null, division: null, q: null }); }}
@@ -315,7 +360,7 @@ export default function ProductsContent({ initialProducts, initialCategories }: 
         </div>
 
         {/* Empty State */}
-        {filteredProducts.length === 0 && (
+        {!loadingFullCatalog && filteredProducts.length === 0 && (
           <div className="text-center py-24 border border-dashed border-border rounded bg-white p-8">
             <h3 className="text-base font-bold text-[#0B153B] uppercase mb-2">No Matching Products Found</h3>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-6">

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'Tawwakal Marine & Automation | Global Marine Equipment, Ship Spares & Industrial Automation',
   },
-  description: 'Tawwakal Marine is a leading global supplier and stockist of marine equipment, ship spare parts, and industrial automation based in Bhavnagar, India. Quality-tested PLCs, HMIs, VFD drives, navigation electronics, and marine spares with 24-48h worldwide dispatch.',
+  description: 'Tawwakal Marine & Automation is a global stockist and supplier of marine equipment, ship spare parts, and industrial automation hardware in Gujarat, India. New / unused & verified-condition PLCs, HMIs, VFD drives, Kongsberg spares, and navigation electronics.',
   keywords: [
     'Tawwakal Marine',
     'Tawwakal Marine Automation',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Tawwakal Marine & Automation | Marine Equipment & Ship Spares',
-    description: 'Tested PLCs, HMIs, VFD drives, and marine spares in stock in India. Express worldwide air dispatch.',
+    description: 'PLCs, HMIs, VFD drives, Kongsberg automation spares, and marine electronics in stock in Gujarat, India for worldwide B2B dispatch.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
   robots: {

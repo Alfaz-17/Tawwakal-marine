@@ -98,6 +98,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const canonicalSlug = (categoryObj as any)?.slug || category
     const categoryName = categoryObj?.name || decodedCategory.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
+    const catProducts = await getProducts({ categoryId: String((categoryObj as any)._id), limit: 1 })
+    const hasProducts = catProducts.length > 0
     const seoMeta = categorySeoDescriptions[canonicalSlug] || categorySeoDescriptions[decodedCategory.toLowerCase()]
 
     const title = seoMeta?.title
@@ -153,10 +155,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         images: [resolvedImg],
       },
       robots: {
-        index: true,
+        index: hasProducts,
         follow: true,
         googleBot: {
-          index: true,
+          index: hasProducts,
           follow: true,
           'max-image-preview': 'large',
           'max-snippet': -1,

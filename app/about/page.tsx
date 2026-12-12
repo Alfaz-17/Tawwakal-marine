@@ -3,7 +3,7 @@ import AboutContent from './about-content'
 
 export const metadata: Metadata = {
   title: 'About Us — Marine & Industrial Automation Stockist',
-  description: 'Learn about Tawwakal Marine (Tawwakal Automation): established stockist and exporter of genuine industrial and marine automation spares based in Bhavnagar & Alang. Supporting 300+ brands with 100% bench testing and 24-48h worldwide express dispatch.',
+  description: 'Learn about Tawwakal Marine & Automation: global stockist and supplier of industrial and marine automation spare parts based in Bhavnagar, Gujarat, India supporting single-piece and bulk B2B procurement worldwide.',
   keywords: [
     'About Tawwakal Marine',
     'Tawwakal Marine Automation',
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'About Tawwakal Marine & Automation | Marine & Industrial Stockist',
-    description: 'Direct stockist and exporter of industrial and marine automation parts from Alang & Bhavnagar.',
+    description: 'Direct stockist and global supplier of industrial and marine automation parts from Bhavnagar, Gujarat, India.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
   robots: {

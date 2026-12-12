@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const canonicalBrandParam = encodeURIComponent(brandInfo?.name || decodeURIComponent(brandName))
   const canonicalUrl = `https://tawwakalautomation.com/brand/${canonicalBrandParam}`
-  const shouldIndex = Boolean(brandInfo || products.length > 0)
+  const shouldIndex = products.length > 0
 
   return {
     title: `${displayName} Spare Parts, Drives & Modules`,
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       title: `${displayName} Spare Parts, Drives & Modules | Tawwakal Marine & Automation`,
-      description: `Tested ${displayName} automation and marine spares in stock. Express worldwide dispatch.`,
+      description: `Genuine and verified-condition ${displayName} automation and marine spares stocked for global dispatch.`,
       images: ['https://tawwakalautomation.com/og-image.png'],
     },
     robots: {

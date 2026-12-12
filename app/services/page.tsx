@@ -3,7 +3,7 @@ import ServicesContent from './services-content'
 
 export const metadata: Metadata = {
   title: 'Services & Technical Sourcing',
-  description: 'Technical sourcing, bench testing, marine spare parts reconditioning, and port-side express air dispatch services by Tawwakal Automation. Solving emergency vessel and plant downtime.',
+  description: 'Direct B2B stockist supply, part-number verification, nameplate photo matching, and international dispatch logistics for marine & industrial automation spare parts.',
   keywords: [
     'marine equipment supply services',
     'ship automation repair and sourcing',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Services & Technical Sourcing | Tawwakal Automation',
-    description: 'Direct procurement, bench simulation, and port-side express air dispatch for critical marine and industrial components.',
+    description: 'Direct procurement, specification verification, and international courier coordination for critical marine and industrial components.',
     url: 'https://tawwakalautomation.com/services',
     type: 'website',
     images: [{
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Services & Technical Sourcing | Tawwakal Automation',
-    description: 'Technical sourcing, bench testing, and express air dispatch for marine and industrial automation parts.',
+    description: 'Part-number verification, live photo confirmation, and global B2B dispatch for marine and industrial automation parts.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
 }

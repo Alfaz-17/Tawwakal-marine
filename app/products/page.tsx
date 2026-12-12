@@ -3,13 +3,13 @@ import { Suspense } from 'react'
 import ProductsContent from './products-content'
 import { MarineLoader } from '@/components/common/marine-loader'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
-import { getAllCategories, getProducts } from '@/lib/server-data'
+import { getAllCategories, getProductCount, getProducts } from '@/lib/server-data'
 
 export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Marine & Industrial Automation Equipment Catalog',
-  description: 'Browse verified marine and industrial automation spare parts by Tawwakal Marine: PLCs, HMIs, VFD inverters, marine radars, and ship spares with worldwide air dispatch.',
+  description: 'Browse marine and industrial automation spare parts stocked and supplied by Tawwakal Marine: PLCs, HMIs, VFD inverters, Kongsberg modules, and ship spares with worldwide dispatch.',
   keywords: [
     'Tawwakal Marine',
     'Tawwakal Marine Automation',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Marine & Industrial Automation Products | Tawwakal Marine',
-    description: 'Browse tested PLCs, drives, and marine spares ready for immediate worldwide dispatch.',
+    description: 'Browse PLCs, drives, Kongsberg modules, and marine spares for single-piece or bulk B2B quotation.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
   robots: {
@@ -57,20 +57,26 @@ export const metadata: Metadata = {
 }
 
 export default async function ProductsPage() {
-  const [products, categories] = await Promise.all([
-    getProducts(),
+  const [products, categories, totalCount] = await Promise.all([
+    getProducts({ limit: 36 }),
     getAllCategories(),
+    getProductCount(),
   ])
 
   return (
     <>
       <ItemListStructuredData
         products={products}
+        totalCount={totalCount}
         listName="Tawwakal Marine & Automation Equipment Catalog"
         listUrl="https://tawwakalautomation.com/products"
       />
       <Suspense fallback={<MarineLoader />}>
-        <ProductsContent initialProducts={products} initialCategories={categories} />
+        <ProductsContent
+          initialProducts={products}
+          initialCategories={categories}
+          initialTotalCount={totalCount}
+        />
       </Suspense>
     </>
   )

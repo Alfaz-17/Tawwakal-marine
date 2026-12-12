@@ -76,9 +76,9 @@ export async function getProducts(options?: {
     }
 
     let cursor = Product.find(query)
-      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku status')
+      .select('title slug partNumber modelNumber brandName condition image images category brand division sku status')
       .populate('category', 'name slug division')
-      .populate('brand', 'name logo')
+      .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })
 
     if (options?.limit && options.limit > 0) {
@@ -176,28 +176,38 @@ export async function getBrandInfoAndProducts(brandParam: string) {
     const normalized = decoded.replace(/-/g, ' ')
     const brands = await Brand.find({}).lean()
 
+    const decodedLower = decoded.toLowerCase()
+    const normalizedLower = normalized.toLowerCase()
     const targetBrand = brands.find(
       (b: any) =>
         String(b._id) === brandParam ||
-        b.name?.toLowerCase() === decoded.toLowerCase() ||
+        b.name?.toLowerCase() === decodedLower ||
         b.name?.toLowerCase().replace(/\s+/g, '-') === brandParam.toLowerCase() ||
-        b.name?.toLowerCase() === normalized.toLowerCase()
+        b.name?.toLowerCase() === normalizedLower
     )
 
     const searchName = (targetBrand as any)?.name || normalized
-    const brandNameRegex = new RegExp(`^${escapeRegex(searchName)}$`, 'i')
+    const searchLower = searchName.toLowerCase()
+    const brandNameRegex = new RegExp(`^${escapeRegex(searchName)}(?:\\s+.*)?$`, 'i')
+
+    const matchedBrandIds = brands
+      .filter((b: any) => {
+        const bLower = String(b.name || '').toLowerCase()
+        return String(b._id) === String(targetBrand?._id) || bLower === searchLower || bLower.startsWith(`${searchLower} `)
+      })
+      .map((b: any) => b._id)
 
     const orConditions: Record<string, any>[] = [{ brandName: brandNameRegex }]
-    if (targetBrand) {
-      orConditions.push({ brand: (targetBrand as any)._id })
+    if (matchedBrandIds.length > 0) {
+      orConditions.push({ brand: { $in: matchedBrandIds } })
     }
 
     const products = await Product.find({
       $and: [{ $or: orConditions }, PUBLISHED_PRODUCT_FILTER],
     })
-      .select('title slug partNumber modelNumber brandName price availability condition image images category brand featured division sku status')
+      .select('title slug partNumber modelNumber brandName condition image images category brand division sku status')
       .populate('category', 'name slug division')
-      .populate('brand', 'name logo')
+      .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })
       .lean()
 

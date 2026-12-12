@@ -29,23 +29,23 @@ export const metadata: Metadata = {
     default: 'Tawwakal Marine & Automation | Marine Equipment & Industrial Automation Supplier',
     template: '%s | Tawwakal Marine & Automation'
   },
-  description: 'Tawwakal Marine (Tawwakal Automation) is a global stockist & exporter of marine equipment, ship spare parts, and industrial automation based in Bhavnagar / Alang. Tested PLCs, HMIs, VFD drives, circuit breakers, and navigation electronics with express worldwide dispatch.',
+  description: 'Tawwakal Marine & Automation is a global stockist & supplier of marine equipment, ship spare parts, and industrial automation hardware in Gujarat, India. PLCs, HMIs, VFD drives, circuit breakers, Kongsberg spares, and navigation electronics.',
   keywords: [
     'Tawwakal Marine',
     'Tawwakal Marine Automation',
+    'Tawwakal Marine Gujarat',
     'Tawwakal Marine Bhavnagar',
-    'Tawwakal Marine Alang',
     'Tawwakal Automation',
     'marine equipment supplier',
     'ship spare parts supplier',
     'industrial automation products',
     'marine automation spare parts',
-    'Alang ship breaking spare parts',
+    'Kongsberg marine automation spares',
     'Siemens PLC spares',
     'ABB drives stockist',
     'Danfoss marine inverters',
-    'used tested industrial electronics',
-    'ship automation exporter India',
+    'new unused marine automation parts',
+    'ship automation supplier India',
     'Bhavnagar automation stockist',
     'marine navigation equipment'
   ],
@@ -53,9 +53,6 @@ export const metadata: Metadata = {
   creator: 'Tawwakal Automation',
   publisher: 'Tawwakal Automation',
   category: 'Industrial & Marine Automation Equipment',
-  alternates: {
-    canonical: 'https://tawwakalautomation.com',
-  },
   robots: {
     index: true,
     follow: true,
@@ -76,7 +73,7 @@ export const metadata: Metadata = {
     url: 'https://tawwakalautomation.com',
     siteName: 'Tawwakal Automation',
     title: 'Tawwakal Automation | Marine & Industrial Equipment Supplier',
-    description: 'B2B stockist & global exporter of marine and industrial automation parts: PLCs, HMIs, VFD drives, sensors, and marine electronics sourced directly from Alang hub.',
+    description: 'B2B stockist & global supplier of marine and industrial automation parts: PLCs, HMIs, VFD drives, Kongsberg modules, and marine electronics with B2B quotation & global dispatch.',
     images: [
       {
         url: '/og-image.png',

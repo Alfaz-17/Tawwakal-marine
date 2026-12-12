@@ -14,11 +14,12 @@ type ItemListStructuredDataProps = {
   products: Product[];
   listName?: string;
   listUrl?: string;
+  totalCount?: number;
 };
 
 // ItemList Schema - tells Google this page has a list of products
 // This helps get product listings shown as rich results in search
-export default function ItemListStructuredData({ products, listName, listUrl }: ItemListStructuredDataProps) {
+export default function ItemListStructuredData({ products, listName, listUrl, totalCount }: ItemListStructuredDataProps) {
   if (!products || products.length === 0) return null;
 
   const itemListData = {
@@ -26,7 +27,7 @@ export default function ItemListStructuredData({ products, listName, listUrl }: 
     "@type": "ItemList",
     "name": listName || "Marine & Industrial Equipment Inventory",
     "url": listUrl || "https://tawwakalautomation.com/products",
-    "numberOfItems": products.length,
+    "numberOfItems": totalCount ?? products.length,
     "itemListElement": products.slice(0, 30).map((product, index) => {
       const img = normalizeProductImageSrc(product.image) || '/og-image.png';
       return {

@@ -9,7 +9,21 @@ export async function GET() {
 
   try {
     await connectDB()
-    const products = await Product.find(PUBLISHED_PRODUCT_FILTER).populate('category').populate('brand').lean()
+    const products = await Product.find({
+      $and: [
+        PUBLISHED_PRODUCT_FILTER,
+        {
+          $or: [
+            { image: { $exists: true, $nin: ['', null] } },
+            { 'images.0': { $exists: true } },
+          ],
+        },
+      ],
+    })
+      .select('slug _id title partNumber modelNumber sku description specifications image images brand brandName category status')
+      .populate('category', 'name')
+      .populate('brand', 'name')
+      .lean()
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

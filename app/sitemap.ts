@@ -24,40 +24,64 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const [products, categories, brands, blogs] = await Promise.all([
       Product.find(PUBLISHED_PRODUCT_FILTER)
-        .select('slug _id title partNumber modelNumber sku description specifications status updatedAt')
+        .select('slug _id title partNumber modelNumber sku description specifications status category brand brandName updatedAt')
         .lean(),
       Category.find({}).select('slug _id updatedAt').lean(),
       Brand.find({}).select('name _id updatedAt').lean(),
       Blog.find({}).select('slug _id date updatedAt').lean(),
     ])
 
-    const productRoutes: MetadataRoute.Sitemap = Array.isArray(products)
-      ? products
-          .filter((p: any) => isProductIndexable(p))
-          .map((p: any) => ({
-            url: `${baseUrl}/product/${p.slug || p._id}`,
-            lastModified: new Date(p.updatedAt || new Date()),
+    const indexableProducts = Array.isArray(products)
+      ? products.filter((p: any) => isProductIndexable(p))
+      : []
+
+    const activeCategoryIds = new Set<string>()
+    const activeBrandIds = new Set<string>()
+    const activeBrandNames = new Set<string>()
+
+    for (const p of indexableProducts as any[]) {
+      if (p.category) activeCategoryIds.add(String(p.category))
+      if (p.brand) activeBrandIds.add(String(p.brand))
+      if (p.brandName && String(p.brandName).trim()) {
+        activeBrandNames.add(String(p.brandName).trim().toLowerCase())
+      }
+    }
+
+    const productRoutes: MetadataRoute.Sitemap = indexableProducts.map((p: any) => ({
+      url: `${baseUrl}/product/${p.slug || p._id}`,
+      lastModified: new Date(p.updatedAt || new Date()),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    }))
+
+    const categoryRoutes: MetadataRoute.Sitemap = Array.isArray(categories)
+      ? categories
+          .filter((c: any) => activeCategoryIds.has(String(c._id)))
+          .map((c: any) => ({
+            url: `${baseUrl}/products/${c.slug || c._id}`,
+            lastModified: new Date(c.updatedAt || new Date()),
             changeFrequency: 'weekly' as const,
-            priority: 0.9,
+            priority: 0.88,
           }))
       : []
 
-    const categoryRoutes: MetadataRoute.Sitemap = Array.isArray(categories)
-      ? categories.map((c: any) => ({
-          url: `${baseUrl}/products/${c.slug || c._id}`,
-          lastModified: new Date(c.updatedAt || new Date()),
-          changeFrequency: 'weekly' as const,
-          priority: 0.88,
-        }))
-      : []
-
     const brandRoutes: MetadataRoute.Sitemap = Array.isArray(brands)
-      ? brands.map((b: any) => ({
-          url: `${baseUrl}/brand/${encodeURIComponent(b.name)}`,
-          lastModified: new Date(b.updatedAt || new Date()),
-          changeFrequency: 'monthly' as const,
-          priority: 0.8,
-        }))
+      ? brands
+          .filter((b: any) => {
+            const bLower = String(b.name || '').trim().toLowerCase()
+            if (!bLower) return false
+            if (activeBrandIds.has(String(b._id)) || activeBrandNames.has(bLower)) return true
+            for (const prodBrandName of activeBrandNames) {
+              if (prodBrandName.startsWith(`${bLower} `)) return true
+            }
+            return false
+          })
+          .map((b: any) => ({
+            url: `${baseUrl}/brand/${encodeURIComponent(b.name)}`,
+            lastModified: new Date(b.updatedAt || new Date()),
+            changeFrequency: 'monthly' as const,
+            priority: 0.8,
+          }))
       : []
 
     const blogRoutes: MetadataRoute.Sitemap = Array.isArray(blogs)

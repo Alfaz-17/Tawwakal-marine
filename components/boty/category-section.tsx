@@ -73,9 +73,9 @@ export function CategorySection({ initialCategories }: { initialCategories?: Cat
           c => c.coreCategory === selectedSector || c.coreCategory === "Marine & Industrial Automation"
         )
 
-  // Duplicate items for infinite seamless marquee loop
+  // Duplicate items 2x to align cleanly with translateX(-50%) marquee animation
   const marqueeItems = displayList.length > 0
-    ? [...displayList, ...displayList, ...displayList]
+    ? [...displayList, ...displayList]
     : []
 
   return (
