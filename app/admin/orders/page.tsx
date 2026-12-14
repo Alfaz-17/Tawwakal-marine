@@ -27,16 +27,37 @@ interface Order {
   requiredDate?: string
   attachments?: Array<{ name: string; url: string }>
   items: OrderItem[]
-  status: 'pending' | 'quoted' | 'confirmed' | 'completed' | 'cancelled'
+  status:
+    | 'new'
+    | 'pending'
+    | 'under-review'
+    | 'supplier-verification'
+    | 'quotation-prepared'
+    | 'quotation-sent'
+    | 'quoted'
+    | 'negotiation'
+    | 'confirmed'
+    | 'completed'
+    | 'won'
+    | 'lost'
+    | 'cancelled'
   notes?: string
   createdAt: string
 }
 
 const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
-  pending: { label: "Pending", color: "bg-yellow-100 text-yellow-800", icon: Clock },
+  new: { label: "New", color: "bg-sky-100 text-sky-800", icon: Clock },
+  pending: { label: "New / Pending", color: "bg-yellow-100 text-yellow-800", icon: Clock },
+  'under-review': { label: "Under Review", color: "bg-indigo-100 text-indigo-800", icon: AlertCircle },
+  'supplier-verification': { label: "Supplier Verification", color: "bg-purple-100 text-purple-800", icon: AlertCircle },
+  'quotation-prepared': { label: "Quotation Prepared", color: "bg-cyan-100 text-cyan-800", icon: AlertCircle },
+  'quotation-sent': { label: "Quotation Sent", color: "bg-teal-100 text-teal-800", icon: AlertCircle },
   quoted: { label: "Quoted", color: "bg-teal-100 text-teal-800", icon: AlertCircle },
-  confirmed: { label: "Confirmed", color: "bg-blue-100 text-blue-800", icon: AlertCircle },
+  negotiation: { label: "Negotiation", color: "bg-amber-100 text-amber-800", icon: AlertCircle },
+  confirmed: { label: "Confirmed", color: "bg-blue-100 text-blue-800", icon: CheckCircle },
   completed: { label: "Completed", color: "bg-green-100 text-green-800", icon: CheckCircle },
+  won: { label: "Won", color: "bg-emerald-100 text-emerald-800", icon: CheckCircle },
+  lost: { label: "Lost", color: "bg-slate-200 text-slate-700", icon: XCircle },
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-800", icon: XCircle }
 }
 
@@ -112,8 +133,8 @@ export default function AdminOrdersPage() {
             <Link href="/admin" className="text-sm text-muted-foreground hover:text-accent flex items-center gap-2 mb-4">
               <ArrowLeft className="w-4 h-4" /> Back to Admin
             </Link>
-            <h1 className="text-3xl font-bold text-primary uppercase tracking-wider">Orders</h1>
-            <p className="text-sm text-muted-foreground mt-1">{orders.length} total orders</p>
+            <h1 className="text-3xl font-bold text-primary uppercase tracking-wider">Enquiries &amp; RFQs</h1>
+            <p className="text-sm text-muted-foreground mt-1">{orders.length} total enquiries</p>
           </div>
         </div>
 
@@ -126,8 +147,8 @@ export default function AdminOrdersPage() {
         {orders.length === 0 ? (
           <div className="bg-white border border-border p-12 text-center">
             <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-primary mb-2">No Orders Yet</h2>
-            <p className="text-sm text-muted-foreground">Orders from customers will appear here.</p>
+            <h2 className="text-xl font-bold text-primary mb-2">No Enquiries Yet</h2>
+            <p className="text-sm text-muted-foreground">Customer RFQs and enquiries will appear here.</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -167,7 +188,7 @@ export default function AdminOrdersPage() {
 
                       {/* Items */}
                       <div className="border-t border-border pt-4">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-2">Items Ordered</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-2">Enquired Equipment</span>
                         {order.items.map((item, idx) => (
                           <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-border last:border-0">
                             <div>
@@ -232,10 +253,18 @@ export default function AdminOrdersPage() {
                         disabled={updating === order._id}
                         className="w-full px-3 py-2 border border-border text-sm focus:border-accent focus:outline-none"
                       >
+                        <option value="new">New</option>
                         <option value="pending">Pending</option>
+                        <option value="under-review">Under Review</option>
+                        <option value="supplier-verification">Supplier Verification</option>
+                        <option value="quotation-prepared">Quotation Prepared</option>
+                        <option value="quotation-sent">Quotation Sent</option>
                         <option value="quoted">Quoted</option>
+                        <option value="negotiation">Negotiation</option>
                         <option value="confirmed">Confirmed</option>
+                        <option value="won">Won</option>
                         <option value="completed">Completed</option>
+                        <option value="lost">Lost</option>
                         <option value="cancelled">Cancelled</option>
                       </select>
                       

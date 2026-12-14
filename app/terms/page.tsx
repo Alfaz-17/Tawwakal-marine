@@ -18,11 +18,11 @@ export default function TermsPage() {
 
         <div className="bg-white rounded-3xl p-6 sm:p-12 border border-slate-200/80 shadow-xs">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#008C95]/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#008C95] mb-4">
-            <span>Commercial Terms &amp; Warranty Guidelines</span>
+            <span>Commercial Terms &amp; Condition Disclosure</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-black text-[#0B153B] uppercase tracking-tight mb-6">
-            Terms of Supply &amp; Technical Warranty
+            Terms of Supply &amp; Condition Disclosure
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 mb-8 border-b border-slate-100 pb-4">
@@ -32,10 +32,10 @@ export default function TermsPage() {
           <div className="space-y-8 text-xs sm:text-sm text-slate-700 leading-relaxed">
             <section>
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">
-                1. Quotations, Pricing &amp; Proforma
+                1. Quotations &amp; Commercial Terms
               </h2>
               <p>
-                All commercial quotations are provided in US Dollars (USD) or Euros (EUR) on an Ex-Works (EXW), FOB, or CIF port delivery basis. Quotations remain valid for 14 calendar days from date of issue due to rapid turnover of specialized marine automation stock.
+                All equipment is offered on a B2B Request for Quotation (RFQ) basis, with commercial quotations issued per enquiry on Ex-Works (EXW), FOB, or CIF port delivery terms subject to current stock availability.
               </p>
             </section>
 
@@ -62,19 +62,19 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">
-                4. Worldwide Air Freight &amp; Customs
+                4. Worldwide Air Freight &amp; Dispatch
               </h2>
               <p>
-                Stock items are dispatched within 24 to 48 hours via express international carriers (DHL Express, FedEx Priority, Emirates SkyCargo, Qatar Cargo) directly to major commercial airports and ports worldwide. All items are packed in heavy-duty, anti-static, shock-proof export crating.
+                Dispatch lead times depend on item readiness and final export inspection, confirmed in writing on your quotation. Worldwide courier (DHL, FedEx) and buyer-nominated air freight forwarding are supported in export packaging.
               </p>
             </section>
 
             <section>
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2">
-                5. Returns &amp; Claims
+                5. Inspection &amp; Claims
               </h2>
               <p>
-                In the rare event of a transit defect or specification mismatch, notice must be communicated within 7 days of delivery with bench testing logs. Approved returns are promptly replaced with an identical tested unit or issued a commercial credit.
+                Any specification discrepancy or transit issue should be reported promptly upon delivery with unboxing photos and nameplate details so our commercial team can review the claim per your formal quotation terms.
               </p>
             </section>
           </div>

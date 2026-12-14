@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   compress: true,
   // Remove X-Powered-By header — reduces attack surface & cleaner SEO
@@ -27,6 +27,15 @@ const nextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   // SEO headers — security + caching improves Google ranking signals
+  async redirects() {
+    return [
+      {
+        source: '/services',
+        destination: '/products',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {

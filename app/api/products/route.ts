@@ -131,8 +131,8 @@ export async function GET(req: Request) {
     let productsQuery = Product.find(query)
       .select(
         includeUnpublished
-          ? 'title slug partNumber modelNumber brandName coreCategory price availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed description metaTitle metaDescription keywords specifications'
-          : 'title slug partNumber modelNumber brandName price availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed'
+          ? 'title slug partNumber modelNumber brandName coreCategory availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed description metaTitle metaDescription keywords specifications'
+          : 'title slug partNumber modelNumber brandName availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed'
       )
       .populate('category', 'name slug division')
       .populate('brand', 'name logo')

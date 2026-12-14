@@ -1,8 +1,6 @@
 import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { Suspense } from 'react'
 import CategoryContent from './category-content'
-import { MarineLoader } from '@/components/common/marine-loader'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
 import { getCategoryBySlug, getAllCategories, getProducts } from '@/lib/server-data'
 
@@ -14,14 +12,14 @@ type Props = {
 
 const categorySeoDescriptions: Record<string, { title: string; description: string; keywords: string[] }> = {
   'plc-systems': {
-    title: 'PLC Systems & CPU Modules (Siemens, Allen-Bradley, Omron)',
-    description: 'Global supplier of tested PLC CPU modules, racks, and I/O cards including Siemens Simatic S7-300/400, Allen-Bradley ControlLogix, and Mitsubishi MELSEC.',
-    keywords: ['Siemens S7-300 CPU', 'Allen-Bradley PLC modules', 'Omron PLC spares', 'industrial PLC supplier India'],
+    title: 'PLC Systems & CPU Modules Stockist (Siemens, Allen-Bradley, Omron)',
+    description: 'Global stockist and supplier of new, unused & surplus PLC CPU modules, racks, and I/O cards including Siemens Simatic S7-300/400, Allen-Bradley ControlLogix, and Mitsubishi MELSEC.',
+    keywords: ['Siemens S7-300 CPU', 'Allen-Bradley PLC modules', 'Omron PLC spares', 'industrial PLC stockist India'],
   },
   'hmi-panels': {
-    title: 'HMI Touch Panels & Operator Displays',
-    description: 'Buy genuine Pro-face, Siemens Comfort, Beijer, and Hakko industrial HMI operator touch panels tested and ready for express global dispatch.',
-    keywords: ['Pro-face HMI panels', 'Siemens SIMATIC HMI', 'marine operator panel', 'industrial touch screen'],
+    title: 'HMI Touch Panels & Operator Displays Stockist',
+    description: 'Stockist of Pro-face, Siemens Comfort, Beijer, and Hakko marine & industrial HMI operator touch panels stocked in Gujarat, India for worldwide air dispatch.',
+    keywords: ['Pro-face HMI panels', 'Siemens SIMATIC HMI', 'marine operator panel', 'industrial touch screen stockist'],
   },
   'vfd-inverters': {
     title: 'VFD Drives & Frequency Inverters (Danfoss, ABB, Yaskawa)',
@@ -55,28 +53,28 @@ const categorySeoDescriptions: Record<string, { title: string; description: stri
   },
   'kongsberg-marine-automation': {
     title: 'Kongsberg Marine Automation Spares (RCU-502, RTB-420, RMP-420, RHUB-200-5)',
-    description: 'New / Unused Kongsberg RCU-502, RTB-420, RDIOR-420, RMP-420, RHUB-200-5, RSER-200 modules & operator keyboards. Single-piece or bulk quotes.',
+    description: 'New / Unused Kongsberg RCU-502, RTB-420, RDIOR-420, RMP-420, RHUB-200-5, RSER-200 modules & operator keyboards. Quick B2B RFQ.',
     keywords: ['Kongsberg RCU-502', 'Kongsberg RTB-420', 'Kongsberg RDIOR-420', 'Kongsberg RMP-420', 'Kongsberg RHUB-200-5', 'Kongsberg RSER-200'],
   },
   'watch-cabin-units': {
     title: 'Watch Cabin Unit (WCU) Displays — New / Unused Marine Alarm Panels',
-    description: '15 pcs New / Unused Watch Cabin Unit displays available for single spare orders or bulk fleet purchase. Request photos, specs & B2B quote.',
+    description: '15 pcs New / Unused Watch Cabin Unit displays available from Tawwakal Marine & Automation. Request photos, specs & B2B quote.',
     keywords: ['Watch Cabin Unit display', 'WCU display marine', 'ship cabin alarm unit'],
   },
   'network-switches': {
     title: 'HP A3600 & Industrial Network Switches — New / Unused Stock',
-    description: 'New / Unused HP A3600 switches (8 pcs) and marine/industrial Ethernet hardware for legacy control networks. Single or bulk quotes via Tawwakal.',
+    description: 'New / Unused HP A3600 switches (8 pcs) and marine/industrial Ethernet hardware for legacy control networks. Request specs & quote.',
     keywords: ['HP A3600 switch', 'HPE 3600 series spare', 'industrial network switch'],
   },
   'pcb-boards': {
-    title: 'Industrial & Marine Electronic PCB Boards — Bulk Lot (218 Pcs)',
-    description: '218 pcs New / Unused industrial and marine electronic PCB boards open for wholesale lot or selective enquiries. Request photos & quotation.',
-    keywords: ['marine PCB boards', 'industrial electronic circuit boards bulk', 'PCB board surplus'],
+    title: 'Industrial & Marine Electronic PCB Boards — Stock Inventory (218 Pcs)',
+    description: '218 pcs New / Unused industrial and marine electronic PCB boards stocked by Tawwakal Automation. Request photos & quick quotation.',
+    keywords: ['marine PCB boards', 'industrial electronic circuit boards', 'PCB board surplus'],
   },
   'mtl-intrinsic-safety-modules': {
-    title: 'MTL Intrinsic Safety Modules — 500 Pcs New / Unused (Bulk & Spares)',
-    description: '500 pcs New / Unused MTL intrinsic safety isolators & modules available for bulk traders and single-spare procurement. Request SKU list & quote.',
-    keywords: ['MTL modules', 'MTL intrinsic safety', 'Eaton MTL barriers bulk', 'hazardous area isolators'],
+    title: 'MTL Intrinsic Safety Modules — 500 Pcs New / Unused Stock',
+    description: '500 pcs New / Unused MTL intrinsic safety isolators & modules in stock for B2B procurement. Request SKU list & quick quote.',
+    keywords: ['MTL modules', 'MTL intrinsic safety', 'Eaton MTL barriers', 'hazardous area isolators'],
   },
 }
 
@@ -104,7 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const title = seoMeta?.title
       ? seoMeta.title
-      : `${categoryName} — ${(categoryObj as any)?.coreCategory || 'Marine & Industrial'} Spares`
+      : `${categoryName} Stockist & Supplier — ${(categoryObj as any)?.coreCategory || 'Marine & Industrial'} Spares`
     const categoryDesc = String((categoryObj as any)?.description || '').trim()
     const description =
       seoMeta?.description ||
@@ -212,13 +210,11 @@ export default async function CategoryPage({ params }: Props) {
         listName={`${categoryName} - Tawwakal Marine & Automation`}
         listUrl={`https://tawwakalautomation.com/products/${canonicalSlug}`}
       />
-      <Suspense fallback={<MarineLoader />}>
-        <CategoryContent
-          initialProducts={products}
-          initialCategory={categoryObj}
-          initialAllCategories={allCategories}
-        />
-      </Suspense>
+      <CategoryContent
+        initialProducts={products}
+        initialCategory={categoryObj}
+        initialAllCategories={allCategories}
+      />
     </>
   )
 }

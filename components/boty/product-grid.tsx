@@ -2,12 +2,9 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ArrowUpRight, Sparkles, Cpu, Anchor, Layers } from "lucide-react"
+import { ArrowUpRight, Cpu, Anchor, Layers } from "lucide-react"
 import api from "@/lib/api"
-import { motion } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
-import { SectionDecorations } from "@/components/common/section-decorations"
-import TawakkalBackground from "@/components/TawakkalBackground"
 
 export function ProductGrid({ initialProducts, totalProductsCount }: { initialProducts?: any[]; totalProductsCount?: number }) {
   const hasInitial = Array.isArray(initialProducts) && initialProducts.length > 0
@@ -45,98 +42,93 @@ export function ProductGrid({ initialProducts, totalProductsCount }: { initialPr
   }, [activeTab, hasInitial, initialProducts])
 
   return (
-    <section className="ta-section py-8 sm:py-20 border-b border-[#CBD5E1]" id="featured">
-      {/* Reusable Tawakkal Soft Marine Background */}
-      <TawakkalBackground variant="soft" />
-
-      <div className="ta-content relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-8">
-          <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1.5 sm:mb-2">
-            <span>FEATURED HARDWARE</span>
+    <section className="py-12 sm:py-16 bg-white border-b border-[#CBD5E1]" id="featured">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
+              Catalogue Highlights
+            </div>
+            <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
+              Featured Spares &amp; Equipment
+            </h2>
           </div>
-          
-          <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl text-[#061D45] uppercase tracking-tight">
-            FEATURED SPARES &amp; EQUIPMENT
-          </h2>
 
-          {/* Interactive Sector Switcher Tabs */}
-          <div className="mt-4 sm:mt-6 inline-flex items-center p-1 rounded-full bg-white border border-[#CBD5E1] shadow-2xs gap-0.5 sm:gap-1 max-w-full overflow-x-auto">
+          <div className="inline-flex items-center p-1 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] gap-1 self-start md:self-auto">
             <button
+              type="button"
               onClick={() => setActiveTab("all")}
-              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1 sm:gap-1.5 shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeTab === "all"
-                  ? "bg-[#061D45] text-white shadow-xs"
-                  : "text-[#061D45]/70 hover:text-[#061D45]"
+                  ? "bg-[#0B153B] text-white"
+                  : "text-[#475569] hover:text-[#0B153B]"
               }`}
             >
-              <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <Layers className="w-3.5 h-3.5" />
               <span>All Spares</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab("industrial")}
-              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1 sm:gap-1.5 shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeTab === "industrial"
-                  ? "bg-[#0095A8] text-white shadow-xs"
-                  : "text-[#061D45]/70 hover:text-[#0095A8]"
+                  ? "bg-[#008C95] text-white"
+                  : "text-[#475569] hover:text-[#008C95]"
               }`}
             >
-              <Cpu className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <Cpu className="w-3.5 h-3.5" />
               <span>Industrial</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab("marine")}
-              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1 sm:gap-1.5 shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeTab === "marine"
-                  ? "bg-[#0095A8] text-white shadow-xs"
-                  : "text-[#061D45]/70 hover:text-[#0095A8]"
+                  ? "bg-[#008C95] text-white"
+                  : "text-[#475569] hover:text-[#008C95]"
               }`}
             >
-              <Anchor className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <Anchor className="w-3.5 h-3.5" />
               <span>Marine Spares</span>
             </button>
           </div>
         </div>
 
-        {/* Loading / Empty / Grid States */}
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-56 sm:h-72 rounded-2xl bg-white animate-pulse border border-[#E2E8F0]" />
+              <div key={i} className="h-64 rounded-xl bg-[#F8FAFC] animate-pulse border border-[#E2E8F0]" />
             ))}
           </div>
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {products.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 sm:py-12 bg-white rounded-2xl border border-[#CBD5E1] p-6 sm:p-8 max-w-md mx-auto shadow-xs">
-            <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">No parts currently listed under this sector.</p>
+          <div className="text-center py-10 bg-[#F8FAFC] rounded-xl border border-[#CBD5E1] p-6 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-muted-foreground mb-4">No parts currently listed under this sector.</p>
             <Link
               href="/products"
-              className="rounded-full bg-[#061D45] text-white px-5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-[#0095A8] transition-colors inline-block"
+              className="rounded-xl bg-[#0B153B] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-[#008C95] transition-colors inline-block"
             >
               Browse Full Catalog
             </Link>
           </div>
         )}
 
-        {/* Bottom Centered Link */}
-        <div className="mt-6 sm:mt-10 text-center">
+        <div className="mt-8 text-center">
           <Link
             href="/products"
-            className="rounded-full bg-[#061D45] hover:bg-[#0095A8] text-white px-5 sm:px-7 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all duration-200 shadow-2xs inline-flex items-center gap-2"
+            className="rounded-xl bg-[#0B153B] hover:bg-[#008C95] text-white px-6 py-3 text-xs font-bold tracking-wider uppercase transition-colors inline-flex items-center gap-2"
           >
-            <span>{totalProductsCount && totalProductsCount > 0 ? `Explore All ${totalProductsCount} Products` : 'Explore Full Catalog'}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span>{totalProductsCount && totalProductsCount > 0 ? `Explore All ${totalProductsCount} Listings` : 'Explore Full Catalog'}</span>
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
-
       </div>
     </section>
   )

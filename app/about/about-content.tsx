@@ -71,7 +71,7 @@ export default function AboutContent() {
             </h2>
             
             <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">
-              Tawwakal Marine &amp; Automation operates as a dedicated B2B stockist and supplier of marine equipment, ship spare parts, and industrial automation components. We support shipping companies, ship managers, engineering businesses, industrial facilities, and marine traders with both single-piece emergency spares and bulk stock lots.
+              Tawwakal Marine &amp; Automation operates as a dedicated B2B stockist and supplier of marine equipment, ship spare parts, and industrial automation components. We support shipping companies, ship managers, engineering businesses, and industrial facilities with spare parts and automation inventory worldwide.
             </p>
 
             <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">

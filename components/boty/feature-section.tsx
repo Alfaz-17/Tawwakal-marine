@@ -25,7 +25,7 @@ export function FeatureSection() {
       title: "Engineering & Maintenance",
       icon: Wrench,
       desc: "Contracting engineering firms, overhaul workshops, and facility maintenance teams managing routine turnarounds and unexpected breakdowns.",
-      points: ["Turnaround replacement spares", "Refurbished machinery components", "Sourcing for legacy systems"]
+      points: ["Turnaround replacement spares", "Refurbished machinery components", "Legacy system inventory"]
     },
     {
       num: "04",
@@ -38,8 +38,8 @@ export function FeatureSection() {
       num: "05",
       title: "Equipment Distribution",
       icon: Truck,
-      desc: "Regional distributors, supply houses, and procurement agents looking for reliable wholesale sourcing and trade assistance.",
-      points: ["Bulk equipment enquiries", "Export documentation support", "Dependable supplier relationships"]
+      desc: "Regional distributors, supply houses, and procurement agents looking for dependable stockist spare-part supply and trade support.",
+      points: ["Multi-brand spare part enquiries", "Export documentation support", "Dependable supplier relationships"]
     }
   ]
 
@@ -105,7 +105,7 @@ export function FeatureSection() {
             )
           })}
 
-          {/* 6th Card: Sourcing Callout Card */}
+          {/* 6th Card: Stockist Callout Card */}
           <div className="rounded-[32px] bg-primary text-white p-8 flex flex-col justify-between shadow-xl">
             <div>
               <span className="px-3 py-1 rounded-full bg-white/10 text-accent text-[10px] font-bold tracking-widest uppercase inline-block mb-6">
@@ -115,7 +115,7 @@ export function FeatureSection() {
                 Need Support For Another Sector?
               </h3>
               <p className="text-xs sm:text-sm text-white/70 leading-relaxed mb-8">
-                Our sourcing network handles bespoke requests across power generation, offshore facilities, and heavy industrial applications.
+                Our warehouse inventory supports spares across power generation, offshore facilities, and heavy industrial applications.
               </p>
             </div>
 
@@ -123,7 +123,7 @@ export function FeatureSection() {
               href="/contact"
               className="rounded-full bg-white text-primary hover:bg-accent hover:text-white px-6 py-3 text-xs font-semibold uppercase tracking-wider transition-all duration-300 text-center inline-flex items-center justify-center gap-2"
             >
-              <span>Submit Sourcing RFQ</span>
+              <span>Submit Quick Enquiry</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>

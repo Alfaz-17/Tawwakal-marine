@@ -7,7 +7,7 @@ import TawakkalBackground from "@/components/TawakkalBackground"
 export function GlobalCustomers() {
   const highlights = [
     { value: "Gujarat, IN", label: "Active Dispatch & Inspection Hub", icon: Globe },
-    { value: "1 pc to Bulk", label: "Single Spares & Whole-Lot RFQs", icon: Layers },
+    { value: "Fast Quotes", label: "Quick 1-Click Spare Part RFQs", icon: Layers },
     { value: "Live Photos", label: "Nameplate & Label Check Pre-Order", icon: Camera },
     { value: "Direct RFQ", label: "Online & Email B2B Quotation Desk", icon: ShieldCheck }
   ]
@@ -26,10 +26,10 @@ export function GlobalCustomers() {
       comment: "Technical superintendents and buyers can request close-up photographs of model labels, connectors, hardware revisions, and packaging prior to purchase commitment.",
     },
     {
-      title: "Flexible Single & Bulk Procurement",
-      role: "Urgent Vessel Spares to Full Lots",
+      title: "Direct Stockist Procurement",
+      role: "Urgent Vessel & Plant Spares",
       company: "Worldwide Courier & Forwarder Support",
-      comment: "We coordinate pricing for urgent single-unit emergency replacements as well as multi-unit or full-batch acquisitions, supporting global air courier and freight forwarders.",
+      comment: "We coordinate availability and quotations for marine and factory automation spares, supporting global air courier and freight forwarders.",
     }
   ]
 

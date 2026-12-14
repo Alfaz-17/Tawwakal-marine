@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Request a Quote & Technical Enquiry | Tawwakal Automation',
-    description: 'B2B equipment enquiries, quotation requests, and rapid spare parts sourcing assistance worldwide.',
+    description: 'B2B equipment enquiries, quotation requests, and stock availability checks worldwide.',
     url: 'https://tawwakalautomation.com/contact',
     type: 'website',
     images: [{
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Contact Tawwakal Automation | Instant RFQ',
-    description: 'Get verified pricing and dispatch timelines for marine and industrial automation spares.',
+    description: 'Request availability, nameplate photos, and dispatch timelines for marine and industrial automation spares.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
 }

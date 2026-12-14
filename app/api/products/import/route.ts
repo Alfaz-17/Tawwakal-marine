@@ -180,7 +180,7 @@ export async function POST(req: Request) {
           ? await Product.findOne({ partNumber: new RegExp(`^${escapeRegex(partNumber)}$`, 'i') })
           : await Product.findOne({ slug: baseSlug });
 
-        const allowedStatus = ['research-candidate', 'verified', 'published', 'archived'].includes(
+        const allowedStatus = ['research-candidate', 'verified', ' ', 'archived'].includes(
           String(row.status || '')
         )
           ? row.status

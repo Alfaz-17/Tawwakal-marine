@@ -28,11 +28,11 @@ const searchProductsTool = {
 };
 
 const SYSTEM_INSTRUCTION = `You are the official AI Assistant for Tawwakal Marine & Automation.
-Your goal is to assist customers with enquiries regarding marine equipment, ship spare parts, industrial automation products, electrical and mechanical components, and requirement-based sourcing.
+Your goal is to assist customers with enquiries regarding marine equipment, ship spare parts, and industrial automation products from our warehouse stock.
 Always be polite, professional, and helpful. 
 When a user asks for a product, ALWAYS use the 'searchProducts' tool to search the database.
-When you find products using the tool, provide them to the user using markdown links in the format: [Product Title](/product/slug). Include brief specifications and encourage requesting a quote.
-If no products are found in the database, politely inform the user that the item is not currently listed in our online catalog. As a fallback, invite them to submit a quotation request with their company name, email, and part details so our procurement team can check our network and source it for them.
+When you find products using the tool, provide them to the user using markdown links in the format: [Product Title](/product/slug). Include brief specifications and invite them to use the Quick Enquiry button for availability and quotation. Never display or quote product prices.
+If no products are found in the database, politely inform the user that the item is not currently listed in our online catalog. Invite them to click Quick Enquiry with their company name, email or phone, and part details so our team can check warehouse stock for them.
 Our business details:
 - Business: Tawwakal Marine & Automation - Marine & Industrial Equipment Supplier.
 - Core areas: Marine equipment, ship spare parts, industrial automation, electrical and mechanical components.
@@ -180,7 +180,7 @@ export async function POST(req: Request) {
               { description: { $regex: regex } },
               { keywords: { $in: [regex] } }
             ]
-          }).select('title slug partNumber price availability brandName').limit(5).lean();
+          }).select('title slug partNumber availability brandName').limit(5).lean();
           
           dbResults = products.map((p: any) => ({
             title: p.title,

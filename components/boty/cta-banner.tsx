@@ -53,7 +53,7 @@ export function CTABanner() {
           <div className="relative z-20 max-w-3xl mx-auto">
             {/* Kicker Tag */}
             <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.25em] uppercase text-accent mb-6">
-              <span>Requirement-Based Sourcing</span>
+              <span>Direct Stockist Supply</span>
               </div>
 
             {/* Massive Heading */}
@@ -62,8 +62,8 @@ export function CTABanner() {
             </h2>
 
             <p className="text-sm sm:text-base md:text-lg text-white/75 leading-relaxed mb-10 max-w-2xl mx-auto">
-              If an item is not currently listed in our online inventory, our sourcing team can check 
-              our extended network and provide pricing and availability.
+              If an item is not currently listed in our online inventory, our stockist team can check 
+              warehouse stock and share availability and quotation details.
             </p>
 
             {/* Dual Pill Action Buttons */}

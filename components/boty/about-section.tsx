@@ -12,7 +12,7 @@ export function AboutSection() {
     { label: "Spares Categories", value: "50+" },
     { label: "OEM Brands", value: "15+" },
     { label: "Global Ports", value: "80+" },
-    { label: "Supply Model", value: "Single & Bulk" },
+    { label: "Supply Model", value: "Direct Stockist" },
   ]
 
   return (

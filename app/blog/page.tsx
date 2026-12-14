@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Marine & Industrial Automation Blog | Tawwakal Automation',
-    description: 'Technical guides, maintenance insights, and spare parts sourcing articles for marine fleets and industrial plants.',
+    description: 'Technical guides, maintenance insights, and spare parts supply articles for marine fleets and industrial plants.',
     url: 'https://tawwakalautomation.com/blog',
     type: 'website',
     images: [{
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Marine & Industrial Automation Blog | Tawwakal Automation',
-    description: 'Expert technical guides on marine and industrial automation equipment maintenance and sourcing.',
+    description: 'Expert technical guides on marine and industrial automation equipment maintenance and selection.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
   robots: {

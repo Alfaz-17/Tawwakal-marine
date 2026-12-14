@@ -63,16 +63,13 @@ export default function StructuredData() {
 
   const localBusinessData = {
     "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "WholesaleStore"],
+    "@type": "LocalBusiness",
     "name": "Tawwakal Marine & Automation Spares",
     "alternateName": "Tawwakal Marine",
     "image": "https://tawwakalautomation.com/og-image.png",
     "url": "https://tawwakalautomation.com",
     "telephone": "+916356547827",
     "email": "sales@tawwakalautomation.com",
-    "priceRange": "$$$$",
-    "currenciesAccepted": "USD, EUR, GBP, AED, INR",
-    "paymentAccepted": "Bank Wire Transfer, TT, LC",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Near Alang Ship Breaking Yard Road, Kumbharwada",

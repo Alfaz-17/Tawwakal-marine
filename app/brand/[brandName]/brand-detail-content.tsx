@@ -9,6 +9,7 @@ import { MarineLoader } from '@/components/common/marine-loader';
 import { ProductCard } from '@/components/product-card';
 import Breadcrumbs from '@/components/seo/breadcrumbs';
 import { FileText, ArrowRight } from 'lucide-react';
+import { useQuickEnquiry } from '@/components/quick-enquiry-provider';
 
 interface BrandDetailContentProps {
   initialProducts?: any[]
@@ -16,6 +17,7 @@ interface BrandDetailContentProps {
 }
 
 export default function BrandDetailContent({ initialProducts, initialBrandInfo }: BrandDetailContentProps) {
+  const { openQuickEnquiry } = useQuickEnquiry();
   const params = useParams();
   const brandName = params.brandName as string;
   const hasInitial = Array.isArray(initialProducts);
@@ -94,9 +96,17 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
                 We carry unlisted and incoming {displayName} equipment in our warehouse. Send us your required part number or equipment nameplate to check availability.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <Link href="/contact" className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors">
+                <button
+                  type="button"
+                  onClick={() => openQuickEnquiry({
+                    productTitle: `${displayName} Spare Part Enquiry`,
+                    brandName: displayName,
+                    defaultNotes: `Brand: ${displayName}\nRequired Part Number / Model:\nDelivery Location:`,
+                  })}
+                  className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+                >
                   Request {displayName} Quote
-                </Link>
+                </button>
                 <Link href="/products" className="px-5 py-2.5 border border-[#E2E8F0] text-[#0B153B] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#FAF8F5] transition-colors">
                   View All Products
                 </Link>
@@ -126,15 +136,20 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
               Looking for a Specific {displayName} Part Number?
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              If your required component, card, sensor, or assembly is not shown, share the serial number or equipment plate. Our team will verify availability through our sourcing channels.
+              If your required component, card, sensor, or assembly is not shown, share the serial number or equipment plate. Our team will check our physical warehouse inventory for availability.
             </p>
           </div>
-          <Link 
-            href="/contact" 
-            className="px-5 py-3 bg-[#0B153B] hover:bg-[#008C95] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors shrink-0 shadow-sm"
+          <button
+            type="button"
+            onClick={() => openQuickEnquiry({
+              productTitle: `${displayName} Spare Part Enquiry`,
+              brandName: displayName,
+              defaultNotes: `Brand: ${displayName}\nRequired Part Number / Model:\nDelivery Location:`,
+            })}
+            className="px-5 py-3 bg-[#0B153B] hover:bg-[#008C95] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors shrink-0 shadow-sm cursor-pointer"
           >
-            Submit {displayName} Enquiry
-          </Link>
+            Quick {displayName} Enquiry
+          </button>
         </div>
       </div>
     </main>

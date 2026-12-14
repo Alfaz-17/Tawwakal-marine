@@ -11,7 +11,6 @@ type ProductStructuredDataProps = {
     image?: string;
     images?: string[];
     category?: any;
-    price?: number;
     availability?: string;
     condition?: string;
     brandName?: string;

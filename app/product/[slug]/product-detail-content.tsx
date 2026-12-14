@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X, Mail, FileText, ExternalLink } from "lucide-react"
+import { ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X, Mail, FileText, ExternalLink, Copy, Check } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { ProductImage } from "@/components/common/product-image"
@@ -32,6 +32,16 @@ export default function ProductDetailContent({
   const [lightboxImage, setLightboxImage] = useState<string | null>(null)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [isMainImageFallback, setIsMainImageFallback] = useState(false)
+  const [copiedPart, setCopiedPart] = useState(false)
+
+  const handleCopyPart = (val: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(val).then(() => {
+        setCopiedPart(true)
+        window.setTimeout(() => setCopiedPart(false), 1800)
+      }).catch(() => {})
+    }
+  }
 
   const scrollToRfq = () => {
     const rfqEl = document.getElementById("rfq-form")
@@ -307,29 +317,40 @@ export default function ProductDetailContent({
                 {product.title}
               </h1>
 
-              {/* Part Number, Model & Pricing / RFQ Summary */}
-              <div className="flex flex-wrap items-center gap-4 py-2.5 border-y border-[#E2E8F0] my-3">
-                {primaryPartNumber && (
-                  <div className="text-xs">
-                    <span className="text-slate-500 font-semibold uppercase tracking-wider">Part Number: </span>
-                    <span className="font-mono font-black text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{primaryPartNumber}</span>
-                  </div>
-                )}
-                {product.modelNumber && product.modelNumber !== primaryPartNumber && (
-                  <div className="text-xs">
-                    <span className="text-slate-500 font-semibold uppercase tracking-wider">Model: </span>
-                    <span className="font-semibold text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{product.modelNumber}</span>
-                  </div>
-                )}
-                <div className="text-xs flex items-center gap-1.5">
-                  <span className="text-slate-500 font-semibold uppercase tracking-wider">Pricing: </span>
-                  <span className="font-sans font-extrabold text-[#0095A8] bg-[#0095A8]/10 px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wide">
-                    {product.price && product.price > 0 ? `$${Number(product.price).toLocaleString()} USD` : 'Available On Request · B2B RFQ'}
-                  </span>
-                </div>
-              </div>
+              <p className="text-[11px] text-slate-600 font-medium mb-2">
+                {product.availability === 'in-stock'
+                  ? 'Listed as warehouse stock. Request live chassis & nameplate photos with your enquiry.'
+                  : 'Stockist supply — send a Quick Enquiry to confirm warehouse availability and unit photos.'}
+              </p>
 
-              {/* Quick Action Buttons: Click-to-RFQ, Email & Datasheet */}
+              {/* Part Number & Model Summary */}
+              {(primaryPartNumber || (product.modelNumber && product.modelNumber !== primaryPartNumber)) && (
+                <div className="flex flex-wrap items-center gap-4 py-2.5 border-y border-[#E2E8F0] my-3">
+                  {primaryPartNumber && (
+                    <div className="text-xs flex items-center gap-1.5">
+                      <span className="text-slate-500 font-semibold uppercase tracking-wider">Part Number: </span>
+                      <span className="font-mono font-black text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{primaryPartNumber}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyPart(primaryPartNumber)}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#CBD5E1] bg-white hover:border-[#008C95] text-[10px] font-bold uppercase text-[#0B153B] transition-colors cursor-pointer"
+                        title="Copy part number"
+                      >
+                        {copiedPart ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-[#008C95]" />}
+                        <span>{copiedPart ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  )}
+                  {product.modelNumber && product.modelNumber !== primaryPartNumber && (
+                    <div className="text-xs">
+                      <span className="text-slate-500 font-semibold uppercase tracking-wider">Model: </span>
+                      <span className="font-semibold text-[#061D45] text-sm bg-slate-100 px-2 py-0.5 rounded">{product.modelNumber}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Quick Action Buttons: Quick Enquiry, Email & Datasheet */}
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
                 <button
                   type="button"
@@ -337,11 +358,11 @@ export default function ProductDetailContent({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#008C95] hover:bg-[#061D45] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Request Quote (RFQ)</span>
+                  <span>Send Quick Enquiry</span>
                 </button>
 
                 <a
-                  href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`RFQ: ${product.title} (${primaryPartNumber || product.modelNumber || slug})`)}&body=${encodeURIComponent(`Hello Tawwakal Automation,\n\nPlease provide current pricing, dispatch lead time, and unit/nameplate photos for:\nProduct: ${product.title}\nPart/Model: ${primaryPartNumber || product.modelNumber || "N/A"}\nRequired Quantity:\nDelivery Country / Port:\n`)}`}
+                  href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`Enquiry: ${product.title} (${primaryPartNumber || product.modelNumber || slug})`)}&body=${encodeURIComponent(`Hello Tawwakal Automation,\n\nPlease share availability confirmation, dispatch lead time, and unit/nameplate photos for:\nProduct: ${product.title}\nPart/Model: ${primaryPartNumber || product.modelNumber || "N/A"}\nDelivery Country / Port:\n`)}`}
                   onClick={() => {
                     if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
                       (window as any).gtag('event', 'email_rfq_click', { product_slug: slug, product_title: product.title })
@@ -381,14 +402,14 @@ export default function ProductDetailContent({
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
                 <div>
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B153B]">
-                    Instant Quotation (Click-to-RFQ)
+                    Quick Enquiry
                   </h2>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Enter your company name and email or contact info — product details are attached automatically.
+                    Enter your company name and email or phone.
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#008C95]/10 text-[#008C95] text-[10px] font-bold uppercase tracking-wider">
-                  RFQ Only
+                  2 Fields
                 </span>
               </div>
               <OrderForm

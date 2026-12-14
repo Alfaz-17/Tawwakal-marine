@@ -1,211 +1,150 @@
 "use client"
 
 import React, { useState } from "react"
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, ShieldCheck } from "lucide-react"
+import { Send, CheckCircle2 } from "lucide-react"
 import api from "@/lib/api"
-import TawakkalBackground from "@/components/TawakkalBackground"
 
 export function HomeContactSection() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    company: "",
-    serviceRequirement: "Marine Automation Spare",
-    message: ""
-  })
-
+  const [company, setCompany] = useState("")
+  const [contact, setContact] = useState("")
+  const [message, setMessage] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
-  }
+  const [errorMsg, setErrorMsg] = useState("")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setErrorMsg("")
+
+    const trimmedCompany = company.trim()
+    const trimmedContact = contact.trim()
+    const trimmedMessage = message.trim()
+
+    if (!trimmedCompany || !trimmedContact || !trimmedMessage) {
+      setErrorMsg("Please fill in your company name, email or phone, and part details.")
+      setStatus("error")
+      return
+    }
+
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedContact)
     setStatus("loading")
 
     try {
-      const payload = {
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        company: formData.company,
-        message: `[Requirement: ${formData.serviceRequirement}]\n${formData.message}`
-      }
+      const res = await api.post("/contact", {
+        name: trimmedCompany,
+        company: trimmedCompany,
+        email: isEmail ? trimmedContact : "",
+        phone: isEmail ? "" : trimmedContact,
+        message: trimmedMessage,
+      })
 
-      const res = await api.post("/contact", payload)
       if (res.status === 200 || res.status === 201) {
         setStatus("success")
-        setFormData({ name: "", email: "", phone: "", company: "", serviceRequirement: "Marine Automation Spare", message: "" })
+        setCompany("")
+        setContact("")
+        setMessage("")
       } else {
         setStatus("error")
       }
-    } catch (err) {
-      console.error("Submission failed:", err)
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.error || "")
       setStatus("error")
     }
   }
 
   return (
-    <section className="py-8 sm:py-20 bg-[#061D45] text-white border-b border-[#0095A8]/25 relative overflow-hidden" id="contact">
-      {/* Reusable Tawakkal Dark Marine Background */}
-      <TawakkalBackground variant="dark" />
-
-      <div className="ta-content relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-4 sm:mb-8">
-          <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1.5 sm:mb-2">
-            <span>FAST RESPONSE</span>
+    <section className="py-12 sm:py-16 bg-[#0B153B] text-white" id="contact">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#00C4D4] mb-1.5">
+            Fast Enquiry
           </div>
-
-          <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl text-white uppercase tracking-tight">
-            REQUEST A QUICK QUOTE
+          <h2 className="font-sans font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
+            Need a Specific Marine or Industrial Part?
           </h2>
+          <p className="mt-2 text-xs sm:text-sm text-white/75 max-w-lg mx-auto">
+            Send your company name, contact details, and required part number—our stockist team will respond promptly.
+          </p>
         </div>
 
-        {/* Centered Clean Form Card */}
-        <div className="max-w-2xl mx-auto">
-          <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#0B1E3F] border border-[#0095A8]/25 shadow-xl">
-            {status === "success" ? (
-              <div className="text-center py-8 sm:py-10 bg-[#04142B] rounded-2xl border border-[#0095A8]/30 p-4">
-                <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-[#0095A8] mx-auto mb-2 sm:mb-3" />
-                <h4 className="text-sm sm:text-base font-bold text-white uppercase">Quote Request Sent!</h4>
-                <p className="text-[11px] sm:text-xs text-slate-300 max-w-sm mx-auto mt-1">
-                  We received your part requirement and our team will reply via email or phone shortly.
-                </p>
-                <button
-                  onClick={() => setStatus("idle")}
-                  className="mt-4 px-4 sm:px-5 py-2 bg-[#0095A8] text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#007b8a] transition-colors"
-                >
-                  Submit Another Part Request
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
-                {/* Row 1: Name & Company */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      placeholder="Your Name"
-                      className="w-full px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-[#0095A8]/30 focus:border-[#0095A8] bg-[#04142B] text-white placeholder:text-slate-500 outline-none text-[11px] sm:text-xs transition-colors"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                      Company / Vessel (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleChange}
-                      placeholder="Company or Ship Name"
-                      className="w-full px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-[#0095A8]/30 focus:border-[#0095A8] bg-[#04142B] text-white placeholder:text-slate-500 outline-none text-[11px] sm:text-xs transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {/* Row 2: Email & Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      placeholder="your.email@company.com"
-                      className="w-full px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-[#0095A8]/30 focus:border-[#0095A8] bg-[#04142B] text-white placeholder:text-slate-500 outline-none text-[11px] sm:text-xs transition-colors"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="+91 / International number"
-                      className="w-full px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-[#0095A8]/30 focus:border-[#0095A8] bg-[#04142B] text-white placeholder:text-slate-500 outline-none text-[11px] sm:text-xs transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {/* Category Dropdown */}
-                <div className="space-y-1">
-                  <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                    Part Type
+        <div className="p-5 sm:p-7 rounded-2xl bg-[#0F1E4D] border border-white/15 shadow-lg">
+          {status === "success" ? (
+            <div className="text-center py-8 bg-[#0B153B] rounded-xl border border-[#008C95]/40 p-4">
+              <CheckCircle2 className="w-11 h-11 text-[#00C4D4] mx-auto mb-2.5" />
+              <h3 className="text-base font-bold text-white uppercase">Enquiry Sent</h3>
+              <p className="text-xs text-slate-300 max-w-sm mx-auto mt-1">
+                We received your part requirement and will reply shortly.
+              </p>
+              <button
+                type="button"
+                onClick={() => setStatus("idle")}
+                className="mt-4 px-5 py-2 bg-[#008C95] text-white text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-[#00767E] transition-colors cursor-pointer"
+              >
+                Send Another
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
+                    Company Name *
                   </label>
-                  <select
-                    name="serviceRequirement"
-                    value={formData.serviceRequirement}
-                    onChange={handleChange}
-                    className="w-full px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-[#0095A8]/30 focus:border-[#0095A8] bg-[#04142B] text-white outline-none text-[11px] sm:text-xs transition-colors"
-                  >
-                    <option value="Marine Automation Spare">Marine Spare Part</option>
-                    <option value="Industrial PLC / HMI Module">PLC / HMI Module</option>
-                    <option value="VFD Drive / Inverter">VFD Drive / Inverter</option>
-                    <option value="Navigation / Radar Electronics">Navigation &amp; Radar</option>
-                    <option value="Other Spare Part">Other Equipment</option>
-                  </select>
-                </div>
-
-                {/* Part details / Message */}
-                <div className="space-y-1">
-                  <label className="text-[10px] sm:text-[11px] font-bold text-slate-200 uppercase tracking-wider block">
-                    Part Number, Brand &amp; Details *
-                  </label>
-                  <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
+                  <input
+                    type="text"
                     required
-                    rows={3}
-                    placeholder="Enter Part Number, Brand (e.g. Siemens 6ES7..., ABB ACS800...), Quantity, or Delivery Port"
-                    className="w-full px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border border-[#0095A8]/30 focus:border-[#0095A8] bg-[#04142B] text-white placeholder:text-slate-500 outline-none text-[11px] sm:text-xs transition-colors resize-none"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    placeholder="Your company or name"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-white/20 focus:border-[#00C4D4] bg-[#0B153B] text-white placeholder:text-slate-400 outline-none text-sm sm:text-xs"
                   />
                 </div>
 
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  className="w-full mt-2 py-2.5 sm:py-3 px-4 rounded-xl bg-[#0095A8] hover:bg-[#007b8a] text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  <span>{status === "loading" ? "Submitting..." : "Send Quote Request"}</span>
-                </button>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
+                    Email or Phone *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={contact}
+                    onChange={(e) => setContact(e.target.value)}
+                    placeholder="email@company.com or +91..."
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-white/20 focus:border-[#00C4D4] bg-[#0B153B] text-white placeholder:text-slate-400 outline-none text-sm sm:text-xs"
+                  />
+                </div>
+              </div>
 
-                {status === "error" && (
-                  <p className="text-red-400 text-xs text-center font-medium">
-                    Unable to send request. Please email us directly at sales@tawwakalautomation.com.
-                  </p>
-                )}
-              </form>
-            )}
-          </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
+                  Part Number, Brand &amp; Details *
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Enter Part Number, Brand (e.g. Kongsberg RTB-420, Siemens S7-300), and Delivery Location"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-white/20 focus:border-[#00C4D4] bg-[#0B153B] text-white placeholder:text-slate-400 outline-none text-sm sm:text-xs resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={status === "loading"}
+                className="w-full py-3 px-4 rounded-xl bg-[#008C95] hover:bg-[#00767E] text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                <Send className="w-4 h-4" />
+                <span>{status === "loading" ? "Sending..." : "Send Quick Enquiry"}</span>
+              </button>
+
+              {status === "error" && (
+                <p className="text-red-300 text-xs text-center font-medium">
+                  {errorMsg || "Unable to send. Please email sales@tawwakalautomation.com."}
+                </p>
+              )}
+            </form>
+          )}
         </div>
-
       </div>
     </section>
   )

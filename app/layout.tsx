@@ -7,7 +7,7 @@ import './globals.css'
 import { Header } from "@/components/boty/header"
 import { Footer } from "@/components/boty/footer"
 import StructuredData from "@/components/seo/structured-data"
-import { AiChatWidget } from "@/components/chat/ai-chat-widget"
+import { QuickEnquiryProvider } from "@/components/quick-enquiry-provider"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -140,12 +140,13 @@ export default function RootLayout({
           </>
         )}
         <StructuredData />
-        <Header />
-        <div className="flex flex-col min-h-screen">
-          {children}
-        </div>
-        <Footer />
-        <AiChatWidget />
+        <QuickEnquiryProvider>
+          <Header />
+          <div className="flex flex-col min-h-screen">
+            {children}
+          </div>
+          <Footer />
+        </QuickEnquiryProvider>
         <Analytics />
       </body>
     </html>

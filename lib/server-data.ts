@@ -21,6 +21,7 @@ export async function getProductBySlug(slug: string) {
       : { slug }
 
     const product = await Product.findOne(query)
+      .select('-price')
       .populate('category', 'name slug division _id')
       .populate('brand', 'name logo _id')
       .lean()
@@ -76,7 +77,7 @@ export async function getProducts(options?: {
     }
 
     let cursor = Product.find(query)
-      .select('title slug partNumber modelNumber brandName condition image images category brand division sku status')
+      .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status')
       .populate('category', 'name slug division')
       .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })
@@ -95,9 +96,112 @@ export async function getProducts(options?: {
 }
 
 export async function getFeaturedProductsOrLatest(limit = 8) {
-  const featured = await getProducts({ featured: true, limit })
-  if (featured.length > 0) return featured
-  return getProducts({ limit })
+  const cacheKey = `products:featured-visual:${limit}`
+  const cached = getCache<any[]>(cacheKey)
+  if (cached) return cached
+
+  try {
+    await connectToDatabase()
+    // Prefer published listings with real uploaded photography first, then featured/latest
+    const withPhotos = serialize(
+      await Product.find({
+        $and: [
+          PUBLISHED_PRODUCT_FILTER,
+          {
+            $or: [
+              { image: { $exists: true, $nin: ['', null, '/placeholder.svg', '/product-placeholder.png'] } },
+              { 'images.0': { $exists: true } },
+            ],
+          },
+        ],
+      })
+        .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status')
+        .populate('category', 'name slug division')
+        .populate('brand', 'name')
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(limit)
+        .lean()
+    )
+
+    if (withPhotos.length >= limit) {
+      setCache(cacheKey, withPhotos, 30)
+      return withPhotos
+    }
+
+    const existingIds = new Set(withPhotos.map((p: any) => String(p._id)))
+    const fallback = await getProducts({ limit: limit * 2 })
+    const combined = [
+      ...withPhotos,
+      ...fallback.filter((p: any) => !existingIds.has(String(p._id))),
+    ].slice(0, limit)
+
+    setCache(cacheKey, combined, 30)
+    return combined
+  } catch (error) {
+    console.error('Error fetching featured products with photos:', error)
+    return getProducts({ limit })
+  }
+}
+
+export async function getCategoryProductCounts(): Promise<Record<string, number>> {
+  const cacheKey = 'categories:server:counts'
+  const cached = getCache<Record<string, number>>(cacheKey)
+  if (cached) return cached
+
+  try {
+    await connectToDatabase()
+    const grouped = await Product.aggregate([
+      { $match: PUBLISHED_PRODUCT_FILTER },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+    ])
+    const counts: Record<string, number> = {}
+    for (const row of grouped) {
+      if (row?._id) counts[String(row._id)] = Number(row.count || 0)
+    }
+    setCache(cacheKey, counts, 30)
+    return counts
+  } catch (error) {
+    console.error('Error aggregating category product counts:', error)
+    return {}
+  }
+}
+
+export async function getActiveBrands() {
+  const cacheKey = 'brands:server:active'
+  const cached = getCache<any[]>(cacheKey)
+  if (cached) return cached
+
+  try {
+    await connectToDatabase()
+    const [brands, products] = await Promise.all([
+      Brand.find({}).sort({ name: 1 }).lean(),
+      Product.find(PUBLISHED_PRODUCT_FILTER).select('brand brandName').lean(),
+    ])
+    const activeBrandIds = new Set<string>()
+    const activeBrandNames = new Set<string>()
+    for (const p of products as any[]) {
+      if (p.brand) activeBrandIds.add(String(p.brand))
+      if (p.brandName && String(p.brandName).trim()) {
+        activeBrandNames.add(String(p.brandName).trim().toLowerCase())
+      }
+    }
+    const filtered = serialize(
+      brands.filter((b: any) => {
+        const bLower = String(b.name || '').trim().toLowerCase()
+        if (!bLower) return false
+        if (activeBrandIds.has(String(b._id)) || activeBrandNames.has(bLower)) return true
+        for (const prodBrandName of activeBrandNames) {
+          if (prodBrandName.startsWith(`${bLower} `)) return true
+        }
+        return false
+      })
+    )
+    setCache(cacheKey, filtered, 30)
+    return filtered
+  } catch (error) {
+    console.error('Error fetching active brands:', error)
+    return getAllBrands()
+  }
 }
 
 export async function getProductCount() {
@@ -205,7 +309,7 @@ export async function getBrandInfoAndProducts(brandParam: string) {
     const products = await Product.find({
       $and: [{ $or: orConditions }, PUBLISHED_PRODUCT_FILTER],
     })
-      .select('title slug partNumber modelNumber brandName condition image images category brand division sku status')
+      .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status')
       .populate('category', 'name slug division')
       .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })

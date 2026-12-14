@@ -33,9 +33,9 @@ export async function GET(
 
     let product;
     if (isValidObjectId(id)) {
-      product = await Product.findById(id).populate('category').populate('brand').lean();
+      product = await Product.findById(id).select('-price').populate('category').populate('brand').lean();
     } else {
-      product = await Product.findOne({ slug: id }).populate('category').populate('brand').lean();
+      product = await Product.findOne({ slug: id }).select('-price').populate('category').populate('brand').lean();
     }
 
     if (!product) {

@@ -3,7 +3,7 @@ import AboutContent from './about-content'
 
 export const metadata: Metadata = {
   title: 'About Us — Marine & Industrial Automation Stockist',
-  description: 'Learn about Tawwakal Marine & Automation: global stockist and supplier of industrial and marine automation spare parts based in Bhavnagar, Gujarat, India supporting single-piece and bulk B2B procurement worldwide.',
+  description: 'Learn about Tawwakal Marine & Automation: global stockist and supplier of industrial and marine automation spare parts based in Bhavnagar, Gujarat, India supporting worldwide B2B procurement.',
   keywords: [
     'About Tawwakal Marine',
     'Tawwakal Marine Automation',
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Bhavnagar industrial automation exporter',
     'marine equipment supplier India',
     'tested PLC supplier',
-    'ship automation sourcing',
+    'ship automation stockist',
     'marine electronics company',
     'Tawwakal Automation',
   ],

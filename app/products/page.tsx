@@ -1,7 +1,5 @@
 import { Metadata } from 'next'
-import { Suspense } from 'react'
 import ProductsContent from './products-content'
-import { MarineLoader } from '@/components/common/marine-loader'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
 import { getAllCategories, getProductCount, getProducts } from '@/lib/server-data'
 
@@ -41,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Marine & Industrial Automation Products | Tawwakal Marine',
-    description: 'Browse PLCs, drives, Kongsberg modules, and marine spares for single-piece or bulk B2B quotation.',
+    description: 'Browse PLCs, drives, Kongsberg modules, and marine spares for fast B2B enquiry & direct quotation.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
   robots: {
@@ -71,13 +69,11 @@ export default async function ProductsPage() {
         listName="Tawwakal Marine & Automation Equipment Catalog"
         listUrl="https://tawwakalautomation.com/products"
       />
-      <Suspense fallback={<MarineLoader />}>
-        <ProductsContent
-          initialProducts={products}
-          initialCategories={categories}
-          initialTotalCount={totalCount}
-        />
-      </Suspense>
+      <ProductsContent
+        initialProducts={products}
+        initialCategories={categories}
+        initialTotalCount={totalCount}
+      />
     </>
   )
 }

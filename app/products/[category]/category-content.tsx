@@ -9,6 +9,7 @@ import { MarineLoader } from "@/components/common/marine-loader"
 import { motion, AnimatePresence } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
+import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
 
 interface CategoryContentProps {
   initialProducts?: any[]
@@ -21,6 +22,7 @@ export default function CategoryContent({
   initialCategory,
   initialAllCategories,
 }: CategoryContentProps) {
+  const { openQuickEnquiry } = useQuickEnquiry()
   const params = useParams()
   const categorySlug = params.category as string
 
@@ -119,7 +121,7 @@ export default function CategoryContent({
             {categoryName}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            {categoryInfo?.description || `Explore equipment and spare parts for ${categoryName.toLowerCase()}. Request pricing and global delivery terms.`}
+            {categoryInfo?.description || `Explore equipment and spare parts for ${categoryName.toLowerCase()}. Send a quick enquiry for availability and global delivery terms.`}
           </p>
         </div>
       </div>
@@ -171,12 +173,19 @@ export default function CategoryContent({
               No Specific Items Found in {categoryName}
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-5">
-              We frequently source equipment upon request. Submit your required model or part number directly to our team.
+              Check our incoming warehouse stock or send your required model or part number directly to our team.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/contact" className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors">
-                Submit Requirement RFQ
-              </Link>
+              <button
+                type="button"
+                onClick={() => openQuickEnquiry({
+                  productTitle: `${categoryName} Enquiry`,
+                  defaultNotes: `Category: ${categoryName}\nRequired Part Number / Model:\nDelivery Location:`,
+                })}
+                className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+              >
+                Send Quick Enquiry
+              </button>
               <Link href="/products" className="px-5 py-2.5 border border-[#E2E8F0] text-[#0B153B] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#FAF8F5] transition-colors">
                 All Products
               </Link>
@@ -217,7 +226,7 @@ export default function CategoryContent({
           </div>
         )}
 
-        {/* Clean Sourcing Info Banner */}
+        {/* Clean Stockist Info Banner */}
         <div className="mt-12 p-6 sm:p-8 bg-gradient-to-br from-[#F8FAFC] to-[#EDF6FC] border border-[#CBD5E1] rounded-3xl shadow-sm">
           <div className="max-w-4xl">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
@@ -225,10 +234,10 @@ export default function CategoryContent({
               <span>AUTOMATION STOCKIST &amp; SUPPLIER</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-[#061D45] uppercase tracking-tight mb-3">
-              {categoryName} Stockist — Single &amp; Bulk Worldwide Supply
+              {categoryName} Stockist — Worldwide B2B Supply
             </h2>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed mb-4">
-              <strong>Tawwakal Marine &amp; Automation</strong> stocks and supplies <strong>{categoryName}</strong> automation and ship spare parts for vessels, ship managers, and industrial plants worldwide, supporting urgent single-unit orders and bulk stock acquisition.
+              <strong>Tawwakal Marine &amp; Automation</strong> stocks and supplies <strong>{categoryName}</strong> automation and ship spare parts for vessels, ship managers, and industrial plants worldwide.
             </p>
             <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#061D45]">
               <span className="inline-flex items-center gap-1.5">
@@ -237,9 +246,16 @@ export default function CategoryContent({
               <span className="inline-flex items-center gap-1.5">
                 <Globe className="w-4 h-4 text-[#0095A8]" /> Worldwide Air Courier Support
               </span>
-              <Link href="/contact" className="inline-flex items-center gap-1.5 text-[#0095A8] hover:underline">
-                <FileText className="w-4 h-4" /> Request Single or Bulk Quote &rarr;
-              </Link>
+              <button
+                type="button"
+                onClick={() => openQuickEnquiry({
+                  productTitle: `${categoryName} Enquiry`,
+                  defaultNotes: `Category: ${categoryName}\nRequired Part Number / Model:\nDelivery Location:`,
+                })}
+                className="inline-flex items-center gap-1.5 text-[#0095A8] hover:underline cursor-pointer"
+              >
+                <FileText className="w-4 h-4" /> Send Quick Enquiry &rarr;
+              </button>
             </div>
           </div>
         </div>

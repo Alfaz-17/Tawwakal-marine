@@ -460,7 +460,7 @@ test('Product SEO: formats new-unused cleanly without false tested/warranty clai
   assert.equal(/12 Months|Bench & I\/O Tested|factory-sealed/i.test(condFaq.answer.replace(/not represented as refurbished, bench-tested, or factory-sealed/i, '')), false);
 });
 
-test('Structured Data: quote-only items omit Product schema to avoid GSC 1 invalid item error', () => {
+test('Structured Data: omits Offer prices and invalid Product markup across quote-only catalog', () => {
   const quoteOnly = buildProductStructuredDataPayload(
     {
       title: 'Kongsberg RTB-420 Remote Termination Board (48 Pcs New / Unused)',
@@ -477,7 +477,7 @@ test('Structured Data: quote-only items omit Product schema to avoid GSC 1 inval
   assert.equal(quoteOnly.primarySchema.offers, undefined);
   assert.equal(quoteOnly.faqSchema?.['@type'], 'FAQPage');
 
-  const priced = buildProductStructuredDataPayload(
+  const legacyPriced = buildProductStructuredDataPayload(
     {
       title: 'Kongsberg RTB-420 Remote Termination Board (48 Pcs New / Unused)',
       partNumber: 'RTB-420',
@@ -488,10 +488,17 @@ test('Structured Data: quote-only items omit Product schema to avoid GSC 1 inval
     'kongsberg-rtb-420-remote-termination-board-48-pcs',
     ['https://res.cloudinary.com/demo/image/upload/sample.jpg']
   );
-  assert.equal(priced.primarySchema['@type'], 'Product');
-  assert.equal(priced.primarySchema.offers.price, '250.00');
-  assert.equal(priced.primarySchema.offers.itemCondition, 'https://schema.org/NewCondition');
-  assert.equal(priced.primarySchema.itemCondition, undefined);
+  assert.equal(legacyPriced.primarySchema['@type'], 'WebPage');
+  assert.equal(legacyPriced.primarySchema.offers, undefined);
+
+  const faqs = buildProductFaqs({
+    title: 'Kongsberg RTB-420 Remote Termination Board (48 Pcs New / Unused)',
+    partNumber: 'RTB-420',
+    brandName: 'Kongsberg Maritime',
+    condition: 'new-unused',
+  });
+  const faqText = faqs.map((f) => `${f.question} ${f.answer}`).join(' ');
+  assert.equal(/\bbulk\b|\bpricing\b/i.test(faqText), false);
 });
 
 test('Schema Hardening: handles malformed review dates, duplicate FAQs, and CSV new-unused cleanly', () => {

@@ -60,7 +60,6 @@ export function Footer() {
 
   const companyLinks = [
     { name: "About Tawwakal Marine", href: "/about" },
-    { name: "Our Services & Capabilities", href: "/services" },
     { name: "Industries Served", href: "/#industries" },
     { name: "Supported Brands", href: "/brands" },
     { name: "Technical Articles", href: "/blog" },
@@ -68,8 +67,7 @@ export function Footer() {
 
   const procurementLinks = [
     { name: "Request a Quotation", href: "/contact" },
-    { name: "Spare Parts Enquiry", href: "/contact" },
-    { name: "Supply Capabilities", href: "/services" },
+    { name: "Product Categories", href: "/#categories" },
     { name: "Buying Workflow", href: "/#buying-process" },
     { name: "Sitemap", href: "/sitemap.xml" },
   ]

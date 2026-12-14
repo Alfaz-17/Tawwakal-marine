@@ -21,7 +21,7 @@ export function Testimonials() {
     {
       step: "03",
       title: "Receive Formal Quotation",
-      desc: "We provide structured commercial terms detailing price, equipment condition, lead times, and dispatch schedule.",
+      desc: "We provide structured commercial terms detailing availability, equipment condition, lead times, and dispatch schedule.",
       icon: CheckCircle2
     },
     {

@@ -205,7 +205,21 @@ const OrderSchema = new Schema({
   attachments: [OrderAttachmentSchema],
   status: { 
     type: String, 
-    enum: ['pending', 'quoted', 'confirmed', 'completed', 'cancelled'],
+    enum: [
+      'new',
+      'pending',
+      'under-review',
+      'supplier-verification',
+      'quotation-prepared',
+      'quotation-sent',
+      'quoted',
+      'negotiation',
+      'confirmed',
+      'completed',
+      'won',
+      'lost',
+      'cancelled',
+    ],
     default: 'pending'
   },
   notes: { type: String }

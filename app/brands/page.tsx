@@ -1,6 +1,6 @@
 import { Metadata } from 'next'
 import BrandsContent from './brands-content'
-import { getAllBrands } from '@/lib/server-data'
+import { getActiveBrands } from '@/lib/server-data'
 
 export const revalidate = 3600
 
@@ -54,6 +54,6 @@ export const metadata: Metadata = {
 }
 
 export default async function BrandsPage() {
-  const brands = await getAllBrands()
+  const brands = await getActiveBrands()
   return <BrandsContent initialBrands={brands} />
 }

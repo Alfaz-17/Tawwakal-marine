@@ -2,37 +2,40 @@
 
 import { useState } from "react"
 import { ChevronDown, HelpCircle, ArrowRight } from "lucide-react"
-import Link from "next/link"
-import { motion, AnimatePresence } from "framer-motion"
-import TawakkalBackground from "@/components/TawakkalBackground"
+import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const { openQuickEnquiry } = useQuickEnquiry()
 
   const faqs = [
     {
-      q: "How can I verify product condition and labels before buying?",
-      a: "Every listing clearly states its supplied condition—whether New / Unused, New Open-Box, or Refurbished / Tested where documented. Prior to order confirmation, we share unedited chassis and nameplate photos so your engineering team can verify exact model codes and revisions."
+      q: "How can I request a marine or industrial spare-part quotation?",
+      a: "Click Quick Enquiry on any product card, header button, or product detail page. Enter your Company Name and Email or Phone Number—the product and part number are automatically pasted for our team."
     },
     {
-      q: "How can I search for products by exact part number?",
-      a: "Enter your manufacturer model or part number (such as RCU-502, RTB-420, RHUB-200-5, 6ES7315-2EH14-0AB0, or ACS800) into our search bar. If you need unlisted inventory or bulk quantities, submit an RFQ directly with our stockist team."
+      q: "Do you stock discontinued marine automation parts?",
+      a: "Yes. Tawwakal Marine & Automation stocks and supplies legacy and hard-to-find marine automation spares including Kongsberg modules, engine monitoring components, navigation electronics, Watch Cabin Units, and older PLC/VFD hardware."
     },
     {
-      q: "Do you sell both individual spare parts and bulk lots?",
-      a: "Yes. Tawwakal Marine & Automation supplies both single-piece emergency spares for vessels and factories as well as multi-unit or full-lot wholesale orders across marine and industrial automation hardware."
+      q: "Can I submit an RFQ using only a part number?",
+      a: "Yes. Click any Quick Enquiry button or enter your exact part number into our catalog search box, add your Company Name and Email or Phone, and our team will confirm warehouse availability and share unit photos."
     },
     {
-      q: "How does worldwide shipping from Gujarat, India work?",
-      a: "We coordinate international express courier (DHL, FedEx) and buyer-nominated air freight forwarding from Bhavnagar / Gujarat, India to major maritime ports and industrial hubs worldwide. Estimated dispatch lead time is confirmed per item on your formal quotation."
+      q: "Do you supply ABB, Siemens, and Kongsberg marine & industrial automation parts?",
+      a: "Yes. As an independent B2B stockist and supplier, we supply ABB, Siemens, Kongsberg, Danfoss, Allen-Bradley, Schneider Electric, Furuno, and Sperry Marine components."
     },
     {
-      q: "Do you supply legacy or obsolete automation modules?",
-      a: "Yes. We stock hard-to-find and legacy Kongsberg modules, Watch Cabin Unit displays, HP A3600 network switches, intrinsic safety isolators, PLCs, HMIs, and drives in clearly stated condition."
+      q: "What condition categories do you supply?",
+      a: "Each listing states its specific supplied condition—such as New / Unused, Brand New (Sealed), New Open-Box, Refurbished & Tested, or Used / Tested—without blanket unverified claims."
     },
     {
-      q: "What commercial and inspection terms apply?",
-      a: "Any applicable return, inspection, or warranty coverage depends on the item's supplied condition and is confirmed clearly in writing on your formal quotation before payment."
+      q: "How can I verify product condition and labels before purchasing?",
+      a: "Prior to confirming your order, you can request unedited chassis and nameplate photographs showing exact part numbers, revisions, and physical condition."
+    },
+    {
+      q: "Can you arrange international courier shipping?",
+      a: "Yes. We export worldwide from Bhavnagar, Gujarat, India using international air couriers (DHL, FedEx) and buyer-nominated freight forwarders to ports and industrial sites."
     }
   ]
 
@@ -54,79 +57,72 @@ export function FAQSection() {
   }
 
   return (
-    <section className="ta-section py-8 sm:py-20 border-b border-[#CBD5E1]" id="faq">
+    <section className="py-12 sm:py-16 bg-[#F8FAFC] border-b border-[#CBD5E1]" id="faq">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      {/* Reusable Tawakkal Soft Marine Background */}
-      <TawakkalBackground variant="soft" />
 
-      <div className="ta-content relative z-10 max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-4 sm:mb-8">
-          <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1.5 sm:mb-2">
-            <HelpCircle className="w-3.5 h-3.5 text-[#0095A8]" />
-            <span>COMMON QUESTIONS &amp; ANSWERS</span>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Buyer Information</span>
           </div>
-          
-          <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl text-[#061D45] uppercase tracking-tight">
-            FREQUENTLY ASKED QUESTIONS
+          <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
+            Frequently Asked Questions
           </h2>
         </div>
 
-        {/* Accordion List */}
-        <div className="space-y-2.5 sm:space-y-3">
+        <div className="space-y-2.5">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx
-
             return (
-              <div 
+              <div
                 key={idx}
-                className="rounded-xl sm:rounded-2xl bg-white border border-[#CBD5E1] shadow-[0_3px_12px_rgba(6,29,69,0.04)] overflow-hidden transition-all duration-200 hover:border-[#0095A8]"
+                className="rounded-xl bg-white border border-[#CBD5E1] hover:border-[#008C95] transition-colors overflow-hidden"
               >
                 <button
+                  type="button"
                   onClick={() => toggle(idx)}
-                  className="w-full py-3 px-3.5 sm:py-5 sm:px-6 text-left flex items-center justify-between gap-3 group cursor-pointer"
+                  className="w-full py-3.5 px-4 sm:px-5 text-left flex items-center justify-between gap-3 cursor-pointer"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-sans text-[11.5px] sm:text-sm font-bold text-[#061D45] group-hover:text-[#0095A8] transition-colors leading-tight">
+                  <span className="font-sans text-xs sm:text-sm font-bold text-[#0B153B] leading-snug">
                     {faq.q}
                   </span>
-                  <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#EDF6FC] border border-[#CBD5E1] flex items-center justify-center text-[#061D45] shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180 bg-[#0095A8] text-white border-transparent" : ""}`}>
-                    <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      isOpen ? "bg-[#008C95] text-white" : "bg-[#F1F5F9] text-[#0B153B]"
+                    }`}
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
                   </div>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <div className="px-3.5 pb-3.5 pt-1 sm:px-6 sm:pb-5 text-[11px] sm:text-sm text-muted-foreground leading-relaxed border-t border-[#F1F5F9]">
-                        {faq.a}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {isOpen && (
+                  <div className="px-4 pb-4 pt-1 sm:px-5 text-xs sm:text-sm text-[#475569] leading-relaxed border-t border-[#E2E8F0]">
+                    {faq.a}
+                  </div>
+                )}
               </div>
             )
           })}
         </div>
 
-        {/* Support Link */}
-        <div className="mt-5 sm:mt-8 text-center text-[11px] sm:text-xs text-muted-foreground">
-          <span>Still have questions about a specific part? </span>
-          <Link href="/contact" className="font-bold text-[#0095A8] hover:underline uppercase tracking-wider inline-flex items-center gap-1">
-            <span>Talk to Our Team</span>
+        <div className="mt-7 text-center text-xs text-[#475569]">
+          <span>Need help identifying a part or checking availability? </span>
+          <button
+            type="button"
+            onClick={() => openQuickEnquiry()}
+            className="font-bold text-[#008C95] hover:underline uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>Open Quick Enquiry</span>
             <ArrowRight className="w-3 h-3" />
-          </Link>
+          </button>
         </div>
-
       </div>
     </section>
   )

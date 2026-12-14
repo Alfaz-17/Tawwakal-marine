@@ -2,127 +2,92 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { Clock, ShieldCheck, Globe } from "lucide-react"
+import { ShieldCheck, Globe, Layers, Camera, ArrowRight, FileText } from "lucide-react"
+import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
 
 export function Hero() {
+  const { openQuickEnquiry } = useQuickEnquiry()
+
+  const trustPoints = [
+    { label: "Marine & Industrial Supply", icon: Layers },
+    { label: "Direct Warehouse Stock", icon: ShieldCheck },
+    { label: "Live Nameplate Photos", icon: Camera },
+    { label: "Worldwide Dispatch Support", icon: Globe },
+  ]
+
   return (
-    <section className="relative w-full overflow-hidden bg-white border-b border-[#E2E8F0] min-h-[460px] h-[calc(100svh-5.25rem)] sm:min-h-[520px] sm:h-[calc(100dvh-5.5rem)] lg:h-[calc(100dvh-6rem)] flex items-center">
-      {/* Full-Bleed Panoramic Hero Graphic */}
+    <section className="relative w-full overflow-hidden bg-white border-b border-[#CBD5E1] min-h-[calc(100svh-6rem)] sm:min-h-[calc(100dvh-7rem)] flex items-center py-10 sm:py-14 lg:py-16">
+      {/* Background Hero Graphic */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/hero-marine.png"
-          alt="Tawwakal Marine &amp; Automation - Global Supplier &amp; Stockist of Industrial &amp; Marine Automation Parts"
+          src="/hero-marine.webp"
+          alt="Marine vessel control systems and industrial automation hardware supplied by Tawwakal Marine & Automation"
           fill
           priority
-          quality={85}
+          quality={84}
           sizes="100vw"
           className="object-cover object-[75%_center] sm:object-right lg:object-center select-none"
         />
-
-        {/* Directional Soft Blend: Left-to-right fade so text is crisp while ship/ocean is 100% visible */}
-        <div 
-          className="absolute inset-y-0 left-0 w-full sm:w-[65%] md:w-[55%] lg:w-[48%] xl:w-[45%] bg-gradient-to-r from-white/90 via-white/50 to-transparent z-10 pointer-events-none" 
+        <div
+          className="absolute inset-y-0 left-0 w-full sm:w-[70%] md:w-[60%] lg:w-[52%] bg-gradient-to-r from-white/95 via-white/85 to-transparent z-10 pointer-events-none"
           aria-hidden="true"
         />
       </div>
 
-      {/* Foreground Content Container - Clean, Seamless Full-Bleed (NO CARD) */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-4 sm:py-8 lg:py-10 flex flex-col justify-center h-full">
-        <div className="w-full md:max-w-xl lg:max-w-2xl xl:max-w-[620px] flex flex-col justify-center my-auto">
-          
-          {/* Top Category Label */}
-          <div className="text-[9.5px] sm:text-[11px] font-extrabold tracking-[0.2em] text-[#008C95] uppercase mb-1.5 sm:mb-2 flex items-center gap-1.5 sm:gap-2">
-            <span>TAWWAKAL MARINE</span>
-            <span className="text-[#008C95]/50">•</span>
-            <span>MARINE &amp; INDUSTRIAL SPARES</span>
+      {/* Foreground Executive Content */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col justify-center">
+        <div className="w-full md:max-w-xl lg:max-w-2xl">
+          <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold tracking-[0.18em] text-[#008C95] uppercase mb-2.5 bg-[#008C95]/10 px-3 py-1 rounded-md border border-[#008C95]/20">
+            <span>Marine &amp; Industrial Automation Stockist &amp; Supplier</span>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="font-sans font-black text-xl xs:text-2xl sm:text-3xl lg:text-4xl xl:text-[42px] text-[#0B153B] uppercase leading-[1.12] tracking-tight mb-2 sm:mb-3">
-            GLOBAL SUPPLIER &amp; STOCKIST <br />
-            <span className="text-[#008C95]">OF INDUSTRIAL &amp; MARINE</span> <br />
-            AUTOMATION PARTS
+          <h1 className="font-sans font-black text-2xl sm:text-4xl lg:text-[42px] text-[#0B153B] uppercase leading-[1.12] tracking-tight mb-3">
+            Global Stockist &amp; Supplier of{" "}
+            <span className="text-[#008C95]">Marine &amp; Industrial Automation Parts</span>
           </h1>
 
-          {/* Accent Underline Bar */}
-          <div
-            className="w-10 sm:w-12 h-1 bg-[#008C95] rounded-full mb-2 sm:mb-3 origin-left"
-            aria-hidden="true"
-          />
+          <div className="w-12 h-1 bg-[#008C95] rounded-full mb-3.5" aria-hidden="true" />
 
-          {/* Supporting Paragraph */}
-          <p className="text-[11px] sm:text-[13px] text-[#202A3A] max-w-lg leading-relaxed mb-3.5 sm:mb-5 font-medium line-clamp-2 sm:line-clamp-none">
-            Tawwakal Marine &amp; Automation is a direct stockist and supplier of marine automation equipment, ship spare parts, and industrial automation hardware with worldwide dispatch.
+          <p className="text-xs sm:text-sm text-[#1E293B] max-w-xl leading-relaxed mb-5 font-medium">
+            Direct stockist in Bhavnagar near Alang, Gujarat, India supplying new, unused, and surplus marine automation systems, ship spare parts, PLCs, HMIs, VFDs, PCBs, and navigation electronics to vessel operators and industrial plants worldwide.
           </p>
 
-          {/* Action Buttons - Compact 2-button row on mobile */}
-          <div className="flex flex-row items-center gap-2 sm:gap-3 mb-3.5 sm:mb-6">
-            {/* Primary Button */}
+          {/* Primary Conversion Actions */}
+          <div className="flex flex-wrap items-center gap-3 mb-6">
+            <button
+              type="button"
+              onClick={() => openQuickEnquiry()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#008C95] hover:bg-[#061D45] text-white px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
+            >
+              <FileText className="w-4 h-4 shrink-0" />
+              <span>Quick Enquiry</span>
+            </button>
+
             <Link
               href="/products"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#0095A8] hover:bg-[#007b8a] text-white px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-sm font-semibold tracking-wide transition-all duration-300 shadow-2xs hover:shadow-xs active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#0B153B] border border-[#CBD5E1] hover:border-[#008C95] px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-2xs"
             >
-              <span>Explore Parts</span>
-              <span aria-hidden="true" className="text-xs sm:text-sm leading-none">&rarr;</span>
-            </Link>
-
-            {/* Secondary Button */}
-            <Link
-              href="/contact"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center rounded-full bg-white hover:bg-[#F4F7FA] text-[#0B153B] border border-[#CBD5E1] hover:border-[#0095A8] px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-sm font-semibold tracking-wide transition-all duration-300 shadow-2xs active:scale-[0.98]"
-            >
-              Request Quote
+              <span>Explore Products</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
 
-          {/* 3 Bottom Feature Badges - Natural Inline (NO CARD BOXES) */}
-          <div className="pt-2 sm:pt-3 border-t border-[#CBD5E1]/80 grid grid-cols-3 gap-2 sm:gap-3 text-center sm:text-left">
-            {/* Badge 1 */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2">
-              <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#008C95]/15 flex items-center justify-center text-[#008C95] shrink-0">
-                <Clock className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-              </div>
-              <div>
-                <div className="text-[8.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#0B153B]">
-                  INVENTORY
+          {/* Truthful Capabilities Strip */}
+          <div className="pt-4 border-t border-[#CBD5E1] grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {trustPoints.map((pt) => {
+              const Icon = pt.icon
+              return (
+                <div key={pt.label} className="flex items-center gap-2 text-left">
+                  <div className="w-7 h-7 rounded-lg bg-[#0B153B]/5 border border-[#CBD5E1] flex items-center justify-center text-[#008C95] shrink-0">
+                    <Icon className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="text-[11px] font-bold text-[#0B153B] leading-tight">
+                    {pt.label}
+                  </span>
                 </div>
-                <div className="text-[7.5px] sm:text-[9px] font-semibold text-muted-foreground uppercase leading-tight">
-                  SINGLE &amp; BULK
-                </div>
-              </div>
-            </div>
-
-            {/* Badge 2 */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2">
-              <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#008C95]/15 flex items-center justify-center text-[#008C95] shrink-0">
-                <ShieldCheck className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-              </div>
-              <div>
-                <div className="text-[8.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#0B153B]">
-                  VERIFICATION
-                </div>
-                <div className="text-[7.5px] sm:text-[9px] font-semibold text-muted-foreground uppercase leading-tight">
-                  LIVE LABEL PHOTOS
-                </div>
-              </div>
-            </div>
-
-            {/* Badge 3 */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2">
-              <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#008C95]/15 flex items-center justify-center text-[#008C95] shrink-0">
-                <Globe className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-              </div>
-              <div>
-                <div className="text-[8.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#0B153B]">
-                  SHIPPING
-                </div>
-                <div className="text-[7.5px] sm:text-[9px] font-semibold text-muted-foreground uppercase leading-tight">
-                  WORLDWIDE
-                </div>
-              </div>
-            </div>
+              )
+            })}
           </div>
-
         </div>
       </div>
     </section>

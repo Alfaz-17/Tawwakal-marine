@@ -23,7 +23,7 @@ export default function AdminDashboard() {
     { title: 'Categories', value: stats.categories, icon: Grid3X3, href: '/admin/categories' },
     { title: 'Brands', value: stats.brands, icon: Award, href: '/admin/brands' },
     { title: 'Blog Posts', value: stats.blogs, icon: FileText, href: '/admin/blogs' },
-    { title: 'Customer Orders', value: stats.orders || 0, icon: ShoppingCart, href: '/admin/orders' },
+    { title: 'Customer Enquiries', value: stats.orders || 0, icon: ShoppingCart, href: '/admin/orders' },
   ];
 
   return (

@@ -32,24 +32,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shouldIndex = products.length > 0
 
   return {
-    title: `${displayName} Spare Parts, Drives & Modules`,
-    description: `Global stockist and exporter of genuine ${displayName} marine and industrial automation spare parts: PLCs, HMIs, VFD drives, and control modules with express worldwide dispatch.`,
+    title: `${displayName} Spare Parts Stockist, Drives & Modules`,
+    description: `Global stockist and supplier of new, unused & surplus ${displayName} marine and industrial automation spare parts: PLCs, HMIs, VFD drives, PCBs, and control modules shipped worldwide from Gujarat, India.`,
     keywords: [
       `${displayName} spare parts`,
+      `${displayName} stockist India`,
       `${displayName} PLC`,
       `${displayName} VFD drive`,
       `${displayName} automation`,
       `${displayName} marine equipment`,
       'Tawwakal Marine & Automation',
       'surplus industrial parts',
-      'marine spare parts supplier',
+      'marine spare parts stockist',
     ],
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${displayName} Spare Parts & Industrial Automation | Tawwakal Marine & Automation`,
-      description: `Verified ${displayName} automation and marine spares in stock. Express worldwide air dispatch.`,
+      title: `${displayName} Spare Parts Stockist & Automation | Tawwakal Marine & Automation`,
+      description: `Stocked ${displayName} new, unused & surplus marine and industrial automation spares. Worldwide express air dispatch.`,
       url: canonicalUrl,
       type: 'website',
       siteName: 'Tawwakal Marine & Automation',
@@ -62,8 +63,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${displayName} Spare Parts, Drives & Modules | Tawwakal Marine & Automation`,
-      description: `Genuine and verified-condition ${displayName} automation and marine spares stocked for global dispatch.`,
+      title: `${displayName} Spare Parts Stockist & Modules | Tawwakal Marine & Automation`,
+      description: `New, unused & surplus ${displayName} automation and marine spares stocked in Bhavnagar, Gujarat for global dispatch.`,
       images: ['https://tawwakalautomation.com/og-image.png'],
     },
     robots: {

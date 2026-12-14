@@ -56,7 +56,7 @@ export default function BlogContent({ initialBlogs }: { initialBlogs?: any[] }) 
             TECHNICAL INSIGHTS &amp; GUIDES
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Practical articles, equipment sourcing guides, and maintenance considerations for marine and industrial operations.
+            Practical articles, equipment identification guides, and maintenance considerations for marine and industrial operations.
           </p>
         </div>
       </div>

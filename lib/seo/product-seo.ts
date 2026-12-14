@@ -176,8 +176,8 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
   });
 
   faqs.push({
-    question: `Can I order individual pieces or bulk quantities of ${identifier}?`,
-    answer: `Both single-piece spares and multi-unit or bulk lot enquiries are supported. Submit your required quantity and delivery port in the quotation form on this page, or email sales@tawwakalautomation.com for current pricing and dispatch lead time.`,
+    question: `How can I request photos and a quotation for ${identifier}?`,
+    answer: `Use the Instant Enquiry form right on this page—just enter your Company Name and Email or Phone Number with the auto-attached part details, or email sales@tawwakalautomation.com for current availability and dispatch lead time.`,
   });
 
   const seenQuestions = new Set<string>();
@@ -208,9 +208,8 @@ export function buildProductStructuredDataPayload(
     ? product.reviews.filter((r: any) => Number(r?.rating) > 0)
     : [];
   const reviewCount = validReviews.length;
-  const numericPrice = Number(product?.price || 0);
-  const hasPrice = Number.isFinite(numericPrice) && numericPrice > 0;
-  const hasRichResultData = hasPrice || reviewCount > 0;
+  // Storefront displays quote-only RFQs with no public pricing, so never emit Offer prices in JSON-LD.
+  const hasRichResultData = reviewCount > 0;
 
   const brandName = product?.brandName || (product?.brand && product.brand.name) || '';
   const categoryName = product?.category?.name || 'Marine & Industrial Equipment';
@@ -336,29 +335,6 @@ export function buildProductStructuredDataPayload(
     productData.brand = {
       '@type': 'Brand',
       name: brandName,
-    };
-  }
-
-  if (hasPrice) {
-    const validUntil = new Date();
-    validUntil.setFullYear(validUntil.getFullYear() + 1);
-
-    productData.offers = {
-      '@type': 'Offer',
-      url: canonicalUrl,
-      priceCurrency: 'USD',
-      price: numericPrice.toFixed(2),
-      priceValidUntil: validUntil.toISOString().split('T')[0],
-      availability:
-        product.availability === 'out-of-stock'
-          ? 'https://schema.org/OutOfStock'
-          : 'https://schema.org/InStock',
-      itemCondition: resolvedItemCondition,
-      seller: {
-        '@type': 'Organization',
-        name: 'Tawwakal Marine & Automation',
-        url: SITE_URL,
-      },
     };
   }
 

@@ -5,7 +5,21 @@ import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { invalidateCache } from '@/lib/cache';
 
-const ALLOWED_STATUSES = ['pending', 'quoted', 'confirmed', 'completed', 'cancelled'];
+const ALLOWED_STATUSES = [
+  'new',
+  'pending',
+  'under-review',
+  'supplier-verification',
+  'quotation-prepared',
+  'quotation-sent',
+  'quoted',
+  'negotiation',
+  'confirmed',
+  'completed',
+  'won',
+  'lost',
+  'cancelled',
+];
 
 // Get single order
 export async function GET(

@@ -115,7 +115,7 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
         )}
       </section>
 
-      {/* Sourcing Notice */}
+      {/* Stockist Inquiry Notice */}
       <section className="py-8 bg-[#FAF8F5] border-t border-[#E2E8F0] mt-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">

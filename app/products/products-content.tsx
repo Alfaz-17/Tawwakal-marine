@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
 import { Search, SlidersHorizontal, X, FileText, Cpu, Anchor, Layers } from "lucide-react"
@@ -8,6 +8,7 @@ import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { motion, AnimatePresence } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
+import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 
 interface ProductsContentProps {
@@ -16,9 +17,38 @@ interface ProductsContentProps {
   initialTotalCount?: number
 }
 
-export default function ProductsContent({ initialProducts, initialCategories, initialTotalCount }: ProductsContentProps) {
-  const router = useRouter()
+function ProductsUrlSync({
+  onSync,
+}: {
+  onSync: (params: { category: string; division: string; q: string; condition: string; availability: string }) => void
+}) {
   const searchParams = useSearchParams()
+  const categoryFromUrl = searchParams.get('category') || "all"
+  const divisionFromUrl = searchParams.get('division') || "all"
+  const qFromUrl = searchParams.get('q') || ""
+  const conditionFromUrl = searchParams.get('condition') || "all"
+  const availabilityFromUrl = searchParams.get('availability') || "all"
+
+  useEffect(() => {
+    onSync({
+      category: categoryFromUrl,
+      division: divisionFromUrl,
+      q: qFromUrl,
+      condition: conditionFromUrl,
+      availability: availabilityFromUrl,
+    })
+  }, [categoryFromUrl, divisionFromUrl, qFromUrl, conditionFromUrl, availabilityFromUrl, onSync])
+
+  return null
+}
+
+function normalizeSearchToken(value?: string): string {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "")
+}
+
+export default function ProductsContent({ initialProducts, initialCategories, initialTotalCount }: ProductsContentProps) {
+  const { openQuickEnquiry } = useQuickEnquiry()
+  const router = useRouter()
   const pathname = usePathname()
 
   const hasInitialProducts = Array.isArray(initialProducts)
@@ -26,9 +56,11 @@ export default function ProductsContent({ initialProducts, initialCategories, in
 
   const [products, setProducts] = useState<any[]>(initialProducts || [])
   const [categories, setCategories] = useState<any[]>(initialCategories || [])
-  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || "")
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || "all")
-  const [selectedDivision, setSelectedDivision] = useState(searchParams.get('division') || "all")
+  const [searchTerm, setSearchTerm] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState("all")
+  const [selectedDivision, setSelectedDivision] = useState("all")
+  const [selectedCondition, setSelectedCondition] = useState("all")
+  const [selectedAvailability, setSelectedAvailability] = useState("all")
   const [loading, setLoading] = useState(!(hasInitialProducts && hasInitialCategories))
   const [allLoaded, setAllLoaded] = useState(
     !hasInitialProducts || (typeof initialTotalCount === 'number' && (initialProducts?.length || 0) >= initialTotalCount)
@@ -39,19 +71,21 @@ export default function ProductsContent({ initialProducts, initialCategories, in
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 12
 
-  useEffect(() => {
-    const categoryFromUrl = searchParams.get('category') || "all"
-    const divisionFromUrl = searchParams.get('division') || "all"
-    const qFromUrl = searchParams.get('q') || ""
-
-    setSelectedCategory(categoryFromUrl)
-    setSelectedDivision(divisionFromUrl)
-    setSearchTerm(qFromUrl)
-    setCurrentPage(1)
-  }, [searchParams])
+  const handleUrlSync = useMemo(
+    () => (next: { category: string; division: string; q: string; condition: string; availability: string }) => {
+      setSelectedCategory(next.category)
+      setSelectedDivision(next.division)
+      setSearchTerm(next.q)
+      setSelectedCondition(next.condition)
+      setSelectedAvailability(next.availability)
+      setCurrentPage(1)
+    },
+    []
+  )
 
   const updateUrlParam = (updates: Record<string, string | null>) => {
-    const params = new URLSearchParams(searchParams.toString())
+    const rawSearch = typeof window !== "undefined" ? window.location.search : ""
+    const params = new URLSearchParams(rawSearch)
     for (const [key, val] of Object.entries(updates)) {
       if (!val || val === "all") {
         params.delete(key)
@@ -64,10 +98,14 @@ export default function ProductsContent({ initialProducts, initialCategories, in
   }
 
   const handleCategoryChange = (slugOrId: string) => {
+    setSelectedCategory(slugOrId)
+    setCurrentPage(1)
     updateUrlParam({ category: slugOrId })
   }
 
   const handleDivisionChange = (division: string) => {
+    setSelectedDivision(division)
+    setCurrentPage(1)
     updateUrlParam({ division })
   }
 
@@ -99,6 +137,8 @@ export default function ProductsContent({ initialProducts, initialCategories, in
       Boolean(searchTerm.trim()) ||
       selectedCategory !== "all" ||
       selectedDivision !== "all" ||
+      selectedCondition !== "all" ||
+      selectedAvailability !== "all" ||
       currentPage > 3
 
     if (!needsFullCatalog) return
@@ -123,10 +163,11 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     return () => {
       cancelled = true
     }
-  }, [allLoaded, loadingFullCatalog, hasInitialProducts, searchTerm, selectedCategory, selectedDivision, currentPage])
+  }, [allLoaded, loadingFullCatalog, hasInitialProducts, searchTerm, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, currentPage])
 
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase()
+    const qCompact = normalizeSearchToken(q)
     const categoryObj = selectedCategory !== "all"
       ? categories.find(c => c.slug === selectedCategory || c._id === selectedCategory)
       : null
@@ -141,6 +182,12 @@ export default function ProductsContent({ initialProducts, initialCategories, in
         product.brandName?.toLowerCase().includes(q) ||
         product.brand?.name?.toLowerCase().includes(q) ||
         product.description?.toLowerCase().includes(q) ||
+        (qCompact.length >= 3 && (
+          normalizeSearchToken(product.partNumber).includes(qCompact) ||
+          normalizeSearchToken(product.modelNumber).includes(qCompact) ||
+          normalizeSearchToken(product.sku).includes(qCompact) ||
+          normalizeSearchToken(product.title).includes(qCompact)
+        )) ||
         (Array.isArray(product.keywords) && product.keywords.some((kw: string) => kw?.toLowerCase().includes(q)))
 
       const matchesCategory =
@@ -164,11 +211,26 @@ export default function ProductsContent({ initialProducts, initialCategories, in
             catDiv === selectedDivision ||
             catDiv === "both")
 
-      return matchesSearch && matchesCategory && matchesDivision
-    })
-  }, [products, searchTerm, selectedCategory, selectedDivision, categories])
+      const matchesCondition =
+        selectedCondition === "all" ||
+        (selectedCondition === "new"
+          ? ["new-unused", "new", "brand-new-sealed", "new-open-box"].includes(product.condition)
+          : product.condition === selectedCondition)
 
-  const isFiltering = Boolean(searchTerm.trim()) || selectedCategory !== "all" || selectedDivision !== "all"
+      const matchesAvailability =
+        selectedAvailability === "all" ||
+        (product.availability || "in-stock") === selectedAvailability
+
+      return matchesSearch && matchesCategory && matchesDivision && matchesCondition && matchesAvailability
+    })
+  }, [products, searchTerm, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, categories])
+
+  const isFiltering =
+    Boolean(searchTerm.trim()) ||
+    selectedCategory !== "all" ||
+    selectedDivision !== "all" ||
+    selectedCondition !== "all" ||
+    selectedAvailability !== "all"
   const effectiveTotalCount =
     !isFiltering && !allLoaded && typeof initialTotalCount === "number"
       ? Math.max(initialTotalCount, filteredProducts.length)
@@ -193,6 +255,9 @@ export default function ProductsContent({ initialProducts, initialCategories, in
 
   return (
     <main className="min-h-screen pb-20">
+      <Suspense fallback={null}>
+        <ProductsUrlSync onSync={handleUrlSync} />
+      </Suspense>
       {/* Page Hero Header */}
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -281,46 +346,84 @@ export default function ProductsContent({ initialProducts, initialCategories, in
             )}
           </div>
 
-          {/* Desktop Categories Filter Chips */}
-          <div className="hidden lg:flex items-center gap-2 flex-wrap">
+          {/* Desktop Condition & Availability Filters + Categories */}
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+            <select
+              value={selectedCondition}
+              onChange={(e) => {
+                const val = e.target.value
+                setSelectedCondition(val)
+                setCurrentPage(1)
+                updateUrlParam({ condition: val })
+              }}
+              aria-label="Filter by condition"
+              className="px-3 py-2 bg-[#F8FAFC] border border-border rounded-xl text-xs font-semibold text-[#0B153B] outline-hidden focus:border-[#008C95]"
+            >
+              <option value="all">All Conditions</option>
+              <option value="new">New / Unused / Sealed</option>
+              <option value="refurbished-tested">Refurbished &amp; Tested</option>
+              <option value="used-tested">Used / Tested</option>
+            </select>
+
+            <select
+              value={selectedAvailability}
+              onChange={(e) => {
+                const val = e.target.value
+                setSelectedAvailability(val)
+                setCurrentPage(1)
+                updateUrlParam({ availability: val })
+              }}
+              aria-label="Filter by availability"
+              className="px-3 py-2 bg-[#F8FAFC] border border-border rounded-xl text-xs font-semibold text-[#0B153B] outline-hidden focus:border-[#008C95]"
+            >
+              <option value="all">All Availability</option>
+              <option value="in-stock">In Stock</option>
+              <option value="on-demand">Available on Order</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Desktop Categories Filter Chips */}
+        <div className="hidden lg:flex items-center gap-2 flex-wrap mb-6">
+          <button
+            onClick={() => handleCategoryChange("all")}
+            className={`px-3.5 py-1.5 uppercase text-[11px] tracking-wider font-bold rounded-full transition-all ${
+              selectedCategory === "all"
+                ? "bg-primary text-white shadow-sm"
+                : "bg-white border border-border text-foreground/80 hover:border-[#008C95]"
+            }`}
+          >
+            All Categories
+          </button>
+          {(showAllCategories ? categories : categories.slice(0, 8)).map((cat) => (
             <button
-              onClick={() => handleCategoryChange("all")}
-              className={`px-4 py-2 uppercase text-[11px] tracking-wider font-bold rounded-full transition-all ${
-                selectedCategory === "all"
+              key={cat._id}
+              onClick={() => handleCategoryChange(cat.slug || cat._id)}
+              className={`px-3.5 py-1.5 uppercase text-[11px] tracking-wider font-bold rounded-full transition-all ${
+                selectedCategory === (cat.slug || cat._id)
                   ? "bg-primary text-white shadow-sm"
-                  : "bg-muted/40 text-foreground/80 hover:bg-muted"
+                  : "bg-white border border-border text-foreground/80 hover:border-[#008C95]"
               }`}
             >
-              All
+              {cat.name}
             </button>
-            {(showAllCategories ? categories : categories.slice(0, 8)).map((cat) => (
-              <button
-                key={cat._id}
-                onClick={() => handleCategoryChange(cat.slug || cat._id)}
-                className={`px-4 py-2 uppercase text-[11px] tracking-wider font-bold rounded-full transition-all ${
-                  selectedCategory === (cat.slug || cat._id)
-                    ? "bg-primary text-white shadow-sm"
-                    : "bg-muted/40 text-foreground/80 hover:bg-muted"
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
-            {categories.length > 8 && (
-              <button
-                type="button"
-                onClick={() => setShowAllCategories((prev) => !prev)}
-                className="px-3.5 py-2 uppercase text-[11px] tracking-wider font-bold rounded-full border border-border text-[#008C95] hover:bg-muted/40 transition-all"
-              >
-                {showAllCategories ? "Show Fewer" : `+${categories.length - 8} More`}
-              </button>
-            )}
-          </div>
+          ))}
+          {categories.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowAllCategories((prev) => !prev)}
+              className="px-3.5 py-1.5 uppercase text-[11px] tracking-wider font-bold rounded-full border border-border text-[#008C95] bg-white hover:bg-muted/40 transition-all"
+            >
+              {showAllCategories ? "Show Fewer" : `+${categories.length - 8} More`}
+            </button>
+          )}
+        </div>
 
-          {/* Mobile Filter Button */}
+        {/* Mobile Filter Button */}
+        <div className="lg:hidden mb-4">
           <button
             onClick={() => setShowFilters(true)}
-            className="lg:hidden w-full py-2.5 px-4 bg-[#F4F7FA] border border-border flex items-center justify-center gap-2 uppercase text-xs tracking-wider font-bold rounded text-[#0B153B]"
+            className="w-full py-2.5 px-4 bg-white border border-border flex items-center justify-center gap-2 uppercase text-xs tracking-wider font-bold rounded-xl text-[#0B153B]"
           >
             <SlidersHorizontal className="w-4 h-4 text-accent" /> Filter Categories
           </button>
@@ -332,9 +435,16 @@ export default function ProductsContent({ initialProducts, initialCategories, in
             Showing <strong>{effectiveTotalCount}</strong> equipment records
             {loadingFullCatalog ? " (loading catalog...)" : ""}
           </span>
-          {(selectedCategory !== "all" || selectedDivision !== "all" || searchTerm) && (
+          {(selectedCategory !== "all" || selectedDivision !== "all" || selectedCondition !== "all" || selectedAvailability !== "all" || searchTerm) && (
             <button
-              onClick={() => { setSearchTerm(""); updateUrlParam({ category: null, division: null, q: null }); }}
+              onClick={() => {
+                setSearchTerm("")
+                setSelectedCategory("all")
+                setSelectedDivision("all")
+                setSelectedCondition("all")
+                setSelectedAvailability("all")
+                updateUrlParam({ category: null, division: null, condition: null, availability: null, q: null })
+              }}
               className="text-accent hover:underline font-semibold"
             >
               Reset all filters
@@ -366,13 +476,17 @@ export default function ProductsContent({ initialProducts, initialCategories, in
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-6">
               If your required part number is not visible in the online catalog yet, contact our sales desk directly to check unlisted warehouse stock.
             </p>
-            <Link
-              href={searchTerm ? `/contact?partNumber=${encodeURIComponent(searchTerm)}` : "/contact"}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white text-xs font-bold uppercase tracking-wider rounded"
+            <button
+              type="button"
+              onClick={() => openQuickEnquiry({
+                productTitle: searchTerm ? `Unlisted Part Enquiry: ${searchTerm}` : "Spare Part Availability Enquiry",
+                partNumber: searchTerm || undefined,
+              })}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#008C95] hover:bg-[#061D45] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
             >
               <FileText className="w-4 h-4" />
-              <span>Submit Part Enquiry</span>
-            </Link>
+              <span>Send Quick Part Enquiry</span>
+            </button>
           </div>
         )}
 
@@ -478,7 +592,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
           <div className="p-6 bg-[#0B153B] text-white rounded">
             <h3 className="text-base font-bold uppercase tracking-wider mb-2 text-white">Quotation Process</h3>
             <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-              All listed equipment is available via B2B quotation. Submit your desired items with required quantity and delivery location to receive pricing and dispatch timelines.
+              All listed equipment is available via quick B2B enquiry. Submit your company name and contact info on any product card to receive availability, unit photos, and dispatch timelines.
             </p>
           </div>
         </div>

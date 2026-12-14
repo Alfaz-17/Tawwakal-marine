@@ -53,17 +53,17 @@ export default function NotFound() {
             Popular Navigation Hubs:
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
-            <Link href="/products?category=plc-systems" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
+            <Link href="/products/plc-systems" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
               <span>&rarr;</span> PLC Systems &amp; Modules
             </Link>
-            <Link href="/products?category=vfd-inverters" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
+            <Link href="/products/vfd-inverters" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
               <span>&rarr;</span> Variable Frequency Drives
             </Link>
-            <Link href="/products?category=marine-radar" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
+            <Link href="/products/marine-radar" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
               <span>&rarr;</span> Marine Radar &amp; Telecom
             </Link>
             <Link href="/brands" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> Browse All 300+ Brands
+              <span>&rarr;</span> Browse All Manufacturers
             </Link>
             <Link href="/contact" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
               <span>&rarr;</span> Submit RFQ / Enquiry

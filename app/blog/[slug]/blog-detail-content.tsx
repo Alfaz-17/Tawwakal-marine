@@ -56,7 +56,7 @@ export default function BlogDetailContent({ blog }: { blog: any }) {
           <div 
             className="space-y-4 text-xs sm:text-sm leading-relaxed"
             dangerouslySetInnerHTML={{ 
-              __html: blog.content || `<p>${blog.excerpt}</p><p>For further technical guidance regarding this equipment topic or specific spare parts availability, contact the Tawwakal Automation sourcing team.</p>` 
+              __html: blog.content || `<p>${blog.excerpt}</p><p>For further technical guidance regarding this equipment topic or specific spare parts availability, contact the Tawwakal Automation sales team.</p>` 
             }} 
           />
         </div>

@@ -1,113 +1,95 @@
 "use client"
 
 import { Search, ShieldCheck, FileText, Plane, ArrowRight } from "lucide-react"
-import Link from "next/link"
-import { motion } from "framer-motion"
-import TawakkalBackground from "@/components/TawakkalBackground"
+import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
 
 export function EasyBuyingProcess() {
+  const { openQuickEnquiry } = useQuickEnquiry()
+
   const steps = [
     {
       step: "01",
-      title: "Discover & Inquire",
-      desc: "Input your exact part number, OEM model, or equipment nameplate from Siemens, ABB, Danfoss, or Woodward.",
+      title: "Send Your Requirement",
+      desc: "Share your required part number, manufacturer, model code, or nameplate details via Quick Enquiry or email.",
       icon: Search
     },
     {
       step: "02",
-      title: "Bench-Test Verification",
-      desc: "Every electronic module undergoes 100% bench and I/O testing on simulation racks to verify operational readiness.",
+      title: "Verify Stock & Condition",
+      desc: "Our stockist team checks part numbers, warehouse availability, and condition details accurately.",
       icon: ShieldCheck
     },
     {
       step: "03",
-      title: "Instant Commercial RFQ",
-      desc: "Receive structured proforma terms detailing condition, exact pricing, customs codes, and dispatch timelines within 2 hours.",
+      title: "Photos & Quotation",
+      desc: "Receive clear condition disclosures, live unit/nameplate photographs where stocked, and commercial RFQ terms.",
       icon: FileText
     },
     {
       step: "04",
-      title: "Express Worldwide Dispatch",
-      desc: "Secure shockproof export packaging with express dispatch via DHL, FedEx, or air freight directly to your plant or vessel berth.",
+      title: "Supply & Dispatch",
+      desc: "Upon order confirmation, equipment is packed in protective export crating and coordinated for global delivery.",
       icon: Plane
     }
   ]
 
   return (
-    <section id="buying-process" className="ta-section py-8 sm:py-20 border-b border-[#CBD5E1]">
-      {/* Reusable Tawakkal Light Marine Background */}
-      <TawakkalBackground variant="light" />
-
-      <div className="ta-content relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-12">
-          <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1.5 sm:mb-2">
-            <span>TRANSPARENT PROCUREMENT WORKFLOW</span>
+    <section id="buying-process" className="py-12 sm:py-16 bg-[#F8FAFC] border-b border-[#CBD5E1]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
+            Transparent Procurement Workflow
           </div>
-          
-          <h2 className="font-sans font-black text-xl sm:text-3xl lg:text-4xl text-[#061D45] uppercase tracking-tight">
-            OUR WORKING PROCESS
+          <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
+            How Our Stockist Supply Process Works
           </h2>
-          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            From technical part identification to bench simulation and port-side express air dispatch in 4 reliable steps.
+          <p className="mt-2 text-xs sm:text-sm text-[#475569] max-w-xl mx-auto leading-relaxed">
+            From part-number identification to photo confirmation and international dispatch in 4 clear steps.
           </p>
         </div>
 
-        {/* 4-Step Cards Grid - 2 cols on mobile */}
-        <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-          {/* Subtle Horizontal Desktop Connecting Line */}
-          <div className="hidden lg:block absolute top-12 left-12 right-12 h-0.5 border-t border-dashed border-[#0095A8]/30 -z-0" aria-hidden="true" />
-
-          {steps.map((st, idx) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {steps.map((st) => {
             const Icon = st.icon
-
             return (
-              <motion.div
+              <div
                 key={st.step}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="rounded-2xl sm:rounded-3xl bg-white border border-[#CBD5E1] hover:border-[#0095A8] p-3 sm:p-6 shadow-[0_3px_12px_rgba(6,29,69,0.05)] hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative group flex flex-col justify-between"
+                className="rounded-xl bg-white border border-[#CBD5E1] hover:border-[#008C95] p-5 shadow-2xs transition-colors flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3 sm:mb-5">
-                    <span className="font-mono text-[10px] sm:text-xs font-black px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#061D45] text-white shadow-2xs">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-xs font-black px-2.5 py-1 rounded-md bg-[#0B153B] text-white">
                       {st.step}
                     </span>
-                    <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#0095A8]/10 text-[#0095A8] flex items-center justify-center group-hover:bg-[#0095A8] group-hover:text-white transition-colors duration-200 shrink-0">
-                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <div className="w-10 h-10 rounded-lg bg-[#008C95]/10 text-[#008C95] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" />
                     </div>
                   </div>
-
-                  <h3 className="font-sans text-xs sm:text-base font-bold text-[#061D45] group-hover:text-[#0095A8] transition-colors uppercase tracking-tight mb-1 sm:mb-2 leading-tight line-clamp-2">
+                  <h3 className="font-sans text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-tight mb-2 leading-snug">
                     {st.title}
                   </h3>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-3 sm:line-clamp-none">
+                  <p className="text-xs text-[#475569] leading-relaxed">
                     {st.desc}
                   </p>
                 </div>
-
-                <div className="mt-2 pt-2 sm:mt-4 sm:pt-3 border-t border-[#F1F5F9] flex items-center text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#0095A8]">
-                  <span>Step {st.step} of 04</span>
+                <div className="mt-4 pt-3 border-t border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-[#008C95]">
+                  Step {st.step} of 04
                 </div>
-              </motion.div>
+              </div>
             )
           })}
         </div>
 
-        {/* Bottom CTA */}
-        <div className="mt-6 sm:mt-10 text-center">
-          <Link
-            href="/contact"
-            className="rounded-full bg-[#0095A8] hover:bg-[#007b8a] text-white px-5 sm:px-7 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-2xs inline-flex items-center gap-1.5 sm:gap-2"
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={() => openQuickEnquiry()}
+            className="rounded-xl bg-[#008C95] hover:bg-[#0B153B] text-white px-6 py-3 text-xs font-bold uppercase tracking-wider transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
           >
-            <span>Start an Equipment Inquiry</span>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </Link>
+            <span>Start Quick Enquiry</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
-
       </div>
     </section>
   )
