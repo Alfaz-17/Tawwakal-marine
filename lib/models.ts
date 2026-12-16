@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from 'mongoose';
+import mongoose, { Schema, model, models, type Model } from 'mongoose';
 
 const UserSchema = new Schema({
   name: { type: String, required: true },
@@ -6,7 +6,7 @@ const UserSchema = new Schema({
   password: { type: String, required: true },
 }, { timestamps: true });
 
-export const User = models?.User || model('User', UserSchema);
+export const User: Model<any> = (models?.User as Model<any>) || model<any>('User', UserSchema);
 
 const CategorySchema = new Schema({
   name: { type: String, required: true },
@@ -37,7 +37,7 @@ CategorySchema.pre('save', function(this: any) {
   }
 });
 
-export const Category = models?.Category || model('Category', CategorySchema);
+export const Category: Model<any> = (models?.Category as Model<any>) || model<any>('Category', CategorySchema);
 
 const ProductSchema = new Schema({
   title: { type: String, required: true },
@@ -132,7 +132,7 @@ const preSaveProduct = function(this: any) {
 
 ProductSchema.pre('save', preSaveProduct);
 
-export const Product = models?.Product || model('Product', ProductSchema);
+export const Product: Model<any> = (models?.Product as Model<any>) || model<any>('Product', ProductSchema);
 
 const BrandSchema = new Schema({
   name: { type: String, required: true },
@@ -140,7 +140,7 @@ const BrandSchema = new Schema({
   description: { type: String }
 }, { timestamps: true });
 
-export const Brand = models?.Brand || model('Brand', BrandSchema);
+export const Brand: Model<any> = (models?.Brand as Model<any>) || model<any>('Brand', BrandSchema);
 
 const BlogSchema = new Schema({
   title: { type: String, required: true },
@@ -167,7 +167,7 @@ const preSaveBlog = function(this: any) {
 
 BlogSchema.pre('save', preSaveBlog);
 
-export const Blog = models?.Blog || model('Blog', BlogSchema);
+export const Blog: Model<any> = (models?.Blog as Model<any>) || model<any>('Blog', BlogSchema);
 
 const OrderItemSchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: false },
@@ -225,7 +225,7 @@ const OrderSchema = new Schema({
   notes: { type: String }
 }, { timestamps: true });
 
-export const Order = models?.Order || model('Order', OrderSchema);
+export const Order: Model<any> = (models?.Order as Model<any>) || model<any>('Order', OrderSchema);
 
 const StockRecordSchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
@@ -241,7 +241,7 @@ const StockRecordSchema = new Schema({
   verifiedAt: { type: Date }
 }, { timestamps: true });
 
-export const StockRecord = models?.StockRecord || model('StockRecord', StockRecordSchema);
+export const StockRecord: Model<any> = (models?.StockRecord as Model<any>) || model<any>('StockRecord', StockRecordSchema);
 
 const SupplierOfferSchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
@@ -256,7 +256,7 @@ const SupplierOfferSchema = new Schema({
   lastCheckedAt: { type: Date, default: Date.now }
 }, { timestamps: true });
 
-export const SupplierOffer = models?.SupplierOffer || model('SupplierOffer', SupplierOfferSchema);
+export const SupplierOffer: Model<any> = (models?.SupplierOffer as Model<any>) || model<any>('SupplierOffer', SupplierOfferSchema);
 
 const SettingsSchema = new Schema({
   autoBackgroundRemoval: { type: Boolean, default: false },
@@ -265,7 +265,7 @@ const SettingsSchema = new Schema({
   geminiModel: { type: String, default: 'gemini-2.5-flash' }
 }, { timestamps: true });
 
-export const Settings = models?.Settings || model('Settings', SettingsSchema);
+export const Settings: Model<any> = (models?.Settings as Model<any>) || model<any>('Settings', SettingsSchema);
 
 const ChatRateLimitSchema = new Schema({
   ip: { type: String, required: true },
@@ -273,4 +273,4 @@ const ChatRateLimitSchema = new Schema({
   date: { type: String, required: true }
 });
 
-export const ChatRateLimit = models?.ChatRateLimit || model('ChatRateLimit', ChatRateLimitSchema);
+export const ChatRateLimit: Model<any> = (models?.ChatRateLimit as Model<any>) || model<any>('ChatRateLimit', ChatRateLimitSchema);

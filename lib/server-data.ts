@@ -13,25 +13,32 @@ function escapeRegex(str: string): string {
 }
 
 export async function getProductBySlug(slug: string) {
-  try {
-    await connectToDatabase()
-    const isObjectId = mongoose.isValidObjectId(slug)
-    const query = isObjectId
-      ? { $or: [{ slug }, { _id: slug }] }
-      : { slug }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await connectToDatabase()
+      const isObjectId = mongoose.isValidObjectId(slug)
+      const query = isObjectId
+        ? { $or: [{ slug }, { _id: slug }] }
+        : { slug }
 
-    const product = await Product.findOne(query)
-      .select('-price')
-      .populate('category', 'name slug division _id')
-      .populate('brand', 'name logo _id')
-      .lean()
+      const product = await Product.findOne(query)
+        .select('-price')
+        .populate('category', 'name slug division _id')
+        .populate('brand', 'name logo _id')
+        .lean()
 
-    if (!product || !isProductPublished(product)) return null
-    return serialize(product)
-  } catch (error) {
-    console.error('Error fetching product by slug in server-data:', error)
-    return null
+      if (!product || !isProductPublished(product)) return null
+      return serialize(product)
+    } catch (error) {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 600))
+        continue
+      }
+      console.error('Error fetching product by slug in server-data:', error)
+      return null
+    }
   }
+  return null
 }
 
 export async function getAllProductSlugs() {

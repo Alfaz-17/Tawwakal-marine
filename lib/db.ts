@@ -40,14 +40,15 @@ async function connectToDatabase() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
-      maxPoolSize: 10,
-      minPoolSize: 2,
-      serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 3,
+      minPoolSize: 0,
+      serverSelectionTimeoutMS: 10000,
       socketTimeoutMS: 45000,
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI as string, opts).then((mongoose) => {
-      return mongoose;
+    cached.promise = mongoose.connect(MONGODB_URI as string, opts).catch(async (err) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return mongoose.connect(MONGODB_URI as string, opts);
     });
   }
   

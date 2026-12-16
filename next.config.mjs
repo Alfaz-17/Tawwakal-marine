@@ -122,6 +122,11 @@ const nextConfig = {
     return config;
   },
   turbopack: {},
+  experimental: {
+    cpus: 2,
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationRetryCount: 2,
+  },
 }
 
 export default nextConfig
