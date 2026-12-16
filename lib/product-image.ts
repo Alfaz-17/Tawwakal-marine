@@ -33,7 +33,7 @@ export function normalizeProductImageSrc(src?: string | null): string | null {
   if (!trimmed) return null;
 
   const lower = trimmed.toLowerCase();
-  if (PLACEHOLDER_TOKENS.has(lower)) {
+  if (PLACEHOLDER_TOKENS.has(lower) || lower.startsWith('/categories/')) {
     return null;
   }
 

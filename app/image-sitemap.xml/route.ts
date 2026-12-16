@@ -14,7 +14,7 @@ export async function GET() {
         PUBLISHED_PRODUCT_FILTER,
         {
           $or: [
-            { image: { $exists: true, $nin: ['', null] } },
+            { image: { $exists: true, $nin: ['', null, '/placeholder.svg', '/product-placeholder.png'], $not: /^\/categories\//i } },
             { 'images.0': { $exists: true } },
           ],
         },

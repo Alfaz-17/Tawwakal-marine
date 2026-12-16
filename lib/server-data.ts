@@ -102,14 +102,14 @@ export async function getFeaturedProductsOrLatest(limit = 8) {
 
   try {
     await connectToDatabase()
-    // Prefer published listings with real uploaded photography first, then featured/latest
+    // Prefer published listings with real uploaded unit photography first (exclude generic category icons)
     const withPhotos = serialize(
       await Product.find({
         $and: [
           PUBLISHED_PRODUCT_FILTER,
           {
             $or: [
-              { image: { $exists: true, $nin: ['', null, '/placeholder.svg', '/product-placeholder.png'] } },
+              { image: { $exists: true, $nin: ['', null, '/placeholder.svg', '/product-placeholder.png'], $not: /^\/categories\//i } },
               { 'images.0': { $exists: true } },
             ],
           },
@@ -204,8 +204,8 @@ export async function getRelatedProducts(product: any, limit = 4) {
       }
     }
 
-    // 2. Fill remaining slots with same category only if fewer than `limit` same-brand products exist
-    if (results.length < limit && categoryId && mongoose.isValidObjectId(categoryId)) {
+    // 2. Only fall back to same category when zero same-brand products exist
+    if (results.length === 0 && categoryId && mongoose.isValidObjectId(categoryId)) {
       const sameCat = serialize(
         await Product.find({
           $and: [

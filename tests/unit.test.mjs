@@ -375,6 +375,7 @@ test('Product Image: resolves missing, invalid, and legacy placeholders to Tawwa
   assert.equal(normalizeProductImageSrc('   '), null);
   assert.equal(normalizeProductImageSrc('N/A'), null);
   assert.equal(normalizeProductImageSrc('/placeholder.svg'), null);
+  assert.equal(normalizeProductImageSrc('/categories/plc-systems.png'), null);
   assert.equal(normalizeProductImageSrc('relative-broken-path.jpg'), null);
 
   assert.equal(resolveProductImage(''), PRODUCT_PLACEHOLDER_IMAGE);

@@ -200,7 +200,7 @@ export default function ProductDetailContent({
                 src={currentDisplayImage}
                 alt={imageAltBase}
                 fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                sizes="(max-width: 768px) 92vw, 560px"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 fallbackClassName="object-contain bg-[#F1F6FA] pb-16 sm:pb-20"
                 showMissingNotice
@@ -284,12 +284,12 @@ export default function ProductDetailContent({
             )}
 
             {/* Quick Stockist Assurance */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0] text-xs text-muted-foreground flex items-center justify-between gap-4">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2E8F0] text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#008C95] shrink-0" />
-                Direct stockist part-number &amp; live nameplate photo verification
+                Live chassis &amp; nameplate photographs available on request
               </span>
-              <span className="font-bold text-[#0B153B] uppercase text-[11px] shrink-0">Stockist Direct</span>
+              <span className="font-bold text-[#0B153B] uppercase text-[11px] shrink-0">Bhavnagar Warehouse</span>
             </div>
           </div>
 
@@ -432,7 +432,7 @@ export default function ProductDetailContent({
                     Quick Enquiry
                   </h2>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Enter your company name and email or phone.
+                    Share company name &amp; contact for quotation and unit photos.
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#008C95]/10 text-[#008C95] text-[10px] font-bold uppercase tracking-wider">

@@ -208,8 +208,21 @@ export default function ContactFormSection() {
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-[#0B153B] uppercase text-xs mb-0.5">Location</h3>
-                <p className="text-xs text-muted-foreground">Bhavnagar, Gujarat, India · Worldwide Delivery</p>
+                <h3 className="font-bold text-[#0B153B] uppercase text-xs mb-0.5">Warehouse &amp; Registered Desk</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Near Alang Ship Breaking Yard Road, Kumbharwada, Bhavnagar, Gujarat 364001, India
+                </p>
+                <p className="text-[11px] font-semibold text-[#0B153B] mt-1">
+                  GSTIN: 24BRHPS1707F1ZY &bull; Worldwide Air Dispatch
+                </p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Kumbharwada+Bhavnagar+Gujarat+364001+India"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-[11px] font-bold text-[#008C95] hover:underline uppercase tracking-wider mt-1.5"
+                >
+                  Open Warehouse Location in Maps &rarr;
+                </a>
               </div>
             </div>
 

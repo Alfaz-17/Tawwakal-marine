@@ -110,7 +110,17 @@ export function Footer() {
               </div>
               <div className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#0095A8] shrink-0 mt-0.5" />
-                <span>Gujarat, India · Worldwide Delivery</span>
+                <div>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Kumbharwada+Bhavnagar+Gujarat+364001+India"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#0095A8] transition-colors leading-relaxed block"
+                  >
+                    Near Alang Ship Breaking Yard Road, Kumbharwada, Bhavnagar, Gujarat 364001, India
+                  </a>
+                  <span className="text-[11px] text-white/60 block mt-0.5">GSTIN: 24BRHPS1707F1ZY</span>
+                </div>
               </div>
             </div>
           </div>
@@ -177,10 +187,10 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-4">
             <Link href="/contact" className="hover:text-white transition-colors">
-              Support
+              Quick Enquiry
             </Link>
-            <Link href="/admin/login" rel="nofollow" className="hover:text-white/80 transition-colors">
-              Staff Portal
+            <Link href="/sitemap.xml" className="hover:text-white transition-colors">
+              Sitemap
             </Link>
           </div>
         </div>
