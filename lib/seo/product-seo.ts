@@ -105,6 +105,11 @@ export function buildPartNumberVariants(partNumber?: string, modelNumber?: strin
       pushVariant(seed.replace(/[_\s]+/g, '-'));
       pushVariant(seed.replace(/[-\s]+/g, '_'));
       pushVariant(seed.replace(/[-_]+/g, ' '));
+      // Partial-compact form for multi-hyphen codes (e.g. MS-100T-PE -> MS100T-PE)
+      const firstSepRemoved = seed.replace(/^([a-z]+)[-_]+(\d)/i, '$1$2');
+      if (firstSepRemoved !== seed) {
+        pushVariant(firstSepRemoved);
+      }
       pushVariant(seed.replace(/[-_\s/]+/g, ''));
     }
   }

@@ -31,6 +31,8 @@ export default function robots(): MetadataRoute.Robots {
           '/checkout',
           '/account',
           '/cart',
+          '/products?*q=*',
+          '/*?q=*',
         ],
       },
       {

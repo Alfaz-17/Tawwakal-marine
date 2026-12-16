@@ -547,6 +547,7 @@ test('Part Number Variants & Search: normalizes separators across underscore, hy
 
   const messungVariants = buildPartNumberVariants('MS-100T-PE');
   assert.ok(messungVariants.includes('MS-100T-PE'));
+  assert.ok(messungVariants.includes('MS100T-PE'));
   assert.ok(messungVariants.includes('MS100TPE'));
   assert.ok(messungVariants.includes('MS 100T PE'));
 

@@ -39,6 +39,16 @@ const nextConfig = {
         destination: '/product/lenze-e82ev751-4c040-drive',
         permanent: true,
       },
+      {
+        source: '/product/messungms60tpe',
+        destination: '/product/messung-ms-60t-pe-smart-touch-hmi',
+        permanent: true,
+      },
+      {
+        source: '/product/messung-ms100tpe-smart-touch-hmi',
+        destination: '/product/messung-ms-100t-pe-smart-touch-hmi',
+        permanent: true,
+      },
     ]
   },
   async headers() {
