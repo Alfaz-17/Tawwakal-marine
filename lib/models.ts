@@ -1,6 +1,6 @@
 import mongoose, { Schema, model, models, type Model } from 'mongoose';
 
-const UserSchema = new Schema({
+const UserSchema = new Schema<any>({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
@@ -8,7 +8,7 @@ const UserSchema = new Schema({
 
 export const User: Model<any> = (models?.User as Model<any>) || model<any>('User', UserSchema);
 
-const CategorySchema = new Schema({
+const CategorySchema = new Schema<any>({
   name: { type: String, required: true },
   slug: { type: String, unique: true, sparse: true },
   coreCategory: { 
@@ -39,7 +39,7 @@ CategorySchema.pre('save', function(this: any) {
 
 export const Category: Model<any> = (models?.Category as Model<any>) || model<any>('Category', CategorySchema);
 
-const ProductSchema = new Schema({
+const ProductSchema = new Schema<any>({
   title: { type: String, required: true },
   slug: { type: String, unique: true, sparse: true },
   partNumber: { type: String, trim: true, index: true }, // Exact manufacturer part code (e.g. 6ES7315-2EH14-0AB0)
@@ -134,7 +134,7 @@ ProductSchema.pre('save', preSaveProduct);
 
 export const Product: Model<any> = (models?.Product as Model<any>) || model<any>('Product', ProductSchema);
 
-const BrandSchema = new Schema({
+const BrandSchema = new Schema<any>({
   name: { type: String, required: true },
   logo: { type: String },
   description: { type: String }
@@ -142,7 +142,7 @@ const BrandSchema = new Schema({
 
 export const Brand: Model<any> = (models?.Brand as Model<any>) || model<any>('Brand', BrandSchema);
 
-const BlogSchema = new Schema({
+const BlogSchema = new Schema<any>({
   title: { type: String, required: true },
   slug: { type: String, unique: true, sparse: true },
   excerpt: { type: String },
@@ -169,7 +169,7 @@ BlogSchema.pre('save', preSaveBlog);
 
 export const Blog: Model<any> = (models?.Blog as Model<any>) || model<any>('Blog', BlogSchema);
 
-const OrderItemSchema = new Schema({
+const OrderItemSchema = new Schema<any>({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: false },
   productTitle: { type: String, required: true },
   partNumber: { type: String },
@@ -178,14 +178,14 @@ const OrderItemSchema = new Schema({
   quantity: { type: Number, required: true, default: 1, min: 1 }
 });
 
-const OrderAttachmentSchema = new Schema({
+const OrderAttachmentSchema = new Schema<any>({
   name: { type: String, required: true },
   url: { type: String, required: true },
   mimeType: { type: String },
   size: { type: Number }
 }, { _id: false });
 
-const OrderSchema = new Schema({
+const OrderSchema = new Schema<any>({
   customerName: { type: String, required: true },
   customerPhone: { type: String },
   customerEmail: { type: String },
@@ -227,7 +227,7 @@ const OrderSchema = new Schema({
 
 export const Order: Model<any> = (models?.Order as Model<any>) || model<any>('Order', OrderSchema);
 
-const StockRecordSchema = new Schema({
+const StockRecordSchema = new Schema<any>({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
   quantity: { type: Number, default: 0, min: 0 },
   condition: {
@@ -243,7 +243,7 @@ const StockRecordSchema = new Schema({
 
 export const StockRecord: Model<any> = (models?.StockRecord as Model<any>) || model<any>('StockRecord', StockRecordSchema);
 
-const SupplierOfferSchema = new Schema({
+const SupplierOfferSchema = new Schema<any>({
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
   supplierName: { type: String, required: true, trim: true },
   supplierContact: { type: String, trim: true },
@@ -258,7 +258,7 @@ const SupplierOfferSchema = new Schema({
 
 export const SupplierOffer: Model<any> = (models?.SupplierOffer as Model<any>) || model<any>('SupplierOffer', SupplierOfferSchema);
 
-const SettingsSchema = new Schema({
+const SettingsSchema = new Schema<any>({
   autoBackgroundRemoval: { type: Boolean, default: false },
   applyWatermark: { type: Boolean, default: true },
   watermarkText: { type: String, default: 'Tawwakal Automation' },
@@ -267,7 +267,7 @@ const SettingsSchema = new Schema({
 
 export const Settings: Model<any> = (models?.Settings as Model<any>) || model<any>('Settings', SettingsSchema);
 
-const ChatRateLimitSchema = new Schema({
+const ChatRateLimitSchema = new Schema<any>({
   ip: { type: String, required: true },
   count: { type: Number, default: 0 },
   date: { type: String, required: true }
