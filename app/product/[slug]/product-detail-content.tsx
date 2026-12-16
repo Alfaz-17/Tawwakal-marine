@@ -13,6 +13,7 @@ import { ProductCard } from "@/components/product-card"
 import { PRODUCT_PLACEHOLDER_IMAGE, getProductGalleryImages } from "@/lib/product-image"
 import {
   buildProductFaqs,
+  buildProductOverview,
   formatProductAvailability,
   formatProductCondition,
 } from "@/lib/seo/product-seo"
@@ -66,14 +67,22 @@ export default function ProductDetailContent({
         if (!isMounted) return;
         if (!initialProduct) setProduct(currentData);
 
-        if ((!initialRelatedProducts || initialRelatedProducts.length === 0) && (currentData?.category?._id || currentData?.category)) {
-          const catId = currentData.category._id || currentData.category;
-          const relatedRes = await api.get(`/products?category=${catId}`);
-          if (isMounted && Array.isArray(relatedRes.data)) {
-            const related = relatedRes.data
-              .filter((p: any) => p._id !== currentData._id)
-              .slice(0, 4);
-            setRelatedProducts(related);
+        if ((!initialRelatedProducts || initialRelatedProducts.length === 0)) {
+          const brandQ = currentData?.brandName || currentData?.brand?.name
+          const catId = currentData?.category?._id || currentData?.category
+          const endpoint = brandQ
+            ? `/products?brand=${encodeURIComponent(brandQ)}&limit=6`
+            : catId
+              ? `/products?category=${catId}&limit=6`
+              : null
+          if (endpoint) {
+            const relatedRes = await api.get(endpoint)
+            if (isMounted && Array.isArray(relatedRes.data)) {
+              const related = relatedRes.data
+                .filter((p: any) => p._id !== currentData._id)
+                .slice(0, 4)
+              setRelatedProducts(related)
+            }
           }
         }
       } catch (err) {
@@ -122,6 +131,7 @@ export default function ProductDetailContent({
   const availabilityLabel = formatProductAvailability(product.availability)
   const imageAltBase = `${product.title}${primaryPartNumber ? ` (${primaryPartNumber})` : ''}${brandName ? ` by ${brandName}` : ''} - ${categoryName}`
   const faqs = buildProductFaqs(product)
+  const productOverview = buildProductOverview(product)
 
   const specRows: Array<{ label: string; value: string }> = []
   const seenLabels = new Set<string>()
@@ -388,9 +398,26 @@ export default function ProductDetailContent({
               </div>
 
               {product.description && (
-                <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed mb-4 border-l-2 border-[#0095A8] pl-3.5">
+                <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed mb-4 border-l-2 border-[#0095A8] pl-3.5 whitespace-pre-line">
                   {product.description}
                 </p>
+              )}
+
+              {productOverview.partVariants.length > 1 && (
+                <div className="mb-4 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-bold uppercase tracking-wider text-slate-500 mr-1">
+                    Part Number Formats:
+                  </span>
+                  {productOverview.partVariants.map((variant) => (
+                    <Link
+                      key={variant}
+                      href={`/products?q=${encodeURIComponent(variant)}`}
+                      className="font-mono px-2 py-0.5 rounded bg-slate-100 hover:bg-[#008C95]/10 text-[#0B153B] hover:text-[#008C95] border border-[#E2E8F0] transition-colors"
+                    >
+                      {variant}
+                    </Link>
+                  ))}
+                </div>
               )}
             </div>
 
@@ -492,6 +519,38 @@ export default function ProductDetailContent({
           </div>
         </div>
 
+        {/* Product Overview & Procurement Notes Section (Rich SEO Content) */}
+        <section className="mt-10 pt-8 border-t border-[#E2E8F0]">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
+                Equipment Overview &amp; Industrial Applications
+              </h2>
+              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed mb-2.5">
+                {productOverview.summary}
+              </p>
+              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
+                {productOverview.applicationNotes}
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
+                Condition Grading &amp; Worldwide Dispatch
+              </h2>
+              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed mb-2.5">
+                {productOverview.conditionVerification}
+              </p>
+              {productOverview.partVariants.length > 0 && (
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  <strong className="text-[#0B153B]">Indexed Identifiers:</strong>{' '}
+                  {productOverview.partVariants.join(', ')}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+
         {/* Product & Procurement FAQ Section (Synced with FAQPage JSON-LD) */}
         {faqs.length > 0 && (
           <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
@@ -549,14 +608,21 @@ export default function ProductDetailContent({
               <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
                 Related Equipment &amp; Spares
               </h2>
-              {categorySlug && (
+              {brandName ? (
+                <Link
+                  href={`/brand/${encodeURIComponent(brandName)}`}
+                  className="text-xs font-bold uppercase tracking-wider text-[#008C95] hover:underline"
+                >
+                  View All {brandName} Spares &rarr;
+                </Link>
+              ) : categorySlug ? (
                 <Link
                   href={`/products/${categorySlug}`}
                   className="text-xs font-bold uppercase tracking-wider text-[#008C95] hover:underline"
                 >
                   View All in {categoryName} &rarr;
                 </Link>
-              )}
+              ) : null}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6">
               {relatedProducts.map((rel) => (

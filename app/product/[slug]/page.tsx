@@ -1,6 +1,6 @@
 import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { getProductBySlug, getAllProductSlugs, getProducts } from "@/lib/server-data"
+import { getProductBySlug, getAllProductSlugs, getRelatedProducts } from "@/lib/server-data"
 import ProductDetailContent from './product-detail-content'
 import ProductStructuredData from '@/components/seo/product-structured-data'
 import {
@@ -51,26 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? (firstProductImage.startsWith('http') ? firstProductImage : `${SITE_URL}${firstProductImage}`)
       : `${SITE_URL}/og-image.png`
 
-    const keywords: string[] = Array.from(
-      new Set(
-        [
-          product.title,
-          partNumber,
-          product.modelNumber,
-          product.sku,
-          ...(product.keywords || []),
-          categoryName,
-          brandName,
-          ...(partNumber ? [`${partNumber} supplier`, `${partNumber} spare part`] : []),
-          'Tawwakal Marine & Automation',
-        ].filter(Boolean)
-      )
-    )
-
     return {
       title,
       description,
-      keywords,
       alternates: {
         canonical: canonicalUrl,
       },
@@ -138,11 +121,7 @@ export default async function ProductDetailPage({ params }: Props) {
     permanentRedirect(`/product/${product.slug}`)
   }
 
-  let relatedProducts: any[] = []
-  if (product?.category?._id) {
-    const sameCategory = await getProducts({ categoryId: String(product.category._id), limit: 8 })
-    relatedProducts = sameCategory.filter((p: any) => String(p._id) !== String(product._id)).slice(0, 4)
-  }
+  const relatedProducts = await getRelatedProducts(product, 4)
 
   const canonicalSlug = product?.slug || slug
 

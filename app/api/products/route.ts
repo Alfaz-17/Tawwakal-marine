@@ -5,7 +5,7 @@ import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
-import { PUBLISHED_PRODUCT_FILTER } from '@/lib/seo/product-seo';
+import { PUBLISHED_PRODUCT_FILTER, buildFlexiblePartSearchPattern } from '@/lib/seo/product-seo';
 import {
   slugifyProductTitle,
   validateAndNormalizeProductPayload,
@@ -105,21 +105,33 @@ export async function GET(req: Request) {
       query.featured = true;
     }
 
-    // Search across Part Number, Model Number, Title, Brand, SKU, Keywords
+    // Search across Part Number, Model Number, Title, Brand, SKU, Keywords (including separator-agnostic part matches)
     if (q && q.trim()) {
       const escapedQ = escapeRegex(q.trim());
       const searchRegex = new RegExp(escapedQ, 'i');
+      const flexPattern = buildFlexiblePartSearchPattern(q.trim());
+      const flexRegex = flexPattern ? new RegExp(flexPattern, 'i') : null;
 
-      andConditions.push({
-        $or: [
-          { partNumber: searchRegex },
-          { modelNumber: searchRegex },
-          { title: searchRegex },
-          { brandName: searchRegex },
-          { sku: searchRegex },
-          { keywords: searchRegex },
-        ],
-      });
+      const orConditions: Record<string, any>[] = [
+        { partNumber: searchRegex },
+        { modelNumber: searchRegex },
+        { title: searchRegex },
+        { brandName: searchRegex },
+        { sku: searchRegex },
+        { keywords: searchRegex },
+      ];
+
+      if (flexRegex) {
+        orConditions.push(
+          { partNumber: flexRegex },
+          { modelNumber: flexRegex },
+          { sku: flexRegex },
+          { title: flexRegex },
+          { keywords: flexRegex }
+        );
+      }
+
+      andConditions.push({ $or: orConditions });
     }
 
     if (andConditions.length === 1) {

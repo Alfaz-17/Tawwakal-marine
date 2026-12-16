@@ -67,62 +67,300 @@ export function isProductIndexable(product: any): boolean {
   return hasIdentifier || descriptionLength >= 40 || specCount > 0;
 }
 
+export function compactPartToken(value?: string): string {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+export function buildFlexiblePartSearchPattern(query?: string): string | null {
+  const raw = String(query || '').trim();
+  if (!raw || raw.length > 32) return null;
+  const compact = raw.replace(/[^a-z0-9]/gi, '');
+  if (compact.length < 4 || compact.length > 24) return null;
+  if (!(/[a-z]/i.test(compact) && /\d/.test(compact))) return null;
+  return compact
+    .split('')
+    .map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('[-_\\s]*');
+}
+
+export function buildPartNumberVariants(partNumber?: string, modelNumber?: string): string[] {
+  const seeds = [String(partNumber || '').trim(), String(modelNumber || '').trim()].filter(Boolean);
+  const variants: string[] = [];
+  const seen = new Set<string>();
+
+  const pushVariant = (v: string) => {
+    const clean = v.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    variants.push(clean);
+  };
+
+  for (const seed of seeds) {
+    // Only generate separator variants for actual alphanumeric part/model codes containing digits
+    if (!/\d/.test(seed)) continue;
+    pushVariant(seed);
+    if (/[-_\s/]/.test(seed)) {
+      pushVariant(seed.replace(/[_\s]+/g, '-'));
+      pushVariant(seed.replace(/[-\s]+/g, '_'));
+      pushVariant(seed.replace(/[-_]+/g, ' '));
+      pushVariant(seed.replace(/[-_\s/]+/g, ''));
+    }
+  }
+
+  return variants;
+}
+
+function formatBrandForTitle(rawBrand: string): string {
+  const clean = rawBrand.trim();
+  if (!clean) return '';
+  if (clean.length <= 4 && clean === clean.toUpperCase()) return clean;
+  if (clean === clean.toUpperCase()) {
+    return clean.replace(/\b\w+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  }
+  return clean;
+}
+
+function formatShortConditionWord(condition?: string): string {
+  switch (condition) {
+    case 'new-unused':
+      return 'New / Unused';
+    case 'new':
+    case 'brand-new-sealed':
+      return 'Brand New';
+    case 'new-open-box':
+      return 'Open-Box';
+    case 'refurbished':
+    case 'refurbished-tested':
+    case 'reconditioned':
+      return 'Refurbished';
+    default:
+      return 'Used';
+  }
+}
+
+function extractConciseProductType(product: any, brandName: string, partNumber: string): string {
+  const title = String(product?.title || '').trim();
+  let rest = title;
+  if (brandName) {
+    rest = rest.replace(new RegExp(brandName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
+  }
+  if (partNumber) {
+    rest = rest.replace(new RegExp(partNumber.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
+    const flex = buildFlexiblePartSearchPattern(partNumber);
+    if (flex) {
+      rest = rest.replace(new RegExp(flex, 'ig'), ' ');
+    }
+  }
+  rest = rest.replace(/[\s\-\u2014_/|]+/g, ' ').trim();
+  if (rest === rest.toUpperCase() && rest.length > 4) {
+    rest = rest
+      .split(/\s+/)
+      .map((w) => (['HMI', 'PLC', 'VFD', 'PCB', 'OMD', 'CPU', 'DC', 'AC'].includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+      .join(' ');
+  }
+  if (!rest) {
+    const catName = String(product?.category?.name || '').trim();
+    if (catName) return catName.split(/[&,]/)[0].trim();
+  }
+  return rest;
+}
+
 export function buildProductSeoTitle(product: any): string | { absolute: string } {
+  const title = String(product?.title || '').trim();
+  const rawBrand = String(product?.brandName || product?.brand?.name || '').trim();
+  const brandName = formatBrandForTitle(rawBrand);
+  const partNumber = String(product?.partNumber || product?.modelNumber || product?.sku || '').trim();
+
   if (product?.metaTitle && String(product.metaTitle).trim()) {
     const customTitle = String(product.metaTitle).trim();
     if (/tawwakal/i.test(customTitle)) {
       return { absolute: customTitle };
     }
-    return customTitle;
+    const matchesPart = !partNumber || compactPartToken(customTitle).includes(compactPartToken(partNumber));
+    if (matchesPart && (customTitle.includes('|') || customTitle.length >= 35)) {
+      return customTitle;
+    }
   }
 
-  const title = String(product?.title || '').trim();
-  const brandName = String(product?.brandName || product?.brand?.name || '').trim();
-  const partNumber = String(product?.partNumber || product?.modelNumber || product?.sku || '').trim();
-
-  const parts: string[] = [];
-  if (partNumber && !title.toLowerCase().includes(partNumber.toLowerCase())) {
-    parts.push(partNumber);
+  // Keep concise structured builder when condition is omitted (preserves deterministic caller contract)
+  if (!product?.condition) {
+    const parts: string[] = [];
+    if (partNumber && !title.toLowerCase().includes(partNumber.toLowerCase())) {
+      parts.push(partNumber);
+    }
+    parts.push(title);
+    if (rawBrand && !title.toLowerCase().includes(rawBrand.toLowerCase())) {
+      parts.push(rawBrand);
+    }
+    // Root layout template appends `| Tawwakal Marine & Automation`
+    return parts.join(' - ');
   }
-  parts.push(title);
-  if (brandName && !title.toLowerCase().includes(brandName.toLowerCase())) {
-    parts.push(brandName);
+
+  const shortCond = formatShortConditionWord(product.condition);
+  const shortType = extractConciseProductType(product, rawBrand, partNumber);
+  const baseLead = [brandName, partNumber || title].filter(Boolean).join(' ').trim();
+  const suffix = ` - ${shortCond} | Tawwakal`;
+
+  const withType = shortType ? `${baseLead} ${shortType}` : baseLead;
+  if (`${withType}${suffix}`.length <= 60) {
+    return { absolute: `${withType}${suffix}` };
   }
 
-  // Root layout template appends `| Tawwakal Marine & Automation`
-  return parts.join(' - ');
+  // Trim extra descriptor words to stay strictly within Google SERP ~60 char window
+  const trimmedWords = shortType.split(/\s+/).filter(Boolean);
+  while (trimmedWords.length > 0) {
+    const candidate = `${baseLead} ${trimmedWords.join(' ')}${suffix}`;
+    if (candidate.length <= 60) {
+      return { absolute: candidate };
+    }
+    trimmedWords.pop();
+  }
+
+  const minimal = `${baseLead}${suffix}`;
+  if (minimal.length <= 62) {
+    return { absolute: minimal };
+  }
+  return { absolute: `${baseLead} | Tawwakal` };
+}
+
+function sanitizeInlineSnippet(text: string): string {
+  return text
+    .replace(/\r?\n+/g, ', ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s,.\-]+|[\s,.\-]+$/g, '')
+    .trim();
+}
+
+function isCuratedReadableMeta(text: string): boolean {
+  if (!text || text.length < 95) return false;
+  if (/[\r\n]/.test(text)) return false;
+  if (/Model No\s*[:-]|Product Name\s*[:-]|\bSource\b|\bSourcing\b/i.test(text)) return false;
+  if (text === text.toUpperCase()) return false;
+  return true;
+}
+
+function extractKeySpecsForMeta(product: any, partNumber: string): string {
+  const specs = product?.specifications && typeof product.specifications === 'object'
+    ? Object.entries(product.specifications)
+        .filter(([, v]) => v !== null && v !== undefined && String(v).trim())
+        .slice(0, 2)
+        .map(([, v]) => String(v).trim())
+    : [];
+  if (specs.length > 0) {
+    return specs.join(', ');
+  }
+
+  const rawDesc = String(product?.description || '').trim();
+  if (!rawDesc) return '';
+  const cleanedLines = rawDesc
+    .split(/\r?\n+/)
+    .map((l) => l.trim())
+    .filter((l) => {
+      if (!l) return false;
+      if (partNumber && compactPartToken(l) === compactPartToken(partNumber)) return false;
+      if (/\d/.test(l) && /(VAC|VDC|KW|HP|AMP|HZ|VOLT|W|IP\d)/i.test(l)) return true;
+      return false;
+    });
+  return cleanedLines.slice(0, 2).join(', ');
 }
 
 export function buildProductMetaDescription(product: any): string {
-  if (product?.metaDescription && String(product.metaDescription).trim()) {
-    const custom = String(product.metaDescription).trim();
-    return custom.length > 160 ? `${custom.slice(0, 157)}...` : custom;
+  const rawCustomMeta = String(product?.metaDescription || '').trim();
+  if (isCuratedReadableMeta(rawCustomMeta)) {
+    return rawCustomMeta.length > 160 ? `${rawCustomMeta.slice(0, 157)}...` : rawCustomMeta;
   }
 
   const title = String(product?.title || '').trim();
-  const brandName = String(product?.brandName || product?.brand?.name || '').trim();
+  const rawBrand = String(product?.brandName || product?.brand?.name || '').trim();
+  const brandName = formatBrandForTitle(rawBrand);
   const partNumber = String(product?.partNumber || product?.modelNumber || product?.sku || '').trim();
-  const conditionLabel = formatProductCondition(product?.condition);
+  const shortCond = formatShortConditionWord(product?.condition);
   const rawDescription = String(product?.description || '').trim();
 
-  if (rawDescription.length >= 60) {
+  if (
+    rawDescription.length >= 90 &&
+    !/[\r\n]/.test(rawDescription) &&
+    rawDescription !== rawDescription.toUpperCase() &&
+    !/\bsource\b|\bsourcing\b/i.test(rawDescription)
+  ) {
     const prefix = partNumber && !rawDescription.toLowerCase().includes(partNumber.toLowerCase())
       ? `${partNumber} - `
       : '';
-    const combined = `${prefix}${rawDescription}`;
+    const combined = sanitizeInlineSnippet(`${prefix}${rawDescription}`);
     return combined.length > 158 ? `${combined.slice(0, 155)}...` : combined;
   }
 
-  const idText = partNumber ? ` (Part #${partNumber})` : '';
-  const brandText = brandName ? ` by ${brandName}` : '';
-  const summary = `${title}${brandText}${idText} - ${conditionLabel}. Request a B2B quotation and availability check from Tawwakal Marine & Automation.`;
-  return summary.length > 160 ? `${summary.slice(0, 157)}...` : summary;
+  const shortType = extractConciseProductType(product, rawBrand, partNumber);
+  const lead = [brandName, partNumber || title, shortType].filter(Boolean).join(' ').trim();
+  const keySpec = extractKeySpecsForMeta(product, partNumber);
+  const detailParen = [shortCond, keySpec].filter(Boolean).join(', ');
+
+  const candidateFull = `${lead} (${detailParen}) stocked in India. Photos & dispatch details on request. Worldwide shipping. Request quote.`;
+  if (candidateFull.length <= 160) return candidateFull;
+
+  const candidateMid = `${lead} (${shortCond}) available in stock. Verified photos on request. Worldwide dispatch. Request quote.`;
+  if (candidateMid.length <= 160) return candidateMid;
+
+  const candidateShort = `${lead} (${shortCond}). Request photos, availability & worldwide B2B quote from Tawwakal.`;
+  return candidateShort.length > 160 ? `${candidateShort.slice(0, 157)}...` : candidateShort;
 }
 
 export type ProductFaqItem = {
   question: string;
   answer: string;
 };
+
+export type ProductOverviewContent = {
+  summary: string;
+  applicationNotes: string;
+  conditionVerification: string;
+  partVariants: string[];
+};
+
+export function buildProductOverview(product: any): ProductOverviewContent {
+  const title = String(product?.title || '').trim();
+  const rawBrand = String(product?.brandName || product?.brand?.name || '').trim();
+  const brandName = formatBrandForTitle(rawBrand) || 'OEM';
+  const partNumber = String(product?.partNumber || product?.sku || '').trim();
+  const modelNumber = String(product?.modelNumber || '').trim();
+  const categoryName = String(product?.category?.name || 'Marine & Industrial Automation').trim();
+  const conditionLabel = formatProductCondition(product?.condition);
+  const availabilityLabel = formatProductAvailability(product?.availability);
+  const identifier = partNumber || modelNumber || title;
+  const variants = buildPartNumberVariants(partNumber, modelNumber);
+  const lowerCtx = `${title} ${categoryName} ${modelNumber}`.toLowerCase();
+
+  const summary =
+    `Tawwakal Marine & Automation supplies the ${brandName} ${identifier}${modelNumber && modelNumber !== identifier ? ` (${modelNumber})` : ''} under ${categoryName} as a direct B2B stockist in Bhavnagar near Alang, Gujarat, India. This unit is listed in ${conditionLabel} condition (${availabilityLabel}) for marine vessels, shipyards, and industrial maintenance teams requiring exact model-matched hardware.`;
+
+  let applicationNotes =
+    `${brandName} ${identifier} units are commonly procured as direct drop-in replacements for existing automation control cabinets, engine-room panels, and production machinery where matching firmware, footprint, or electrical ratings avoids costly cabinet rewiring.`;
+
+  if (/drive|vfd|inverter|servo|motor/i.test(lowerCtx)) {
+    applicationNotes =
+      `This ${brandName} ${identifier} drive/inverter module supports industrial motor-speed control in pumps, fans, conveyors, winches, and marine auxiliary machinery. Before ordering an exact replacement drive, engineering teams should confirm the mains supply voltage, kW/HP rating, frame code, and option-board suffix printed on the drive chassis nameplate.`;
+  } else if (/hmi|touch|panel|display|wcu|watch cabin/i.test(lowerCtx)) {
+    applicationNotes =
+      `${brandName} ${identifier} operator panels are deployed for machine visualization, PLC interface monitoring, and vessel control-room stations. When replacing an existing ${brandName} touch panel, verify supply voltage (e.g., 24V DC where specified), rear communication ports, and front bezel dimensions against your existing cabinet cutout.`;
+  } else if (/kongsberg|alarm|detector|oil mist|radar|navigation|sensor|transmitter/i.test(lowerCtx)) {
+    applicationNotes =
+      `${brandName} ${identifier} equipment supports critical vessel automation, safety monitoring, and engine-room instrumentation loops. Match the complete hardware code, revision index, and signal rating on your shipboard spare list before confirming dispatch.`;
+  }
+
+  const conditionVerification =
+    product?.condition === 'new-unused'
+      ? `Supplied in ${conditionLabel} condition. Unedited physical unit and nameplate photographs can be shared against your Quick Enquiry prior to dispatch so your technical superintendent can verify exact label codes and terminal condition. International air freight via DHL, FedEx, or buyer-nominated forwarders is coordinated directly from India.`
+      : `Listed in ${conditionLabel} condition${product?.testingStatus ? ` (${product.testingStatus})` : ''}. Upon enquiry, our Bhavnagar warehouse team can share unedited chassis and label photographs showing serial stickers, connectors, and enclosure state prior to export dispatch.`;
+
+  return {
+    summary,
+    applicationNotes,
+    conditionVerification,
+    partVariants: variants,
+  };
+}
 
 export function buildProductFaqs(product: any): ProductFaqItem[] {
   if (!product) return [];
@@ -144,8 +382,11 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
   const partNumber = String(product.partNumber || product.sku || '').trim();
   const modelNumber = String(product.modelNumber || '').trim();
   const brandName = String(product.brandName || product.brand?.name || '').trim();
+  const formattedBrand = formatBrandForTitle(brandName);
   const categoryName = String(product.category?.name || '').trim();
   const identifier = partNumber || modelNumber || title;
+  const variants = buildPartNumberVariants(partNumber, modelNumber);
+  const lowerCtx = `${title} ${categoryName} ${modelNumber}`.toLowerCase();
 
   if (partNumber || modelNumber || brandName) {
     const details: string[] = [];
@@ -153,10 +394,11 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
     if (partNumber) details.push(`Part Number: ${partNumber}`);
     if (modelNumber && modelNumber !== partNumber) details.push(`Model: ${modelNumber}`);
     if (categoryName) details.push(`Category: ${categoryName}`);
+    if (variants.length > 1) details.push(`Common search spellings: ${variants.join(', ')}`);
 
     faqs.push({
       question: `What are the exact identification details for ${title}?`,
-      answer: `${title} is listed with ${details.join(', ')}. Please verify the exact part code against your equipment nameplate or manual before ordering.`,
+      answer: `${title} is listed with ${details.join(', ')}. Always verify the complete nameplate code before ordering.`,
     });
   }
 
@@ -175,9 +417,21 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
         : `${conditionParts.join('. ')}. Full technical confirmation and unit photographs can be provided alongside your quotation.`,
   });
 
+  if (/drive|vfd|inverter|servo/i.test(lowerCtx)) {
+    faqs.push({
+      question: `What nameplate specs should be checked before replacing a ${formattedBrand || ''} ${identifier} drive?`.replace(/\s+/g, ' ').trim(),
+      answer: `Verify mains voltage input, motor output power (kW/HP), current rating, enclosure/IP class, and communication card options against the drive label on your panel. You can also send a photo of your existing drive label with your Quick Enquiry for side-by-side label matching.`,
+    });
+  } else if (/hmi|touch|panel|display/i.test(lowerCtx)) {
+    faqs.push({
+      question: `What details should be confirmed when ordering ${formattedBrand || ''} ${identifier} HMI hardware?`.replace(/\s+/g, ' ').trim(),
+      answer: `Confirm the exact HMI part suffix, DC power rating (e.g., 24V DC where applicable), serial/communication ports, and touch-panel revision on your rear nameplate. If your plant uses an older backup project file, check hardware revision compatibility with your commissioning engineer prior to swap.`,
+    });
+  }
+
   faqs.push({
     question: `How can I request photos and a quotation for ${identifier}?`,
-    answer: `Use the Instant Enquiry form right on this page—just enter your Company Name and Email or Phone Number with the auto-attached part details, or email sales@tawwakalautomation.com for current availability and dispatch lead time.`,
+    answer: `Use the Quick Enquiry form right on this page—enter your Company Name and Email or Phone Number with the auto-attached part details, or email sales@tawwakalautomation.com for current warehouse availability and international shipping options.`,
   });
 
   const seenQuestions = new Set<string>();

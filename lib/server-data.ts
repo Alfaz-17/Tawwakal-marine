@@ -143,6 +143,103 @@ export async function getFeaturedProductsOrLatest(limit = 8) {
   }
 }
 
+export async function getRelatedProducts(product: any, limit = 4) {
+  if (!product?._id) return []
+  const productId = String(product._id)
+  const brandId = product?.brand?._id ? String(product.brand._id) : (typeof product?.brand === 'string' ? product.brand : '')
+  const brandName = String(product?.brandName || product?.brand?.name || '').trim()
+  const categoryId = product?.category?._id ? String(product.category._id) : (typeof product?.category === 'string' ? product.category : '')
+  const partSeed = String(product?.partNumber || product?.modelNumber || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 4)
+
+  const cacheKey = `products:related:${productId}:${limit}`
+  const cached = getCache<any[]>(cacheKey)
+  if (cached) return cached
+
+  try {
+    await connectToDatabase()
+    const results: any[] = []
+    const seen = new Set<string>([productId])
+
+    // 1. Prioritize same manufacturer / brand across all categories (e.g. Lenze 8200 <-> Lenze 8400, Messung MS-100T-PE <-> MS-60T-PE)
+    const brandOr: Record<string, any>[] = []
+    if (brandId && mongoose.isValidObjectId(brandId)) {
+      brandOr.push({ brand: brandId })
+    }
+    if (brandName) {
+      brandOr.push({ brandName: new RegExp(`^${escapeRegex(brandName)}$`, 'i') })
+    }
+
+    if (brandOr.length > 0) {
+      const sameBrand = serialize(
+        await Product.find({
+          $and: [
+            PUBLISHED_PRODUCT_FILTER,
+            { _id: { $ne: product._id } },
+            { $or: brandOr },
+          ],
+        })
+          .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status featured')
+          .populate('category', 'name slug division')
+          .populate('brand', 'name')
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(limit * 4)
+          .lean()
+      )
+
+      sameBrand.sort((a: any, b: any) => {
+        const aCatMatch = categoryId && String(a?.category?._id || a?.category) === categoryId ? 2 : 0
+        const bCatMatch = categoryId && String(b?.category?._id || b?.category) === categoryId ? 2 : 0
+        const aSeries = partSeed.length >= 2 && `${a?.partNumber || ''} ${a?.title || ''}`.toUpperCase().includes(partSeed) ? 1 : 0
+        const bSeries = partSeed.length >= 2 && `${b?.partNumber || ''} ${b?.title || ''}`.toUpperCase().includes(partSeed) ? 1 : 0
+        return (bCatMatch + bSeries) - (aCatMatch + aSeries)
+      })
+
+      for (const item of sameBrand) {
+        const id = String(item._id)
+        if (!seen.has(id)) {
+          seen.add(id)
+          results.push(item)
+          if (results.length >= limit) break
+        }
+      }
+    }
+
+    // 2. Fill remaining slots with same category only if fewer than `limit` same-brand products exist
+    if (results.length < limit && categoryId && mongoose.isValidObjectId(categoryId)) {
+      const sameCat = serialize(
+        await Product.find({
+          $and: [
+            PUBLISHED_PRODUCT_FILTER,
+            { _id: { $ne: product._id } },
+            { category: categoryId },
+          ],
+        })
+          .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status featured')
+          .populate('category', 'name slug division')
+          .populate('brand', 'name')
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(limit * 2)
+          .lean()
+      )
+
+      for (const item of sameCat) {
+        const id = String(item._id)
+        if (!seen.has(id)) {
+          seen.add(id)
+          results.push(item)
+          if (results.length >= limit) break
+        }
+      }
+    }
+
+    setCache(cacheKey, results, 30)
+    return results
+  } catch (error) {
+    console.error('Error fetching related products:', error)
+    return []
+  }
+}
+
 export async function getCategoryProductCounts(): Promise<Record<string, number>> {
   const cacheKey = 'categories:server:counts'
   const cached = getCache<Record<string, number>>(cacheKey)

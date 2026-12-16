@@ -34,6 +34,11 @@ const nextConfig = {
         destination: '/products',
         permanent: true,
       },
+      {
+        source: '/product/lenzee82ev75_14c040',
+        destination: '/product/lenze-e82ev751-4c040-drive',
+        permanent: true,
+      },
     ]
   },
   async headers() {

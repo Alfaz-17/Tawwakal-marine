@@ -7,6 +7,9 @@ import {
   buildProductMetaDescription,
   buildProductSeoTitle,
   buildProductStructuredDataPayload,
+  buildPartNumberVariants,
+  buildFlexiblePartSearchPattern,
+  buildProductOverview,
   formatProductCondition,
   isProductIndexable,
 } from '../lib/seo/product-seo.ts';
@@ -529,6 +532,67 @@ test('Schema Hardening: handles malformed review dates, duplicate FAQs, and CSV 
     'Kongsberg RCU-502,RCU-502,kongsberg-marine-automation,new-unused,published',
   ].join('\n'));
   assert.equal(parsedNewUnusedCsv.rows[0].condition, 'new-unused');
+});
+
+// 12. Part Number Variants, Flexible Search Regex & Raw Meta Cleanup Tests
+test('Part Number Variants & Search: normalizes separators across underscore, hyphen, space, and compact forms', () => {
+  const lenzeVariants = buildPartNumberVariants('E82EV751_4C040');
+  assert.deepEqual(lenzeVariants, [
+    'E82EV751_4C040',
+    'E82EV751-4C040',
+    'E82EV751 4C040',
+    'E82EV7514C040',
+  ]);
+
+  const messungVariants = buildPartNumberVariants('MS-100T-PE');
+  assert.ok(messungVariants.includes('MS-100T-PE'));
+  assert.ok(messungVariants.includes('MS100TPE'));
+  assert.ok(messungVariants.includes('MS 100T PE'));
+
+  const pattern = buildFlexiblePartSearchPattern('E82EV751 4C040');
+  assert.ok(pattern);
+  const regex = new RegExp(pattern, 'i');
+  assert.equal(regex.test('E82EV751_4C040'), true);
+  assert.equal(regex.test('E82EV751-4C040'), true);
+  assert.equal(regex.test('E82EV7514C040'), true);
+  assert.equal(regex.test('Siemens 6ES7'), false);
+});
+
+test('Product SEO: repairs typo/weak metaTitle and raw newline metaDescription to <60 title & CTA summary', () => {
+  const lenzeTitle = buildProductSeoTitle({
+    title: 'LENZE E82EV751_4C040 DRIVE',
+    partNumber: 'E82EV751_4C040',
+    brandName: 'LENZE',
+    condition: 'used-tested',
+    metaTitle: 'E82EV75_14C040 DRIVE',
+  });
+  assert.equal(typeof lenzeTitle, 'object');
+  assert.ok(lenzeTitle.absolute.includes('E82EV751_4C040'));
+  assert.equal(lenzeTitle.absolute.includes('E82EV75_14C040'), false);
+  assert.ok(lenzeTitle.absolute.length <= 60);
+
+  const rawMetaDesc = buildProductMetaDescription({
+    title: 'MESSUNG MS-100T-PE SMART TOUCH HMI',
+    partNumber: 'MS-100T-PE',
+    brandName: 'MESSUNG',
+    condition: 'used-tested',
+    description: 'MESSUNG\n MS-100T-PE \nSMART TOUCH HMI\n24VDC',
+    metaDescription: 'MESSUNG\n MS-100T-PE \nSMART TOUCH HMI\n24VDC',
+  });
+  assert.equal(/[\r\n]/.test(rawMetaDesc), false);
+  assert.ok(rawMetaDesc.includes('MS-100T-PE'));
+  assert.ok(rawMetaDesc.toLowerCase().includes('quote'));
+  assert.ok(rawMetaDesc.length >= 90 && rawMetaDesc.length <= 160);
+
+  const overview = buildProductOverview({
+    title: 'LENZE E82EV751_4C040 DRIVE',
+    partNumber: 'E82EV751_4C040',
+    brandName: 'LENZE',
+    condition: 'used-tested',
+    category: { name: 'Industrial AC & DC Drives' },
+  });
+  assert.ok(overview.partVariants.includes('E82EV7514C040'));
+  assert.ok(overview.applicationNotes.toLowerCase().includes('nameplate'));
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

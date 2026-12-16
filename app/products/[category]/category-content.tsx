@@ -87,6 +87,7 @@ export default function CategoryContent({
 
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase()
+    const qCompact = q.replace(/[^a-z0-9]/g, "")
     if (!q) return products
     return products.filter((product) =>
       product.title?.toLowerCase().includes(q) ||
@@ -95,6 +96,11 @@ export default function CategoryContent({
       product.brandName?.toLowerCase().includes(q) ||
       product.description?.toLowerCase().includes(q) ||
       product.sku?.toLowerCase().includes(q) ||
+      (qCompact.length >= 3 && (
+        String(product.partNumber || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(qCompact) ||
+        String(product.modelNumber || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(qCompact) ||
+        String(product.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(qCompact)
+      )) ||
       (Array.isArray(product.keywords) && product.keywords.some((kw: string) => kw?.toLowerCase().includes(q)))
     )
   }, [products, searchTerm])
