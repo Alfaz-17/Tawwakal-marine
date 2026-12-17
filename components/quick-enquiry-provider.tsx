@@ -38,7 +38,7 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
   const [payload, setPayload] = useState<QuickEnquiryPayload | null>(null)
   const isOpen = payload !== null
   const isAdmin = pathname?.startsWith("/admin")
-  const hideFloating = isAdmin || pathname === "/contact" || isOpen
+  const hideFloating = isAdmin || pathname === "/contact" || pathname?.startsWith("/product/") || isOpen
 
   const closeQuickEnquiry = useCallback(() => {
     setPayload(null)

@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight, Home } from 'lucide-react';
 
 type BreadcrumbItem = {
   label: string;
@@ -35,21 +34,20 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <ol className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-semibold text-slate-500 uppercase">
+      <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
         {allItems.map((item, index) => (
-          <li key={`${item.href}-${index}`} className="inline-flex items-center gap-1 sm:gap-1.5 min-w-0">
-            {index > 0 && <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />}
+          <li key={`${item.href}-${index}`} className="inline-flex items-center gap-1.5 min-w-0">
+            {index > 0 && <span className="text-slate-300 select-none">/</span>}
             {index === allItems.length - 1 ? (
-              <span className="text-[#0095A8] font-bold truncate max-w-[140px] xs:max-w-[180px] sm:max-w-[320px]" aria-current="page" title={item.label}>
+              <span className="text-[#0B153B] font-extrabold truncate max-w-[180px] sm:max-w-[360px]" aria-current="page" title={item.label}>
                 {item.label}
               </span>
             ) : (
-              <Link 
+              <Link
                 href={item.href}
-                className="hover:text-[#0095A8] transition-colors inline-flex items-center gap-1 shrink-0 truncate max-w-[110px] sm:max-w-none"
+                className="hover:text-[#008C95] transition-colors inline-flex items-center gap-1 shrink-0 truncate max-w-[130px] sm:max-w-none"
                 title={item.label}
               >
-                {index === 0 && <Home className="w-3 h-3 shrink-0" />}
                 <span className="truncate">{item.label}</span>
               </Link>
             )}
