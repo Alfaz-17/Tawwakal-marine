@@ -671,6 +671,14 @@ export function buildProductStructuredDataPayload(
     }
   }
 
+  const rawGtin =
+    product?.gtin13 ||
+    product?.specifications?.['EAN / GTIN'] ||
+    product?.specifications?.EAN ||
+    product?.specifications?.GTIN ||
+    '';
+  const cleanGtin = String(rawGtin).replace(/\D/g, '');
+
   const productData: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -679,6 +687,7 @@ export function buildProductStructuredDataPayload(
     description: resolvedDescription,
     sku: product.sku || product.partNumber || `TA-${slug.toUpperCase().slice(0, 20)}`,
     ...(partNumber ? { mpn: partNumber } : {}),
+    ...(cleanGtin.length === 13 ? { gtin13: cleanGtin } : {}),
     ...(product.modelNumber ? { model: product.modelNumber } : {}),
     category: categoryName,
     url: canonicalUrl,

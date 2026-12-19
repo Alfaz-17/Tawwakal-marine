@@ -508,6 +508,20 @@ test('Structured Data: omits Offer prices and invalid Product markup across quot
 });
 
 test('Schema Hardening: handles malformed review dates, duplicate FAQs, and CSV new-unused cleanly', () => {
+  const validSchema = buildProductStructuredDataPayload(
+    {
+      title: 'Kongsberg RCU-502',
+      partNumber: 'RCU-502',
+      brandName: 'Kongsberg Maritime',
+      condition: 'new-unused',
+      specifications: { 'EAN / GTIN': '3606480648878' },
+      reviews: [{ rating: 5, userName: 'Inspector', date: '2026-12-01T00:00:00.000Z', comment: 'Verified' }],
+    },
+    'kongsberg-rcu-502',
+    []
+  );
+  assert.equal(validSchema.primarySchema.gtin13, '3606480648878');
+
   const withBadDateAndDupFaq = buildProductStructuredDataPayload(
     {
       title: 'Kongsberg RCU-502',
