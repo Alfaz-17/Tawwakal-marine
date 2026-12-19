@@ -4,6 +4,59 @@ export const PUBLISHED_PRODUCT_FILTER = {
   $or: [{ status: 'published' }, { status: { $exists: false } }],
 };
 
+const INVALID_IMAGE_VALUES: Array<string | null> = [
+  '',
+  null,
+  'null',
+  'undefined',
+  'none',
+  'n/a',
+  'N/A',
+  'na',
+  'NA',
+  '-',
+  '/placeholder.svg',
+  'placeholder.svg',
+  '/placeholder.jpg',
+  'placeholder.jpg',
+  '/placeholder.png',
+  'placeholder.png',
+  '/product-placeholder.png',
+];
+
+const INVALID_IMAGE_STRING_VALUES: string[] = INVALID_IMAGE_VALUES.filter(
+  (value): value is string => typeof value === 'string'
+);
+
+const INVALID_IMAGE_SET = new Set(
+  INVALID_IMAGE_STRING_VALUES.map((v) => v.toLowerCase())
+);
+
+export const PRODUCT_WITH_IMAGE_FILTER = {
+  $or: [
+    {
+      image: {
+        $exists: true,
+        $nin: INVALID_IMAGE_VALUES,
+        $not: /^\/categories\//i,
+      },
+    },
+    {
+      images: {
+        $elemMatch: {
+          $type: 'string',
+          $nin: INVALID_IMAGE_STRING_VALUES,
+          $not: /^\/categories\//i,
+        },
+      },
+    },
+  ],
+};
+
+export const STOREFRONT_PRODUCT_FILTER = {
+  $and: [PUBLISHED_PRODUCT_FILTER, PRODUCT_WITH_IMAGE_FILTER],
+};
+
 export function formatProductCondition(condition?: string): string {
   switch (condition) {
     case 'new-unused':
@@ -42,6 +95,32 @@ export function getProductCanonicalUrl(product: any, fallbackSlug?: string): str
 export function isProductPublished(product: any): boolean {
   if (!product) return false;
   return !product.status || product.status === 'published';
+}
+
+function isValidImageCandidate(src: unknown): boolean {
+  if (typeof src !== 'string') return false;
+  const trimmed = src.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  if (INVALID_IMAGE_SET.has(lower) || lower.startsWith('/categories/')) {
+    return false;
+  }
+  return (
+    lower.startsWith('http://') ||
+    lower.startsWith('https://') ||
+    lower.startsWith('data:image/') ||
+    lower.startsWith('blob:') ||
+    trimmed.startsWith('/')
+  );
+}
+
+export function hasRealProductImage(product: any): boolean {
+  if (!product) return false;
+  if (isValidImageCandidate(product.image)) return true;
+  if (Array.isArray(product.images)) {
+    return product.images.some((img: unknown) => isValidImageCandidate(img));
+  }
+  return false;
 }
 
 /**
@@ -343,9 +422,15 @@ export function buildProductOverview(product: any): ProductOverviewContent {
   let applicationNotes =
     `${brandName} ${identifier} units are commonly procured as direct drop-in replacements for existing automation control cabinets, engine-room panels, and production machinery where matching firmware, footprint, or electrical ratings avoids costly cabinet rewiring.`;
 
-  if (/drive|vfd|inverter|servo|motor/i.test(lowerCtx)) {
+  if (/motor\s*controller|soft\s*starter|starter|smc-3|tesys|overload/i.test(lowerCtx)) {
+    applicationNotes =
+      `This ${brandName} ${identifier} motor control unit supports three-phase industrial and marine auxiliary motor management, soft starting, or overload protection in switchboards and MCC panels. Always verify motor current range, line voltage rating, control supply voltage suffix, and fieldbus option on the chassis nameplate before ordering.`;
+  } else if (/drive|vfd|inverter|servo/i.test(lowerCtx)) {
     applicationNotes =
       `This ${brandName} ${identifier} drive/inverter module supports industrial motor-speed control in pumps, fans, conveyors, winches, and marine auxiliary machinery. Before ordering an exact replacement drive, engineering teams should confirm the mains supply voltage, kW/HP rating, frame code, and option-board suffix printed on the drive chassis nameplate.`;
+  } else if (/plc|logic\s*controller|modicon|simatic|repeater|profibus|cpu/i.test(lowerCtx)) {
+    applicationNotes =
+      `${brandName} ${identifier} hardware is built for automated machine control, industrial fieldbus segmentation, and marine monitoring cabinets. Confirm the exact catalog suffix, supply voltage (24V DC where applicable), bus communication protocol, and firmware or hardware revision against your existing panel bill of materials prior to installation.`;
   } else if (/hmi|touch|panel|display|wcu|watch cabin/i.test(lowerCtx)) {
     applicationNotes =
       `${brandName} ${identifier} operator panels are deployed for machine visualization, PLC interface monitoring, and vessel control-room stations. When replacing an existing ${brandName} touch panel, verify supply voltage (e.g., 24V DC where specified), rear communication ports, and front bezel dimensions against your existing cabinet cutout.`;
@@ -422,10 +507,20 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
         : `${conditionParts.join('. ')}. Full technical confirmation and unit photographs can be provided alongside your quotation.`,
   });
 
-  if (/drive|vfd|inverter|servo/i.test(lowerCtx)) {
+  if (/motor\s*controller|soft\s*starter|smc-3|tesys/i.test(lowerCtx)) {
+    faqs.push({
+      question: `What electrical ratings should be verified before replacing ${formattedBrand || ''} ${identifier}?`.replace(/\s+/g, ' ').trim(),
+      answer: `Confirm motor full-load current range, three-phase line voltage, control supply voltage suffix (for example 100-240V AC vs 24V DC variants), and fieldbus protocol or auxiliary contact layout on your existing panel label. Request close-up nameplate photos via Send Enquiry to match exact part suffixes.`,
+    });
+  } else if (/drive|vfd|inverter|servo/i.test(lowerCtx)) {
     faqs.push({
       question: `What nameplate specs should be checked before replacing a ${formattedBrand || ''} ${identifier} drive?`.replace(/\s+/g, ' ').trim(),
       answer: `Verify mains voltage input, motor output power (kW/HP), current rating, enclosure/IP class, and communication card options against the drive label on your panel. You can also send a photo of your existing drive label with your Quick Enquiry for side-by-side label matching.`,
+    });
+  } else if (/plc|logic\s*controller|modicon|simatic|repeater|profibus|cpu/i.test(lowerCtx)) {
+    faqs.push({
+      question: `How can I confirm bus protocol and hardware compatibility for ${formattedBrand || ''} ${identifier}?`.replace(/\s+/g, ' ').trim(),
+      answer: `Verify the exact part suffix, supply voltage, communication interfaces (Ethernet, Modbus TCP, RS-485, PROFIBUS DP/MPI), and hardware version or successor cross-reference against your cabinet drawing. Click Send Enquiry to receive high-resolution chassis and label photographs before ordering.`,
     });
   } else if (/hmi|touch|panel|display/i.test(lowerCtx)) {
     faqs.push({

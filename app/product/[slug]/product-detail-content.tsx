@@ -433,6 +433,24 @@ export default function ProductDetailContent({
               <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
                 {productOverview.conditionVerification}
               </p>
+
+              {Array.isArray(product.keywords) && product.keywords.length > 0 && (
+                <div className="mt-4 pt-3.5 border-t border-[#E2E8F0]">
+                  <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#008C95] mb-2">
+                    Related Search &amp; Cross-Reference Terms
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {product.keywords.map((kw: string) => (
+                      <span
+                        key={kw}
+                        className="px-2.5 py-1 bg-[#F8FAFC] border border-[#CBD5E1] text-[11px] font-medium text-[#334155]"
+                      >
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>

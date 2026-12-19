@@ -49,6 +49,26 @@ const nextConfig = {
         destination: '/product/messung-ms-100t-pe-smart-touch-hmi',
         permanent: true,
       },
+      {
+        source: '/product/schneiderlogiccontroller',
+        destination: '/product/schneider-tm251mese-modicon-m251-logic-controller',
+        permanent: true,
+      },
+      {
+        source: '/product/siemenssimaticdp',
+        destination: '/product/siemens-6es7-972-0aa01-0xa0-profibus-repeater',
+        permanent: true,
+      },
+      {
+        source: '/product/schneidermotorcontroller',
+        destination: '/product/schneider-ltmr08pfm-tesys-t-motor-controller',
+        permanent: true,
+      },
+      {
+        source: '/product/allenbradleysoftstarter',
+        destination: '/product/allen-bradley-150-c3nbd-smc-3-soft-starter',
+        permanent: true,
+      },
     ]
   },
   async headers() {

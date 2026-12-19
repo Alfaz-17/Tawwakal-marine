@@ -5,7 +5,11 @@ import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
-import { PUBLISHED_PRODUCT_FILTER, buildFlexiblePartSearchPattern } from '@/lib/seo/product-seo';
+import {
+  PUBLISHED_PRODUCT_FILTER,
+  PRODUCT_WITH_IMAGE_FILTER,
+  buildFlexiblePartSearchPattern,
+} from '@/lib/seo/product-seo';
 import {
   slugifyProductTitle,
   validateAndNormalizeProductPayload,
@@ -48,7 +52,7 @@ export async function GET(req: Request) {
     const andConditions: Record<string, any>[] = [];
 
     if (!includeUnpublished) {
-      andConditions.push(PUBLISHED_PRODUCT_FILTER);
+      andConditions.push(PUBLISHED_PRODUCT_FILTER, PRODUCT_WITH_IMAGE_FILTER);
     }
 
     // Filter by Division (industrial-automation vs marine-automation)
@@ -86,7 +90,7 @@ export async function GET(req: Request) {
         andConditions.push({ $or: brandOr });
       } else {
         const decoded = decodeURIComponent(brand);
-        const normalizedPattern = escapeRegex(decoded).replace(/-/g, '[ -]');
+        const normalizedPattern = escapeRegex(decoded).replace(/[-\s]+/g, '[\\s-]*');
         const foundBrand = await Brand.findOne({
           name: { $regex: new RegExp(`^${normalizedPattern}$`, 'i') },
         }).select('_id name').lean() as any;
@@ -191,9 +195,8 @@ export async function POST(req: Request) {
 
     // Auto-resolve Brand ObjectId from brandName so brand filters & pages always match
     if (body.brandName && !body.brand) {
-      const matchedBrand = await Brand.findOne({
-        name: new RegExp(`^${escapeRegex(body.brandName)}$`, 'i'),
-      }).select('_id').lean() as any;
+      const brandRegex = new RegExp(`^${escapeRegex(body.brandName).replace(/[\s-]+/g, '[\\s-]*')}(?:\\s+.*)?$`, 'i');
+      const matchedBrand = await Brand.findOne({ name: brandRegex }).select('_id').lean() as any;
       if (matchedBrand) {
         body.brand = matchedBrand._id;
       }
@@ -207,6 +210,8 @@ export async function POST(req: Request) {
     const product = await Product.create(body);
     invalidateCache('products');
     invalidateCache('product');
+    invalidateCache('categories');
+    invalidateCache('brands');
     invalidateCache('stats');
 
     revalidatePath('/');

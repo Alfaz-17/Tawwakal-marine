@@ -324,3 +324,39 @@
     animation-duration: 35s;
   }
 }
+
+/* Horizontal auto-scroll track for active homepage product categories */
+@keyframes marquee-categories {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-categories {
+  display: flex;
+  width: max-content;
+  animation: marquee-categories 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-categories:hover,
+.animate-marquee-categories:focus-within,
+.animate-marquee-categories[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@media (max-width: 768px) {
+  .animate-marquee-categories {
+    animation-duration: 24s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-categories {
+    animation: none !important;
+    transform: none !important;
+  }
+}

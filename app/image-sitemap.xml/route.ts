@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
-import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-seo'
+import { STOREFRONT_PRODUCT_FILTER, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
 
 export async function GET() {
@@ -9,17 +9,7 @@ export async function GET() {
 
   try {
     await connectDB()
-    const products = await Product.find({
-      $and: [
-        PUBLISHED_PRODUCT_FILTER,
-        {
-          $or: [
-            { image: { $exists: true, $nin: ['', null, '/placeholder.svg', '/product-placeholder.png'], $not: /^\/categories\//i } },
-            { 'images.0': { $exists: true } },
-          ],
-        },
-      ],
-    })
+    const products = await Product.find(STOREFRONT_PRODUCT_FILTER)
       .select('slug _id title partNumber modelNumber sku description specifications image images brand brandName category status')
       .populate('category', 'name')
       .populate('brand', 'name')
@@ -31,7 +21,7 @@ export async function GET() {
 `
 
     for (const product of products) {
-      if (!isProductIndexable(product)) continue
+      if (!isProductIndexable(product) || !hasRealProductImage(product)) continue
       const slug = (product as any).slug || (product as any)._id.toString()
       const productUrl = `${baseUrl}/product/${slug}`
       const brandName = (product as any).brandName || ((product as any).brand?.name) || ''

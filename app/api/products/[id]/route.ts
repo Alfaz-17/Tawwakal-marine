@@ -5,7 +5,7 @@ import { Product, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
-import { isProductPublished } from '@/lib/seo/product-seo';
+import { isProductPublished, hasRealProductImage } from '@/lib/seo/product-seo';
 import { validateAndNormalizeProductPayload } from '@/lib/product-validation';
 
 function escapeRegex(str: string): string {
@@ -42,7 +42,7 @@ export async function GET(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    if (!isProductPublished(product)) {
+    if (!isProductPublished(product) || !hasRealProductImage(product)) {
       const session = await getSession();
       if (!session) {
         return NextResponse.json({ error: 'Product not found' }, { status: 404 });
@@ -89,6 +89,8 @@ export async function DELETE(
 
     invalidateCache('product');
     invalidateCache('products');
+    invalidateCache('categories');
+    invalidateCache('brands');
     invalidateCache('stats');
 
     revalidatePath('/');
@@ -126,9 +128,8 @@ export async function PUT(
 
     // Auto-resolve Brand ObjectId if brandName is provided
     if (body.brandName) {
-      const matchedBrand = await Brand.findOne({
-        name: new RegExp(`^${escapeRegex(String(body.brandName))}$`, 'i'),
-      }).select('_id').lean() as any;
+      const brandRegex = new RegExp(`^${escapeRegex(String(body.brandName)).replace(/[\s-]+/g, '[\\s-]*')}(?:\\s+.*)?$`, 'i');
+      const matchedBrand = await Brand.findOne({ name: brandRegex }).select('_id').lean() as any;
       if (matchedBrand) {
         body.brand = matchedBrand._id;
       }
@@ -151,6 +152,8 @@ export async function PUT(
 
     invalidateCache('product');
     invalidateCache('products');
+    invalidateCache('categories');
+    invalidateCache('brands');
     invalidateCache('stats');
 
     revalidatePath('/');

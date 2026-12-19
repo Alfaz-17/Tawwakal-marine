@@ -33,6 +33,8 @@ export async function POST(
 
     invalidateCache('product');
     invalidateCache('products');
+    invalidateCache('categories');
+    invalidateCache('brands');
     invalidateCache('stats');
     revalidatePath('/');
     revalidatePath('/products');

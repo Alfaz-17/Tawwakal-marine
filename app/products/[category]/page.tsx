@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import CategoryContent from './category-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
-import { getCategoryBySlug, getAllCategories, getProducts } from '@/lib/server-data'
+import { getCategoryBySlug, getAllCategories, getCategoryProductCounts, getProducts } from '@/lib/server-data'
 
 export const revalidate = 3600
 
@@ -12,14 +12,24 @@ type Props = {
 
 const categorySeoDescriptions: Record<string, { title: string; description: string; keywords: string[] }> = {
   'plc-systems': {
-    title: 'PLC Systems & CPU Modules Stockist (Siemens, Allen-Bradley, Omron)',
-    description: 'Global stockist and supplier of new, unused & surplus PLC CPU modules, racks, and I/O cards including Siemens Simatic S7-300/400, Allen-Bradley ControlLogix, and Mitsubishi MELSEC.',
-    keywords: ['Siemens S7-300 CPU', 'Allen-Bradley PLC modules', 'Omron PLC spares', 'industrial PLC stockist India'],
+    title: 'PLC Systems, CPU Modules & PROFIBUS Repeaters Stockist (Siemens, Schneider)',
+    description: 'Stockist and supplier of Siemens SIMATIC S7 / DP repeaters, Schneider Modicon PLCs, and marine & industrial control CPU modules dispatched worldwide from Gujarat, India.',
+    keywords: ['Siemens SIMATIC DP 6ES7', 'Siemens S7-300 S7-400', 'PROFIBUS repeater', 'industrial PLC stockist India'],
+  },
+  'controllers': {
+    title: 'Controllers, Soft Starters & Motor Management Stockist (Schneider, Allen-Bradley)',
+    description: 'Stockist of Schneider Modicon M251 logic controllers, TeSys T PROFIBUS motor controllers, and Allen-Bradley SMC-3 solid-state soft starters with worldwide dispatch.',
+    keywords: ['Schneider TM251MESE Modicon M251', 'Schneider LTMR08PFM TeSys T', 'Allen-Bradley 150-C3NBD SMC-3', 'motor controller stockist India'],
+  },
+  'ac-dc-drives': {
+    title: 'Industrial AC & DC Drives Stockist (Lenze 8200 Vector, VFD Inverters)',
+    description: 'Stockist and supplier of Lenze 8200 Vector inverters (E82EV751_4C040) and industrial AC/DC variable speed drives stocked in Bhavnagar, Gujarat for worldwide dispatch.',
+    keywords: ['Lenze E82EV751_4C040', 'Lenze 8200 Vector drive', 'industrial AC drive stockist', 'variable frequency drive supplier India'],
   },
   'hmi-panels': {
-    title: 'HMI Touch Panels & Operator Displays Stockist',
-    description: 'Stockist of Pro-face, Siemens Comfort, Beijer, and Hakko marine & industrial HMI operator touch panels stocked in Gujarat, India for worldwide air dispatch.',
-    keywords: ['Pro-face HMI panels', 'Siemens SIMATIC HMI', 'marine operator panel', 'industrial touch screen stockist'],
+    title: 'HMI Touch Panels & Operator Displays Stockist (Messung Smart Touch)',
+    description: 'Stockist of Messung Smart Touch HMI panels (MS-100T-PE, MS-60T-PE / Mitsubishi cross-referenced), Pro-face, and industrial operator displays in Gujarat, India.',
+    keywords: ['Messung MS-100T-PE', 'Messung MS-60T-PE', 'Smart Touch HMI panel', 'industrial touch screen stockist'],
   },
   'vfd-inverters': {
     title: 'VFD Drives & Frequency Inverters (Danfoss, ABB, Yaskawa)',
@@ -186,9 +196,10 @@ export async function generateStaticParams() {
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params
-  const [categoryObj, allCategories] = await Promise.all([
+  const [categoryObj, allCategories, categoryCounts] = await Promise.all([
     getCategoryBySlug(category),
     getAllCategories(),
+    getCategoryProductCounts(),
   ])
 
   if (!categoryObj) {
@@ -199,6 +210,11 @@ export default async function CategoryPage({ params }: Props) {
   if ((categoryObj as any)?.slug && category !== (categoryObj as any).slug) {
     permanentRedirect(`/products/${(categoryObj as any).slug}`)
   }
+
+  const hasCountMap = Object.keys(categoryCounts).length > 0
+  const activeCategories = hasCountMap
+    ? allCategories.filter((c: any) => c._id && (categoryCounts[String(c._id)] || 0) > 0)
+    : allCategories
 
   const products = await getProducts({ categoryId: String((categoryObj as any)._id) })
   const categoryName = (categoryObj as any)?.name || decodeURIComponent(category).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
@@ -213,7 +229,7 @@ export default async function CategoryPage({ params }: Props) {
       <CategoryContent
         initialProducts={products}
         initialCategory={categoryObj}
-        initialAllCategories={allCategories}
+        initialAllCategories={activeCategories}
       />
     </>
   )

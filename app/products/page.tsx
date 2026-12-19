@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import ProductsContent from './products-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
-import { getAllCategories, getProductCount, getProducts } from '@/lib/server-data'
+import { getAllCategories, getCategoryProductCounts, getProductCount, getProducts } from '@/lib/server-data'
 
 export const revalidate = 3600
 
@@ -55,11 +55,17 @@ export const metadata: Metadata = {
 }
 
 export default async function ProductsPage() {
-  const [products, categories, totalCount] = await Promise.all([
+  const [products, categories, categoryCounts, totalCount] = await Promise.all([
     getProducts({ limit: 36 }),
     getAllCategories(),
+    getCategoryProductCounts(),
     getProductCount(),
   ])
+
+  const hasCountMap = Object.keys(categoryCounts).length > 0
+  const activeCategories = hasCountMap
+    ? categories.filter((c: any) => c._id && (categoryCounts[String(c._id)] || 0) > 0)
+    : categories
 
   return (
     <>
@@ -71,7 +77,7 @@ export default async function ProductsPage() {
       />
       <ProductsContent
         initialProducts={products}
-        initialCategories={categories}
+        initialCategories={activeCategories}
         initialTotalCount={totalCount}
       />
     </>

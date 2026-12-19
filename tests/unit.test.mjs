@@ -11,7 +11,9 @@ import {
   buildFlexiblePartSearchPattern,
   buildProductOverview,
   formatProductCondition,
+  hasRealProductImage,
   isProductIndexable,
+  STOREFRONT_PRODUCT_FILTER,
 } from '../lib/seo/product-seo.ts';
 import {
   exportProductsToCsv,
@@ -595,6 +597,29 @@ test('Product SEO: repairs typo/weak metaTitle and raw newline metaDescription t
   });
   assert.ok(overview.partVariants.includes('E82EV7514C040'));
   assert.ok(overview.applicationNotes.toLowerCase().includes('nameplate'));
+});
+
+test('Storefront Image Visibility: enforces real non-placeholder photography requirement', () => {
+  assert.equal(hasRealProductImage(null), false);
+  assert.equal(hasRealProductImage({ title: 'No Img', image: '' }), false);
+  assert.equal(hasRealProductImage({ title: 'Legacy Icon', image: '/categories/plc-systems.webp' }), false);
+  assert.equal(hasRealProductImage({ title: 'Placeholder', image: '/product-placeholder.png', images: ['N/A'] }), false);
+  assert.equal(
+    hasRealProductImage({
+      title: 'Schneider TM251MESE',
+      image: 'https://res.cloudinary.com/dljbyn2lk/image/upload/v1/sample.jpg',
+    }),
+    true
+  );
+  assert.equal(
+    hasRealProductImage({
+      title: 'Gallery Only',
+      image: '',
+      images: ['/placeholder.svg', 'https://res.cloudinary.com/dljbyn2lk/image/upload/v1/gallery.jpg'],
+    }),
+    true
+  );
+  assert.ok(Array.isArray(STOREFRONT_PRODUCT_FILTER.$and) && STOREFRONT_PRODUCT_FILTER.$and.length === 2);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
