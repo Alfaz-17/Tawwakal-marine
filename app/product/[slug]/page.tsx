@@ -5,6 +5,7 @@ import ProductDetailContent from './product-detail-content'
 import ProductStructuredData from '@/components/seo/product-structured-data'
 import {
   SITE_URL,
+  buildProductImageSeoEntries,
   buildProductMetaDescription,
   buildProductSeoTitle,
   getProductCanonicalUrl,
@@ -46,10 +47,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const ogTitle = typeof title === 'string' ? `${title} | Tawwakal Marine & Automation` : title.absolute
     const description = buildProductMetaDescription(product)
 
-    const firstProductImage = getProductGalleryImages(product)[0]
-    const ogImage = firstProductImage
-      ? (firstProductImage.startsWith('http') ? firstProductImage : `${SITE_URL}${firstProductImage}`)
-      : `${SITE_URL}/og-image.png`
+    const imageEntries = buildProductImageSeoEntries(product, canonicalSlug, getProductGalleryImages(product))
+    const ogImages =
+      imageEntries.length > 0
+        ? imageEntries.map((entry) => ({
+            url: entry.url,
+            width: 1200,
+            height: 900,
+            alt: entry.alt,
+          }))
+        : [
+            {
+              url: `${SITE_URL}/og-image.png`,
+              width: 1200,
+              height: 630,
+              alt: `${product.title}${partNumber ? ` (${partNumber})` : ''} - Tawwakal Marine & Automation`,
+            },
+          ]
 
     return {
       title,
@@ -60,12 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title: ogTitle,
         description,
-        images: [{
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: `${product.title}${partNumber ? ` (${partNumber})` : ''} - Tawwakal Marine & Automation`,
-        }],
+        images: ogImages,
         url: canonicalUrl,
         type: 'website',
         siteName: 'Tawwakal Marine & Automation',
@@ -74,7 +83,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         card: 'summary_large_image',
         title: ogTitle,
         description,
-        images: [ogImage],
+        images: [ogImages[0].url],
       },
       robots: {
         index: indexable,

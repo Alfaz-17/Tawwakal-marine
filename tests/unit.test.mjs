@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { getCache, setCache, invalidateCache } from '../lib/cache.ts';
 import {
   buildProductFaqs,
+  buildProductImageSeoEntries,
   buildProductMetaDescription,
   buildProductSeoTitle,
   buildProductStructuredDataPayload,
@@ -634,6 +635,38 @@ test('Storefront Image Visibility: enforces real non-placeholder photography req
     true
   );
   assert.ok(Array.isArray(STOREFRONT_PRODUCT_FILTER.$and) && STOREFRONT_PRODUCT_FILTER.$and.length === 2);
+});
+
+test('Google Images SEO: emits distinct per-photo metadata and binds all ImageObjects to canonical URL', () => {
+  const photos = [
+    'https://res.cloudinary.com/dljbyn2lk/image/upload/v1/p1.jpg',
+    'https://res.cloudinary.com/dljbyn2lk/image/upload/v1/p2.jpg',
+    'https://res.cloudinary.com/dljbyn2lk/image/upload/v1/p3.jpg',
+  ];
+  const sampleProd = {
+    title: 'Siemens 6ES7 972-0AA01-0XA0 SIMATIC DP RS485 Repeater',
+    partNumber: '6ES7 972-0AA01-0XA0',
+    brandName: 'Siemens',
+    condition: 'used-tested',
+    keywords: ['6ES7972-0AA01-0XA0', '6ES79720AA010XA0', 'PROFIBUS Repeater'],
+  };
+
+  const entries = buildProductImageSeoEntries(sampleProd, 'siemens-6es7-972-0aa01-0xa0-profibus-repeater', photos);
+  assert.equal(entries.length, 3);
+  assert.equal(new Set(entries.map((e) => e.alt)).size, 3);
+  assert.equal(new Set(entries.map((e) => e.title)).size, 3);
+  assert.equal(new Set(entries.map((e) => e.caption)).size, 3);
+
+  const schema = buildProductStructuredDataPayload(
+    sampleProd,
+    'siemens-6es7-972-0aa01-0xa0-profibus-repeater',
+    photos
+  );
+  assert.equal(schema.primarySchema['@type'], 'WebPage');
+  assert.equal(schema.primarySchema.primaryImageOfPage.contentUrl, photos[0]);
+  assert.equal(schema.primarySchema.image.length, 3);
+  assert.equal(schema.primarySchema.image[2].contentUrl, photos[2]);
+  assert.equal(schema.primarySchema.image[2].representativeOfPage, false);
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

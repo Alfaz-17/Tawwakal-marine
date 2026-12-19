@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
-import { STOREFRONT_PRODUCT_FILTER, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
+import { STOREFRONT_PRODUCT_FILTER, buildProductImageSeoEntries, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
 
 export async function GET() {
@@ -10,7 +10,7 @@ export async function GET() {
   try {
     await connectDB()
     const products = await Product.find(STOREFRONT_PRODUCT_FILTER)
-      .select('slug _id title partNumber modelNumber sku description specifications image images brand brandName category status')
+      .select('slug _id title partNumber modelNumber sku description specifications condition keywords image images brand brandName category status')
       .populate('category', 'name')
       .populate('brand', 'name')
       .lean()
@@ -24,27 +24,22 @@ export async function GET() {
       if (!isProductIndexable(product) || !hasRealProductImage(product)) continue
       const slug = (product as any).slug || (product as any)._id.toString()
       const productUrl = `${baseUrl}/product/${slug}`
-      const brandName = (product as any).brandName || ((product as any).brand?.name) || ''
-      const categoryName = (product as any).category?.name || 'Marine & Industrial Equipment'
 
-      const imageTitle = `${(product as any).title}${brandName ? ` by ${brandName}` : ''} - ${categoryName} | Tawwakal Automation`
-      const imageCaption = (product as any).description
-        ? (product as any).description.substring(0, 250)
-        : `${(product as any).title} - ${categoryName} supplied by Tawwakal Automation.`
-
-      const allImages: string[] = getProductGalleryImages(product as any).map((img) =>
-        img.startsWith('http') ? img : `${baseUrl}${img}`
+      const imageEntries = buildProductImageSeoEntries(
+        product as any,
+        slug,
+        getProductGalleryImages(product as any)
       )
 
-      if (allImages.length > 0) {
+      if (imageEntries.length > 0) {
         xml += `  <url>
     <loc>${escapeXml(productUrl)}</loc>
 `
-        for (const imgUrl of allImages) {
+        for (const imgEntry of imageEntries) {
           xml += `    <image:image>
-      <image:loc>${escapeXml(imgUrl)}</image:loc>
-      <image:title>${escapeXml(imageTitle)}</image:title>
-      <image:caption>${escapeXml(imageCaption)}</image:caption>
+      <image:loc>${escapeXml(imgEntry.url)}</image:loc>
+      <image:title>${escapeXml(imgEntry.title)}</image:title>
+      <image:caption>${escapeXml(imgEntry.caption)}</image:caption>
       <image:geo_location>Bhavnagar, Gujarat, India</image:geo_location>
     </image:image>
 `

@@ -553,6 +553,75 @@ function toSafeIsoDate(rawDate: unknown): string | undefined {
   return parsed.toISOString().split('T')[0];
 }
 
+export type ProductImageSeoEntry = {
+  url: string;
+  alt: string;
+  title: string;
+  caption: string;
+};
+
+export function buildProductImageSeoEntries(
+  product: any,
+  slug: string,
+  galleryImages: string[] = []
+): ProductImageSeoEntry[] {
+  const seen = new Set<string>();
+  const absoluteImages: string[] = [];
+
+  for (const img of galleryImages) {
+    if (typeof img !== 'string' || !img.trim()) continue;
+    const resolved = img.startsWith('http') ? img.trim() : `${SITE_URL}${img.trim()}`;
+    if (!seen.has(resolved)) {
+      seen.add(resolved);
+      absoluteImages.push(resolved);
+    }
+  }
+
+  if (absoluteImages.length === 0) return [];
+
+  const title = String(product?.title || slug || '').trim();
+  const rawBrand = String(product?.brandName || product?.brand?.name || '').trim();
+  const brandName = formatBrandForTitle(rawBrand);
+  const partNumber = String(product?.partNumber || product?.modelNumber || product?.sku || '').trim();
+  const modelNumber = String(product?.modelNumber || '').trim();
+  const categoryName = String(product?.category?.name || 'Marine & Industrial Equipment').trim();
+  const conditionLabel = formatProductCondition(product?.condition);
+  const variants = buildPartNumberVariants(partNumber, modelNumber);
+  const keywordsList: string[] = Array.isArray(product?.keywords)
+    ? product.keywords.map((k: unknown) => String(k || '').trim()).filter(Boolean)
+    : [];
+
+  const total = absoluteImages.length;
+
+  return absoluteImages.map((url, idx) => {
+    const viewTag = total > 1 ? `Photo ${idx + 1} of ${total}` : 'Unit Photo';
+    const rotatedVariant = variants.length > 0 ? variants[idx % variants.length] : '';
+    const rotatedKeyword = keywordsList.length > 0 ? keywordsList[idx % keywordsList.length] : '';
+
+    const descriptorParts = [
+      title,
+      rotatedVariant && !title.toLowerCase().includes(rotatedVariant.toLowerCase()) ? rotatedVariant : '',
+      brandName && !title.toLowerCase().includes(brandName.toLowerCase()) ? brandName : '',
+    ].filter(Boolean);
+
+    const focusPhrase =
+      rotatedKeyword && !descriptorParts.join(' ').toLowerCase().includes(rotatedKeyword.toLowerCase())
+        ? rotatedKeyword
+        : `${conditionLabel} - ${categoryName}`;
+
+    const alt = `${descriptorParts.join(' ')} (${focusPhrase}) - ${viewTag} | Tawwakal Automation`.replace(/\s+/g, ' ').trim();
+    const imgTitle = `${descriptorParts.join(' ')} - ${viewTag} | Tawwakal Marine & Automation`.replace(/\s+/g, ' ').trim();
+    const caption = `${title}${partNumber ? ` (${partNumber})` : ''}${rotatedKeyword ? ` · ${rotatedKeyword}` : ''} - ${conditionLabel} unit stocked in Bhavnagar, India (${viewTag}).`.replace(/\s+/g, ' ').trim();
+
+    return {
+      url,
+      alt,
+      title: imgTitle,
+      caption,
+    };
+  });
+}
+
 export function buildProductStructuredDataPayload(
   product: any,
   slug: string,
@@ -569,9 +638,17 @@ export function buildProductStructuredDataPayload(
   const categoryName = product?.category?.name || 'Marine & Industrial Equipment';
   const canonicalUrl = getProductCanonicalUrl(product, slug);
   const partNumber = product?.mpn || product?.partNumber || product?.sku || product?.modelNumber || '';
-  const allImages: string[] = galleryImages.map((img) =>
-    img.startsWith('http') ? img : `${SITE_URL}${img}`
-  );
+  const imageEntries = buildProductImageSeoEntries(product, slug, galleryImages);
+  const allImages: string[] = imageEntries.map((entry) => entry.url);
+  const imageObjectNodes = imageEntries.map((entry, idx) => ({
+    '@type': 'ImageObject',
+    '@id': `${canonicalUrl}#image-${idx + 1}`,
+    url: entry.url,
+    contentUrl: entry.url,
+    name: entry.title,
+    caption: entry.caption,
+    representativeOfPage: idx === 0,
+  }));
   const resolvedDescription =
     product?.description ||
     `${product?.title || slug}${brandName ? ` by ${brandName}` : ''} - ${categoryName} supplied by Tawwakal Marine & Automation.`;
@@ -600,16 +677,15 @@ export function buildProductStructuredDataPayload(
     const webPageSchema: Record<string, any> = {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
+      '@id': canonicalUrl,
       name: product?.title || slug,
       url: canonicalUrl,
       description: resolvedDescription,
       inLanguage: 'en',
-      ...(allImages.length > 0
+      ...(imageObjectNodes.length > 0
         ? {
-            primaryImageOfPage: {
-              '@type': 'ImageObject',
-              url: allImages[0],
-            },
+            primaryImageOfPage: imageObjectNodes[0],
+            image: imageObjectNodes,
           }
         : {}),
       isPartOf: {

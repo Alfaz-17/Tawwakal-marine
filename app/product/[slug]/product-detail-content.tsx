@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { ChevronLeft, ChevronRight, ChevronDown, X, Mail, ExternalLink, Copy, Check } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
@@ -13,6 +14,7 @@ import { ProductCard } from "@/components/product-card"
 import { PRODUCT_PLACEHOLDER_IMAGE, getProductGalleryImages } from "@/lib/product-image"
 import {
   buildProductFaqs,
+  buildProductImageSeoEntries,
   buildProductOverview,
   formatProductAvailability,
   formatProductCondition,
@@ -134,6 +136,7 @@ export default function ProductDetailContent({
   const conditionLabel = formatProductCondition(product.condition)
   const availabilityLabel = formatProductAvailability(product.availability)
   const imageAltBase = `${product.title}${primaryPartNumber ? ` (${primaryPartNumber})` : ''}${brandName ? ` by ${brandName}` : ''} - ${categoryName}`
+  const imageSeoEntries = buildProductImageSeoEntries(product, slug, galleryImages)
   const faqs = buildProductFaqs(product)
   const productOverview = buildProductOverview(product)
 
@@ -199,8 +202,10 @@ export default function ProductDetailContent({
               <div className="relative w-full h-full bg-white overflow-hidden">
                 <ProductImage
                   src={currentDisplayImage}
-                  alt={imageAltBase}
+                  alt={imageSeoEntries[safeSelectedIndex]?.alt || imageAltBase}
+                  title={imageSeoEntries[safeSelectedIndex]?.title || imageAltBase}
                   fill
+                  unoptimized={hasUploadedImages}
                   sizes="(max-width: 768px) 92vw, 560px"
                   className="object-contain group-hover:scale-105 transition-transform duration-300"
                   fallbackClassName="object-contain bg-[#F1F6FA] pb-16 sm:pb-20"
@@ -252,7 +257,7 @@ export default function ProductDetailContent({
                   <button
                     type="button"
                     key={`${img}-${i}`}
-                    className={`w-16 h-16 flex-shrink-0 relative overflow-hidden border-2 bg-white cursor-pointer transition-all ${
+                    className={`w-20 h-20 flex-shrink-0 relative overflow-hidden border-2 bg-white cursor-pointer transition-all ${
                       safeSelectedIndex === i
                         ? 'border-[#008C95]'
                         : 'border-[#E2E8F0] hover:border-[#008C95]'
@@ -261,9 +266,11 @@ export default function ProductDetailContent({
                   >
                     <ProductImage
                       src={img}
-                      alt={`${imageAltBase} - View ${i + 1}`}
+                      alt={imageSeoEntries[i]?.alt || `${imageAltBase} - View ${i + 1}`}
+                      title={imageSeoEntries[i]?.title || imageAltBase}
                       fill
-                      sizes="64px"
+                      unoptimized={hasUploadedImages}
+                      sizes="160px"
                       className="object-cover"
                       fallbackClassName="object-contain bg-[#F1F6FA]"
                     />
@@ -455,6 +462,47 @@ export default function ProductDetailContent({
           </div>
         </section>
 
+        {/* Full-Resolution Physical Unit Photo Gallery (All Angles Crawlable & Individually Indexable) */}
+        {imageSeoEntries.length > 0 && (
+          <section aria-labelledby="unit-photos-heading" className="mt-10 pt-8 border-t border-[#E2E8F0]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+              <div>
+                <h2 id="unit-photos-heading" className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
+                  Physical Unit &amp; Label Gallery ({imageSeoEntries.length} Photos)
+                </h2>
+                <p className="text-xs text-slate-600 mt-1">
+                  Inspect every uploaded photograph of {product.title}{primaryPartNumber ? ` (${primaryPartNumber})` : ''}. Click any photo to zoom.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {imageSeoEntries.map((imgEntry, idx) => (
+                <figure
+                  key={imgEntry.url}
+                  onClick={() => setLightboxImage(imgEntry.url)}
+                  className="group bg-white border border-[#CBD5E1] hover:border-[#008C95] overflow-hidden cursor-pointer transition-colors"
+                >
+                  <div className="relative aspect-[4/3] w-full bg-[#F8FAFC] overflow-hidden">
+                    <Image
+                      src={imgEntry.url}
+                      alt={imgEntry.alt}
+                      title={imgEntry.title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 280px"
+                      className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <figcaption className="px-3 py-2 border-t border-[#E2E8F0] bg-white text-[11px] font-medium text-[#334155] leading-snug line-clamp-2">
+                    {product.title}{primaryPartNumber ? ` (${primaryPartNumber})` : ''} — {imageSeoEntries.length > 1 ? `Photo ${idx + 1} of ${imageSeoEntries.length}` : 'Unit Photo'}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Product & Procurement FAQ Section (Synced with FAQPage JSON-LD) */}
         {faqs.length > 0 && (
           <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
@@ -559,6 +607,7 @@ export default function ProductDetailContent({
               src={lightboxImage}
               alt={imageAltBase}
               fill
+              unoptimized
               sizes="100vw"
               className="object-contain"
             />

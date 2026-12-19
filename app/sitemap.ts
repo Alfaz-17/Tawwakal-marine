@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
 import { STOREFRONT_PRODUCT_FILTER, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
+import { getProductGalleryImages } from '@/lib/product-image'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,12 +49,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
 
-    const productRoutes: MetadataRoute.Sitemap = indexableProducts.map((p: any) => ({
-      url: `${baseUrl}/product/${p.slug || p._id}`,
-      lastModified: new Date(p.updatedAt || new Date()),
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
-    }))
+    const productRoutes: MetadataRoute.Sitemap = indexableProducts.map((p: any) => {
+      const productImages = getProductGalleryImages(p).map((img) =>
+        img.startsWith('http') ? img : `${baseUrl}${img}`
+      )
+      return {
+        url: `${baseUrl}/product/${p.slug || p._id}`,
+        lastModified: new Date(p.updatedAt || new Date()),
+        changeFrequency: 'weekly' as const,
+        priority: 0.9,
+        ...(productImages.length > 0 ? { images: productImages } : {}),
+      }
+    })
 
     const categoryRoutes: MetadataRoute.Sitemap = Array.isArray(categories)
       ? categories
