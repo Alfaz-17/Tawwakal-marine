@@ -11,10 +11,10 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
-import { ProductSourcingPanel } from '@/components/admin/product-sourcing-panel';
 import { PRODUCT_PLACEHOLDER_IMAGE, resolveProductImage } from '@/lib/product-image';
 import { SeoGeneratorSection } from '@/components/admin/seo-generator-section';
 import { buildDefaultProductImageAlts } from '@/lib/seo/product-seo';
+import { ProductFormGuide } from '@/components/admin/product-form-guide';
 
 export default function AdminProductEditPage() {
   const params = useParams();
@@ -381,6 +381,8 @@ export default function AdminProductEditPage() {
         </div>
       )}
 
+      <ProductFormGuide title={formData.title} category={formData.category} hasPhoto={Boolean(existingImage || imageFile || existingImages.length || imagesFile.length)} status={formData.status} seoApproved={formData.seoApproved} />
+
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="space-y-8 bg-white p-10 border border-border">
           <div className="border-b border-border pb-4 mb-6">
@@ -566,29 +568,6 @@ export default function AdminProductEditPage() {
                      placeholder="e.g. SMP-001"
                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
                      value={formData.sku}
-                     onChange={handleChange}
-                   />
-                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">OEM Datasheet URL</label>
-                   <input
-                     name="datasheetUrl"
-                     placeholder="https://..."
-                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                     value={formData.datasheetUrl}
-                     onChange={handleChange}
-                   />
-                 </div>
-                 <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Verification Source</label>
-                   <input
-                     name="verificationSource"
-                     placeholder="e.g. OEM Manual / Physical Nameplate"
-                     className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                     value={formData.verificationSource}
                      onChange={handleChange}
                    />
                  </div>
@@ -869,7 +848,6 @@ export default function AdminProductEditPage() {
         </div>
       </form>
 
-      <ProductSourcingPanel productId={id} />
 
       {cropTarget && (
         <CropModal

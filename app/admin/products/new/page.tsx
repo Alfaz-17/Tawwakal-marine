@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import CropModal from '@/components/common/CropModal';
 import { SeoGeneratorSection } from '@/components/admin/seo-generator-section';
 import { buildDefaultProductImageAlts } from '@/lib/seo/product-seo';
+import { ProductFormGuide } from '@/components/admin/product-form-guide';
 
 export default function AdminProductFormPage() {
   const router = useRouter();
@@ -344,6 +345,8 @@ export default function AdminProductFormPage() {
         </div>
       )}
 
+      <ProductFormGuide title={formData.title} category={formData.category} hasPhoto={Boolean(imageFile || imagesFile.length)} status={formData.status} seoApproved={formData.seoApproved} />
+
       <form onSubmit={handleSubmit} className="space-y-12">
         {/* Top Section: Image Upload - Full Width */}
         <div className="space-y-12">
@@ -654,29 +657,6 @@ export default function AdminProductFormPage() {
                       <option value="published">Published (Live &amp; Indexable)</option>
                       <option value="archived">Archived</option>
                     </select>
-                 </div>
-               </div>
-
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">OEM Datasheet URL (Optional)</label>
-                    <input
-                      name="datasheetUrl"
-                      placeholder="https://..."
-                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                      value={formData.datasheetUrl}
-                      onChange={handleChange}
-                    />
-                 </div>
-                 <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Verification Source</label>
-                    <input
-                      name="verificationSource"
-                      placeholder="e.g. OEM Catalog / Physical Unit Label"
-                      className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                      value={formData.verificationSource}
-                      onChange={handleChange}
-                    />
                  </div>
                </div>
 

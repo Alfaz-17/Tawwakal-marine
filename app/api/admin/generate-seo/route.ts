@@ -30,6 +30,18 @@ async function generate(input: SeoInput, retry = false): Promise<any> {
   const researchRequest = competitorUrls.length || extra.targetKeyword
     ? `\nTARGET_KEYWORD: ${String(extra.targetKeyword || '').slice(0, 200)}\nCOMPETITOR_URLS: ${JSON.stringify(competitorUrls)}\nCURRENT_PAGE: ${JSON.stringify(extra.currentSeo || {})}`
     : '';
+  const outputSchema = {
+    type: 'object', additionalProperties: false,
+    properties: {
+      focus_keyword: { type: 'string' }, secondary_keywords: { type: 'array', items: { type: 'string' } },
+      alt_part_numbers: { type: 'array', items: { type: 'string' } }, meta_title: { type: 'string' },
+      meta_description: { type: 'string' }, slug: { type: 'string' }, summary: { type: 'string' },
+      description: { type: 'string' }, faq: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { q: { type: 'string' }, a: { type: 'string' } }, required: ['q', 'a'] } },
+      image_alts: { type: 'array', items: { type: 'string' } }, missing_info: { type: 'array', items: { type: 'string' } },
+      competitor_analysis: { type: 'string' }, recommended_updates: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { field: { type: 'string' }, reason: { type: 'string' } }, required: ['field', 'reason'] } },
+    },
+    required: ['focus_keyword', 'secondary_keywords', 'alt_part_numbers', 'meta_title', 'meta_description', 'slug', 'summary', 'description', 'faq', 'image_alts', 'missing_info', 'competitor_analysis', 'recommended_updates'],
+  };
   const response = await fetch('https://api.x.ai/v1/responses', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -41,10 +53,13 @@ async function generate(input: SeoInput, retry = false): Promise<any> {
         { role: 'user', content: `${retry ? 'Previous response was not valid JSON. Return a corrected JSON object only.\n' : ''}PRODUCT: ${JSON.stringify(facts)}${researchRequest}` },
       ],
       ...(competitorUrls.length ? { tools: [{ type: 'web_search' }] } : {}),
-      text: { format: { type: 'json_object' } },
+      text: { format: { type: 'json_schema', name: 'seo_product_draft', schema: outputSchema } },
     }),
   });
-  if (!response.ok) throw new Error(`Grok request failed (${response.status}).`);
+  if (!response.ok) {
+    const providerError = (await response.text()).slice(0, 500);
+    throw new Error(`Grok request failed (${response.status}): ${providerError}`);
+  }
   const body = await response.json();
   const text = outputText(body);
   try { return JSON.parse(text); }
