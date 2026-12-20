@@ -36,6 +36,7 @@ import {
   resolveProductImage,
 } from '../lib/product-image.ts';
 import { validateAndNormalizeProductPayload } from '../lib/product-validation.ts';
+import { validateSeo } from '../lib/seo/validate.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -69,6 +70,23 @@ async function asyncTest(name, fn) {
 }
 
 // 1. Cache Utility Tests
+test('SEO validator accepts a compliant Used product draft and reports each validation failure', () => {
+  const input = { name: 'PLC', brand: 'Schneider Electric', partNumber: 'TM251MESE', condition: 'Used', specs: [{ label: 'Supply', value: '24V DC' }], warranty: '29 days' };
+  const valid = { focus_keyword: 'Schneider Electric TM251MESE PLC', secondary_keywords: ['used PLC', 'price India', 'marine controller', 'Modicon M251'], meta_title: 'Schneider Electric TM251MESE PLC Logic Controller India', meta_description: 'Schneider Electric TM251MESE PLC logic controller in used condition. Request current availability, photographs and a quotation from our Bhavnagar team today.', slug: 'schneider-electric-tm251mese-plc', summary: 'Schneider Electric TM251MESE PLC controller available for quotation.', faq: [], image_alts: [], missing_info: [] };
+  assert.deepEqual(validateSeo(valid, input), []);
+  const cases = [
+    ['title', { ...valid, meta_title: 'TM251MESE' }, 'Meta title'],
+    ['description', { ...valid, meta_description: 'Short text.' }, 'Meta description'],
+    ['slug', { ...valid, slug: 'TM251MESE PLC' }, 'Slug'],
+    ['banned wording', { ...valid, summary: 'Genuine Schneider Electric TM251MESE' }, 'prohibited'],
+    ['unsupported number', { ...valid, summary: 'Works at 480V with controller' }, 'number 480'],
+    ['keyword repetition', { ...valid, summary: 'Schneider Electric TM251MESE PLC Schneider Electric TM251MESE PLC Schneider Electric TM251MESE PLC Schneider Electric TM251MESE PLC' }, 'more than three'],
+    ['secondary keyword count', { ...valid, secondary_keywords: ['used'] }, '4–6'],
+    ['secondary keyword uniqueness', { ...valid, secondary_keywords: ['same', 'same', 'x', 'y'] }, 'unique'],
+  ];
+  for (const [name, draft, expected] of cases) assert.ok(validateSeo(draft, input).some((message) => message.includes(expected)), `${name} case should fail`);
+});
+
 test('Cache: setCache stores and getCache retrieves data', () => {
   setCache('test:key1', { part: '6ES7315-2EH14-0AB0', stock: 5 }, 60);
   const data = getCache('test:key1');

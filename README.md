@@ -35,6 +35,10 @@ Corona Marine Parts is a high-performance B2B platform specializing in the globa
 
 ## 🏗️ System Architecture
 
+### Admin AI SEO Generator
+
+Set `XAI_API_KEY` and `XAI_MODEL` in the server environment (see `.env.example`). In the admin product form, enter the product facts manually and use **Generate SEO** to create an editable draft. Review the validation messages and missing-information checklist, then check **Approved for public pages** before saving to publish those SEO fields. The generator sends only typed product facts and does not save the draft itself. Bump `PROMPT_VERSION` in `lib/seo/prompt.ts` whenever the system prompt or output rules change.
+
 ```mermaid
 graph TD
     Admin[Admin User] -->|Uploads Image| Frontend[Next.js 16 Frontend]

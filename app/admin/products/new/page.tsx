@@ -19,6 +19,8 @@ import api from '@/lib/api';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import CropModal from '@/components/common/CropModal';
+import { SeoGeneratorSection } from '@/components/admin/seo-generator-section';
+import { buildDefaultProductImageAlts } from '@/lib/seo/product-seo';
 
 export default function AdminProductFormPage() {
   const router = useRouter();
@@ -43,6 +45,7 @@ export default function AdminProductFormPage() {
     sku: '',
     metaTitle: '',
     metaDescription: '',
+    focusKeyword: '', secondaryKeywords: [] as string[], altPartNumbers: [] as string[], summary: '', faq: [] as any[], imageAlts: [] as string[], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v1',
     description: '',
     keywords: [] as string[],
     specifications: {} as any,
@@ -270,7 +273,10 @@ export default function AdminProductFormPage() {
         slug: formData.slug.trim() || undefined,
         category: formData.category,
         image: mainImageUrl,
-        images: secondaryImageUrls
+        images: secondaryImageUrls,
+        imageAlts: formData.imageAlts.length >= 1 + secondaryImageUrls.length
+          ? formData.imageAlts
+          : buildDefaultProductImageAlts(formData, (mainImageUrl ? 1 : 0) + secondaryImageUrls.length)
       };
 
       await api.post("/products", payload);
@@ -297,6 +303,7 @@ export default function AdminProductFormPage() {
         sku: '',
         metaTitle: '',
         metaDescription: '',
+        focusKeyword: '', secondaryKeywords: [], altPartNumbers: [], summary: '', faq: [], imageAlts: [], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v1',
         description: '',
         keywords: [],
         specifications: {},
@@ -476,6 +483,7 @@ export default function AdminProductFormPage() {
 
         {/* Middle Section: Details */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <SeoGeneratorSection facts={{ ...formData, categoryName: categories.find(c => c._id === formData.category)?.name || '' }} value={formData} setValue={setFormData} />
           <div className="space-y-8 bg-white p-10 border border-border">
             <div className="border-b border-border pb-4 mb-6">
               <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Product Details</h2>

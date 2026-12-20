@@ -7,6 +7,7 @@ import api from '@/lib/api';
 import useSWR from 'swr';
 import { ProductCsvImport } from '@/components/admin/product-csv-import';
 import { ProductImage } from '@/components/common/product-image';
+import { hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo';
 
 const fetcher = (url: string) => api.get(url, { bypassCache: true }).then(res => res.data);
 
@@ -20,6 +21,21 @@ const STATUS_TABS = [
 
 function getEffectiveStatus(product: any): string {
   return product?.status || 'published';
+}
+
+function getSeoReadiness(product: any) {
+  const published = getEffectiveStatus(product) === 'published';
+  const imageReady = hasRealProductImage(product);
+  const approvedMeta = product?.seoApproved === true && Boolean(product?.metaTitle?.trim()) && Boolean(product?.metaDescription?.trim());
+  const crawlReady = published && !product?.noindex && imageReady && isProductIndexable(product);
+  const checks = [published, imageReady, Boolean(product?.partNumber || product?.sku), approvedMeta, Boolean(product?.slug), !product?.noindex];
+  return {
+    score: checks.filter(Boolean).length,
+    crawlReady,
+    imageReady,
+    approvedMeta,
+    schemaType: Array.isArray(product?.reviews) && product.reviews.some((review: any) => Number(review?.rating) > 0) ? 'Product schema' : 'WebPage schema',
+  };
 }
 
 export default function AdminProductListPage() {
@@ -222,6 +238,7 @@ export default function AdminProductListPage() {
                 <th className="py-5 px-6">Product</th>
                 <th className="py-5 px-6">Category</th>
                 <th className="py-5 px-6">Status</th>
+                <th className="py-5 px-6">SEO &amp; Google</th>
                 <th className="py-5 px-6 text-center">Featured</th>
                 <th className="py-5 px-6">Actions</th>
               </tr>
@@ -229,6 +246,7 @@ export default function AdminProductListPage() {
             <tbody className="divide-y divide-border">
               {paginatedProducts.map((product: any) => {
                 const status = getEffectiveStatus(product);
+                const seoHealth = getSeoReadiness(product);
                 return (
                 <tr key={product._id} className="hover:bg-muted/30 transition-colors">
                   <td className="py-6 px-6">
@@ -278,6 +296,16 @@ export default function AdminProductListPage() {
                       <option value="archived">Archived</option>
                     </select>
                   </td>
+                  <td className="py-6 px-6 min-w-56">
+                    <div className="flex flex-col gap-1.5 text-[10px]">
+                      <span className={`font-bold uppercase ${seoHealth.score >= 5 ? 'text-green-700' : 'text-amber-700'}`}>SEO readiness {seoHealth.score}/6</span>
+                      <span className={seoHealth.crawlReady ? 'text-green-700' : 'text-amber-700'}>{seoHealth.crawlReady ? 'Ready for crawl' : 'Needs site fixes'}</span>
+                      <span className="text-slate-600">Google index: not verified</span>
+                      <span className="text-slate-600">{seoHealth.schemaType} · {seoHealth.imageReady ? 'Photo present' : 'Add product photo'}</span>
+                      {!seoHealth.approvedMeta && <span className="text-amber-700">SEO meta draft needs approval</span>}
+                      <Link href={`/admin/products/${product._id}`} className="font-bold text-[#008C95] underline">Review SEO details</Link>
+                    </div>
+                  </td>
                   <td className="py-6 px-6 text-center">
                     <button
                       onClick={() => handleToggleFeatured(product)}
@@ -305,7 +333,7 @@ export default function AdminProductListPage() {
               })}
               {filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-16 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                  <td colSpan={6} className="py-16 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
                     No matching products found.
                   </td>
                 </tr>

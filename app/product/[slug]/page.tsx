@@ -41,11 +41,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const brandName = product.brandName || product.brand?.name || ''
     const categoryName = product.category?.name || 'Marine & Industrial Equipment'
     const partNumber = product.partNumber || product.modelNumber || product.sku || ''
-    const indexable = isProductIndexable(product)
+    const indexable = isProductIndexable(product) && product.noindex !== true
 
-    const title = buildProductSeoTitle(product)
+    const publicSeoProduct = product.seoApproved ? product : { ...product, metaTitle: '', metaDescription: '' }
+    const title = product.seoApproved && product.metaTitle ? product.metaTitle : buildProductSeoTitle(publicSeoProduct)
     const ogTitle = typeof title === 'string' ? `${title} | Tawwakal Marine & Automation` : title.absolute
-    const description = buildProductMetaDescription(product)
+    const description = product.seoApproved && product.metaDescription ? product.metaDescription : buildProductMetaDescription(publicSeoProduct)
 
     const imageEntries = buildProductImageSeoEntries(product, canonicalSlug, getProductGalleryImages(product))
     const ogImages =

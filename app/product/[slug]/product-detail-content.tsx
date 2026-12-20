@@ -158,8 +158,11 @@ export default function ProductDetailContent({
   addSpecRow('Category', categoryName)
   addSpecRow('Condition', conditionLabel)
   addSpecRow('Availability', availabilityLabel)
-  addSpecRow('Testing & Inspection', product.testingStatus)
-  addSpecRow('Warranty', product.warranty)
+  addSpecRow('Testing & Inspection', product.testingStatus || 'Testing video available with quotation')
+  addSpecRow('Warranty', product.warranty || '29 days')
+  addSpecRow('Returns', 'Easy returns — terms confirmed with quotation')
+  addSpecRow('Shipping', 'Free shipping')
+  addSpecRow('Price', 'Price on request — ask for a quotation')
   addSpecRow('Dispatch Hub', product.originLocation)
   if (productOverview.partVariants.length > 1) {
     addSpecRow('Part Number Formats', productOverview.partVariants.join(', '))
@@ -329,8 +332,8 @@ export default function ProductDetailContent({
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">
                   {product.availability === 'in-stock'
-                    ? 'Warehouse inventory — chassis & nameplate photos shared on request'
-                    : 'Share company & contact info for availability and live unit photos'}
+                    ? 'Price on request · Testing video available with quotation · Free shipping'
+                    : 'Request a quotation for price, availability, testing video and delivery'}
                 </div>
               </div>
 
@@ -339,7 +342,7 @@ export default function ProductDetailContent({
                 onClick={handleOpenEnquiry}
                 className="bg-[#008C95] hover:bg-[#0B153B] text-white px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer shrink-0"
               >
-                Send Enquiry
+                Request Price &amp; Quote
               </button>
             </div>
 
@@ -441,23 +444,9 @@ export default function ProductDetailContent({
                 {productOverview.conditionVerification}
               </p>
 
-              {Array.isArray(product.keywords) && product.keywords.length > 0 && (
-                <div className="mt-4 pt-3.5 border-t border-[#E2E8F0]">
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#008C95] mb-2">
-                    Related Search &amp; Cross-Reference Terms
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {product.keywords.map((kw: string) => (
-                      <span
-                        key={kw}
-                        className="px-2.5 py-1 bg-[#F8FAFC] border border-[#CBD5E1] text-[11px] font-medium text-[#334155]"
-                      >
-                        {kw}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] text-xs text-slate-700 leading-relaxed">
+                Every product quotation includes the current price and confirms the 29-day warranty, testing video availability, easy return terms, and free shipping.
+              </div>
             </div>
           </div>
         </section>

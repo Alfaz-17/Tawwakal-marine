@@ -88,6 +88,9 @@ export function formatProductAvailability(availability?: string): string {
 }
 
 export function getProductCanonicalUrl(product: any, fallbackSlug?: string): string {
+  if (typeof product?.canonicalOverride === 'string' && /^https:\/\//i.test(product.canonicalOverride.trim())) {
+    return product.canonicalOverride.trim();
+  }
   const slugOrId = product?.slug || fallbackSlug || product?._id || '';
   return `${SITE_URL}/product/${slugOrId}`;
 }
@@ -128,6 +131,7 @@ export function hasRealProductImage(product: any): boolean {
  * part/model identifier or enough unique descriptive content to avoid thin pages.
  */
 export function isProductIndexable(product: any): boolean {
+  if (product?.noindex === true) return false;
   if (!isProductPublished(product)) return false;
 
   const title = String(product.title || '').trim();
@@ -507,6 +511,13 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
         : `${conditionParts.join('. ')}. Full technical confirmation and unit photographs can be provided alongside your quotation.`,
   });
 
+  const manualFaqs = product.seoApproved === true && Array.isArray(product.faq) ? product.faq : [];
+  for (const item of manualFaqs) {
+    if (typeof item?.question === 'string' && typeof item?.answer === 'string' && item.question.trim() && item.answer.trim()) {
+      faqs.push({ question: item.question.trim(), answer: item.answer.trim() });
+    }
+  }
+
   if (/motor\s*controller|soft\s*starter|smc-3|tesys/i.test(lowerCtx)) {
     faqs.push({
       question: `What electrical ratings should be verified before replacing ${formattedBrand || ''} ${identifier}?`.replace(/\s+/g, ' ').trim(),
@@ -520,7 +531,7 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
   } else if (/plc|logic\s*controller|modicon|simatic|repeater|profibus|cpu/i.test(lowerCtx)) {
     faqs.push({
       question: `How can I confirm bus protocol and hardware compatibility for ${formattedBrand || ''} ${identifier}?`.replace(/\s+/g, ' ').trim(),
-      answer: `Verify the exact part suffix, supply voltage, communication interfaces (Ethernet, Modbus TCP, RS-485, PROFIBUS DP/MPI), and hardware version or successor cross-reference against your cabinet drawing. Click Send Enquiry to receive high-resolution chassis and label photographs before ordering.`,
+      answer: `Verify the exact part suffix, supply voltage, communication interfaces (Ethernet and supported protocols such as Modbus TCP), and hardware version or successor cross-reference against your cabinet drawing. Do not assume PROFIBUS DP/MPI support; confirm interfaces against the official datasheet and unit nameplate. Request chassis and label photographs with your quotation.`,
     });
   } else if (/hmi|touch|panel|display/i.test(lowerCtx)) {
     faqs.push({
@@ -559,6 +570,14 @@ export type ProductImageSeoEntry = {
   title: string;
   caption: string;
 };
+
+export function buildDefaultProductImageAlts(product: any, count: number): string[] {
+  const title = String(product?.title || 'Product').trim();
+  const brand = String(product?.brandName || product?.brand?.name || '').trim();
+  const partNumber = String(product?.partNumber || product?.sku || product?.modelNumber || '').trim();
+  const base = [brand, partNumber, title].filter(Boolean).join(' ');
+  return Array.from({ length: Math.max(0, count) }, (_, idx) => `${base} product photo ${idx + 1}`.replace(/\s+/g, ' ').trim());
+}
 
 export function buildProductImageSeoEntries(
   product: any,
@@ -609,7 +628,8 @@ export function buildProductImageSeoEntries(
         ? rotatedKeyword
         : `${conditionLabel} - ${categoryName}`;
 
-    const alt = `${descriptorParts.join(' ')} (${focusPhrase}) - ${viewTag} | Tawwakal Automation`.replace(/\s+/g, ' ').trim();
+    const approvedAlt = product?.seoApproved === true && Array.isArray(product?.imageAlts) ? String(product.imageAlts[idx] || '').trim() : '';
+    const alt = approvedAlt || `${descriptorParts.join(' ')} (${focusPhrase}) - ${viewTag} | Tawwakal Automation`.replace(/\s+/g, ' ').trim();
     const imgTitle = `${descriptorParts.join(' ')} - ${viewTag} | Tawwakal Marine & Automation`.replace(/\s+/g, ' ').trim();
     const caption = `${title}${partNumber ? ` (${partNumber})` : ''}${rotatedKeyword ? ` · ${rotatedKeyword}` : ''} - ${conditionLabel} unit stocked in Bhavnagar, India (${viewTag}).`.replace(/\s+/g, ' ').trim();
 
@@ -748,6 +768,7 @@ export function buildProductStructuredDataPayload(
   }
 
   const rawGtin =
+    product?.gtin ||
     product?.gtin13 ||
     product?.specifications?.['EAN / GTIN'] ||
     product?.specifications?.EAN ||
