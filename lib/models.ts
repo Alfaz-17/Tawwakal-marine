@@ -162,6 +162,15 @@ ProductSchema.pre('save', preSaveProduct);
 
 export const Product: Model<any> = (models?.Product as Model<any>) || model<any>('Product', ProductSchema);
 
+const SearchConsoleConnectionSchema = new Schema<any>({
+  propertyUrl: { type: String, required: true },
+  encryptedRefreshToken: { type: String, required: true },
+  connectedBy: { type: String, default: '' },
+  connectedAt: { type: Date, default: Date.now },
+}, { timestamps: true });
+
+export const SearchConsoleConnection: Model<any> = (models?.SearchConsoleConnection as Model<any>) || model<any>('SearchConsoleConnection', SearchConsoleConnectionSchema);
+
 const BrandSchema = new Schema<any>({
   name: { type: String, required: true },
   logo: { type: String },
