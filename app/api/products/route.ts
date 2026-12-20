@@ -147,7 +147,7 @@ export async function GET(req: Request) {
     let productsQuery = Product.find(query)
       .select(
         includeUnpublished
-          ? 'title slug partNumber modelNumber brandName coreCategory availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed description metaTitle metaDescription keywords specifications seoApproved noindex seoGeneratedAt imageAlts reviews faq gtin focusKeyword secondaryKeywords'
+          ? 'title slug partNumber modelNumber brandName coreCategory availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed description metaTitle metaDescription keywords specifications seoApproved noindex seoGeneratedAt seoPromptVersion imageAlts reviews faq gtin focusKeyword secondaryKeywords summary altPartNumbers alternatePartNumbers'
           : 'title slug partNumber modelNumber brandName availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed'
       )
       .populate('category', 'name slug division')
@@ -203,7 +203,12 @@ export async function POST(req: Request) {
     }
 
     // Ensure unique slug before insert
-    const baseSlug = slugifyProductTitle(body.slug || body.title) || `product-${Date.now().toString(36)}`;
+    const slugSource = body.slug || (
+      body.partNumber && !body.title.toLowerCase().includes(body.partNumber.toLowerCase())
+        ? `${body.title} ${body.partNumber}`
+        : body.title
+    );
+    const baseSlug = slugifyProductTitle(slugSource) || `product-${Date.now().toString(36)}`;
     const existingSlug = await Product.findOne({ slug: baseSlug }).select('_id').lean();
     body.slug = existingSlug ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
 

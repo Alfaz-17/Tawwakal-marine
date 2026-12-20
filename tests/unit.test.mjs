@@ -11,6 +11,7 @@ import {
   buildPartNumberVariants,
   buildFlexiblePartSearchPattern,
   buildProductOverview,
+  evaluateProductSeoReadiness,
   formatProductCondition,
   hasRealProductImage,
   isProductIndexable,
@@ -35,8 +36,15 @@ import {
   normalizeProductImageSrc,
   resolveProductImage,
 } from '../lib/product-image.ts';
-import { validateAndNormalizeProductPayload } from '../lib/product-validation.ts';
-import { validateSeo } from '../lib/seo/validate.ts';
+import { slugifyProductTitle, validateAndNormalizeProductPayload } from '../lib/product-validation.ts';
+import {
+  repairMetaDescription,
+  repairMetaTitle,
+  repairSeoDraft,
+  repairSeoSlug,
+  validateSeo,
+} from '../lib/seo/validate.ts';
+import { SEO_SYSTEM_PROMPT } from '../lib/seo/prompt.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -85,6 +93,152 @@ test('SEO validator accepts a compliant Used product draft and reports each vali
     ['secondary keyword uniqueness', { ...valid, secondary_keywords: ['same', 'same', 'x', 'y'] }, 'unique'],
   ];
   for (const [name, draft, expected] of cases) assert.ok(validateSeo(draft, input).some((message) => message.includes(expected)), `${name} case should fail`);
+
+  const newInput = { name: 'Siemens S7-1200 PLC', brand: 'Siemens', partNumber: '6ES7214-1AG40-0XB0', condition: 'new-unused', modelSeries: 'S7-1200' };
+  const newDraft = {
+    focus_keyword: 'Siemens 6ES7214-1AG40-0XB0 PLC',
+    secondary_keywords: ['new PLC', 'price India', 'S7-1200 CPU', 'Siemens automation'],
+    meta_title: 'Siemens 6ES7214-1AG40-0XB0 S7-1200 PLC India',
+    meta_description: 'Brand new Siemens 6ES7214-1AG40-0XB0 S7-1200 PLC available for immediate quotation from our Bhavnagar industrial automation stock hub today.',
+    slug: 'siemens-6es7214-1ag40-0xb0-s7-1200-plc',
+    summary: 'Brand new Siemens S7-1200 PLC 6ES7214-1AG40-0XB0.',
+    faq: [],
+  };
+  assert.deepEqual(validateSeo(newDraft, newInput), []);
+});
+
+test('Product SEO readiness & payload normalization stay consistent across Product List, SEO Center, and save', () => {
+  const ready = evaluateProductSeoReadiness({
+    title: 'Siemens PLC',
+    status: 'published',
+    image: 'https://res.cloudinary.com/demo/image/upload/v1/plc.jpg',
+    partNumber: '6ES7315-2EH14-0AB0',
+    slug: 'siemens-6es7315-2eh14-0ab0-plc',
+    focusKeyword: 'Siemens 6ES7315-2EH14-0AB0 PLC',
+    metaTitle: 'Siemens 6ES7315-2EH14-0AB0 PLC CPU India',
+    metaDescription: 'Used Siemens 6ES7315-2EH14-0AB0 PLC module available for marine and industrial automation systems. Request a quote from Bhavnagar.',
+    seoApproved: true,
+  });
+  assert.equal(ready.score, 6);
+  assert.equal(ready.maxScore, 6);
+  assert.equal(ready.crawlReady, true);
+  assert.deepEqual(ready.missingLabels, []);
+
+  const incomplete = evaluateProductSeoReadiness({ title: 'Draft item', status: 'verified' });
+  assert.equal(incomplete.score, 0);
+  assert.equal(incomplete.missingLabels.length, 6);
+
+  const normalized = validateAndNormalizeProductPayload(
+    {
+      slug: 'siemens-6es7315-2eh14-0ab0-plc',
+      altPartNumbers: ['6ES73152EH140AB0'],
+    },
+    'update'
+  );
+  assert.equal(normalized.valid, true);
+  assert.equal(normalized.data.slug, 'siemens-6es7315-2eh14-0ab0-plc');
+  assert.deepEqual(normalized.data.alternatePartNumbers, ['6ES73152EH140AB0']);
+});
+
+test('SEO repair helpers enforce 130-160 meta description, lowercase hyphen slug with part number, and prompt rules', () => {
+  assert.ok(SEO_SYSTEM_PROMPT.includes('130–160 characters'));
+  assert.ok(SEO_SYSTEM_PROMPT.includes('lowercase letters (a-z), numbers (0-9), and hyphens (-) ONLY'));
+
+  const input = {
+    name: 'PLC Logic Controller',
+    brand: 'Schneider Electric',
+    partNumber: 'TM251MESE',
+    condition: 'used-tested',
+    specs: [{ label: 'Supply', value: '24V DC' }],
+    warranty: '30 days',
+  };
+
+  // Slug repairs: uppercase, underscores/slashes, compact PN, missing PN, empty
+  assert.equal(slugifyProductTitle('Schneider_Electric/TM251MESE PLC'), 'schneider-electric-tm251mese-plc');
+  assert.equal(repairSeoSlug('Schneider_Electric/TM251MESE PLC', input), 'schneider-electric-tm251mese-plc');
+  assert.equal(repairSeoSlug('schneider-electric-plc-controller', input), 'schneider-electric-tm251mese-plc-controller');
+  assert.equal(repairSeoSlug('', input), 'schneider-electric-tm251mese-plc-logic-controller');
+  assert.equal(
+    repairSeoSlug('lenze-e82ev7514c040-drive', { name: 'Drive', brand: 'Lenze', partNumber: 'E82EV751_4C040' }),
+    'lenze-e82ev751-4c040-drive'
+  );
+
+  // Meta description length repairs across short and long inputs
+  for (const sample of [
+    '',
+    'TM251MESE PLC.',
+    'Schneider Electric TM251MESE PLC controller in used condition.',
+    'Schneider Electric TM251MESE PLC logic controller in used condition available at Tawwakal Automation.',
+    'Schneider Electric TM251MESE PLC logic controller in used condition available for marine and industrial automation systems at our Bhavnagar hub.',
+    'Schneider Electric TM251MESE PLC logic controller in used condition supplied by Tawwakal Marine & Automation in Bhavnagar, Gujarat, India. Contact our marine and industrial automation team today for availability, unit photos, and a formal B2B quotation.',
+  ]) {
+    const fixed = repairMetaDescription(sample, input);
+    assert.ok(
+      fixed.length >= 130 && fixed.length <= 160,
+      `Expected meta_description length 130-160, got ${fixed.length}: "${fixed}"`
+    );
+  }
+
+  // Meta title repair
+  const fixedTitle = repairMetaTitle('Short PLC', input);
+  assert.ok(fixedTitle.length >= 40 && fixedTitle.length <= 62);
+  assert.ok(fixedTitle.toLowerCase().includes('tm251mese'));
+
+  // End-to-end draft repair produces zero validation errors
+  const brokenDraft = {
+    focus_keyword: 'Schneider Electric TM251MESE PLC',
+    secondary_keywords: ['used PLC', 'used PLC', 'price India'],
+    alt_part_numbers: [],
+    meta_title: 'Short title',
+    meta_description: 'Too short.',
+    slug: 'Schneider Electric PLC',
+    summary: 'Schneider Electric TM251MESE PLC logic controller.',
+    description: '',
+    faq: [],
+    image_alts: [],
+    missing_info: [],
+    competitor_analysis: '',
+    recommended_updates: [],
+  };
+  const repaired = repairSeoDraft(brokenDraft, input);
+  assert.deepEqual(validateSeo(repaired, input), []);
+  assert.ok(repaired.description.length > 0);
+  assert.match(repaired.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(repaired.slug.includes('tm251mese'));
+  assert.ok(repaired.meta_description.length >= 130 && repaired.meta_description.length <= 160);
+});
+
+test('Product SEO readiness & payload normalization stay consistent across Product List, SEO Center, and save', () => {
+  const ready = evaluateProductSeoReadiness({
+    title: 'Siemens PLC',
+    status: 'published',
+    image: 'https://res.cloudinary.com/demo/image/upload/v1/plc.jpg',
+    partNumber: '6ES7315-2EH14-0AB0',
+    slug: 'siemens-6es7315-2eh14-0ab0-plc',
+    focusKeyword: 'Siemens 6ES7315-2EH14-0AB0 PLC',
+    metaTitle: 'Siemens 6ES7315-2EH14-0AB0 PLC CPU India',
+    metaDescription: 'Used Siemens 6ES7315-2EH14-0AB0 PLC module available for marine and industrial automation systems. Request a quote from Bhavnagar.',
+    seoApproved: true,
+  });
+  assert.equal(ready.score, 6);
+  assert.equal(ready.maxScore, 6);
+  assert.equal(ready.crawlReady, true);
+  assert.deepEqual(ready.missingLabels, []);
+
+  const incomplete = evaluateProductSeoReadiness({ title: 'Draft item', status: 'verified' });
+  assert.equal(incomplete.score, 0);
+  assert.equal(incomplete.missingLabels.length, 6);
+
+  const normalized = validateAndNormalizeProductPayload(
+    {
+      slug: 'siemens-6es7315-2eh14-0ab0-plc',
+      altPartNumbers: ['6ES73152EH140AB0'],
+    },
+    'update'
+  );
+  assert.equal(normalized.valid, true);
+  assert.equal(normalized.data.slug, 'siemens-6es7315-2eh14-0ab0-plc');
+  assert.deepEqual(normalized.data.alternatePartNumbers, ['6ES73152EH140AB0']);
 });
 
 test('Cache: setCache stores and getCache retrieves data', () => {

@@ -46,7 +46,7 @@ export default function AdminProductFormPage() {
     sku: '',
     metaTitle: '',
     metaDescription: '',
-    focusKeyword: '', secondaryKeywords: [] as string[], altPartNumbers: [] as string[], summary: '', faq: [] as any[], imageAlts: [] as string[], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v1',
+    focusKeyword: '', secondaryKeywords: [] as string[], altPartNumbers: [] as string[], summary: '', faq: [] as any[], imageAlts: [] as string[], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v2',
     description: '',
     keywords: [] as string[],
     specifications: {} as any,
@@ -304,7 +304,7 @@ export default function AdminProductFormPage() {
         sku: '',
         metaTitle: '',
         metaDescription: '',
-        focusKeyword: '', secondaryKeywords: [], altPartNumbers: [], summary: '', faq: [], imageAlts: [], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v1',
+        focusKeyword: '', secondaryKeywords: [], altPartNumbers: [], summary: '', faq: [], imageAlts: [], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v2',
         description: '',
         keywords: [],
         specifications: {},
@@ -486,7 +486,7 @@ export default function AdminProductFormPage() {
 
         {/* Middle Section: Details */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <SeoGeneratorSection facts={{ ...formData, categoryName: categories.find(c => c._id === formData.category)?.name || '' }} value={formData} setValue={setFormData} />
+          <SeoGeneratorSection facts={{ ...formData, categoryName: categories.find(c => c._id === formData.category)?.name || '' }} value={formData} setValue={setFormData} hasPhoto={Boolean(imageFile || imagePreview || imagesFile.length || imagePreviews.length)} />
           <div className="space-y-8 bg-white p-10 border border-border">
             <div className="border-b border-border pb-4 mb-6">
               <h2 className="text-sm font-bold uppercase tracking-widest text-primary">Product Details</h2>
@@ -688,56 +688,6 @@ export default function AdminProductFormPage() {
                   <label htmlFor="featured" className="text-[10px] font-bold text-primary uppercase tracking-widest cursor-pointer">Show on Home Page</label>
                </div>
             </div>
-          </div>
-
-          <div className="space-y-8 bg-white p-10 border border-border">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">SEO &amp; Meta (Optional)</h2>
-            
-            <div className="space-y-6">
-               <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">URL Slug</label>
-                  <input
-                    name="slug"
-                    placeholder="product-url-slug"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.slug}
-                    onChange={handleChange}
-                  />
-               </div>
-
-               <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Meta Title</label>
-                  <input
-                    name="metaTitle"
-                    placeholder="Google Search Title"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.metaTitle}
-                    onChange={handleChange}
-                  />
-               </div>
-
-               <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Meta Description</label>
-                  <textarea
-                    name="metaDescription"
-                    placeholder="Short summary for search results (max 160 chars)"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs min-h-[100px]"
-                    value={formData.metaDescription}
-                    onChange={handleChange}
-                  />
-               </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-10 border border-border flex flex-col">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-primary border-b border-border pb-4 mb-6">Description (Optional)</h2>
-            <textarea
-              name="description"
-              placeholder="Optional: Enter product description"
-              className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs flex-grow min-h-[200px]"
-              value={formData.description}
-              onChange={handleChange}
-            />
           </div>
         </div>
 

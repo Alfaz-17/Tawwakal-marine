@@ -4,8 +4,9 @@ export function slugifyProductTitle(value: string): string {
   return value
     .toLowerCase()
     .trim()
-    .replace(/[^\w ]+/g, '')
-    .replace(/ +/g, '-');
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 export interface ProductValidationResult {
@@ -53,6 +54,8 @@ export function validateAndNormalizeProductPayload(
     'verificationSource',
     'metaTitle',
     'metaDescription',
+    'focusKeyword',
+    'summary',
     'description',
     'image',
     'testingStatus',
@@ -64,6 +67,12 @@ export function validateAndNormalizeProductPayload(
     if (typeof body[field] === 'string') {
       body[field] = body[field].trim();
     }
+  }
+
+  if (Array.isArray(body.altPartNumbers) && !Array.isArray(body.alternatePartNumbers)) {
+    body.alternatePartNumbers = body.altPartNumbers;
+  } else if (Array.isArray(body.alternatePartNumbers) && !Array.isArray(body.altPartNumbers)) {
+    body.altPartNumbers = body.alternatePartNumbers;
   }
 
   if (Array.isArray(body.images)) {

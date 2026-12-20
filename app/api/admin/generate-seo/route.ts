@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { PROMPT_VERSION, SEO_SYSTEM_PROMPT } from '@/lib/seo/prompt';
-import { normalizeSeoDraft, validateSeo, type SeoInput } from '@/lib/seo/validate';
+import {
+  normalizeSeoDraft,
+  repairSeoDraft,
+  repairSeoSlug,
+  validateSeo,
+  type SeoInput,
+} from '@/lib/seo/validate';
 
 export const runtime = 'nodejs';
 const requests = new Map<string, number[]>();
@@ -75,18 +81,35 @@ async function researchCompetitors(
   }
 }
 
-async function generate(input: SeoInput, retry = false, cachedNotes?: string): Promise<any> {
+async function generate(
+  input: SeoInput,
+  attempt = 0,
+  cachedNotes?: string,
+  repairNote = '',
+  targetField = ''
+): Promise<any> {
   const key = process.env.GROQ_API_KEY?.trim();
   const model = (process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL).trim();
   if (!key) throw new Error('SEO generation is not configured. Set GROQ_API_KEY on the server.');
   const extra = input as any;
   const facts = {
-    name: input.name, brand: input.brand, partNumber: input.partNumber,
-    modelSeries: (input as any).modelSeries || '', category: (input as any).category || '',
-    sector: (input as any).sector || '', condition: /new/i.test(input.condition) ? 'New' : /refurb|recondition/i.test(input.condition) ? 'Refurbished' : 'Used',
-    specs: input.specs || [], price: input.price ?? null, warranty: input.warranty ?? null,
-    testMethod: (input as any).testMethod ?? null, stockQty: input.stockQty ?? null,
-    datasheetUrl: (input as any).datasheetUrl ?? null,
+    name: input.name,
+    brand: input.brand,
+    partNumber: input.partNumber,
+    modelSeries: extra.modelSeries || '',
+    category: extra.category || '',
+    sector: extra.sector || '',
+    condition: /^(new|new-unused|new-open-box|brand-new-sealed)$/i.test(input.condition)
+      ? 'New'
+      : /refurb|recondition/i.test(input.condition)
+        ? 'Refurbished'
+        : 'Used',
+    specs: input.specs || [],
+    price: input.price ?? null,
+    warranty: input.warranty ?? null,
+    testMethod: extra.testMethod ?? null,
+    stockQty: input.stockQty ?? null,
+    datasheetUrl: extra.datasheetUrl ?? null,
   };
   const competitorUrls: string[] = Array.isArray(extra.competitorUrls) ? extra.competitorUrls.slice(0, 3) : [];
   const targetKeyword = String(extra.targetKeyword || '').slice(0, 200);
@@ -94,6 +117,9 @@ async function generate(input: SeoInput, retry = false, cachedNotes?: string): P
   const competitorNotes = cachedNotes ?? await researchCompetitors(key, model, competitorUrls, targetKeyword, currentSeo);
   const researchRequest = competitorUrls.length || targetKeyword
     ? `\nTARGET_KEYWORD: ${targetKeyword}\nCOMPETITOR_URLS: ${JSON.stringify(competitorUrls)}\nCURRENT_PAGE: ${JSON.stringify(currentSeo)}${competitorNotes}`
+    : '';
+  const fieldFocusNote = targetField
+    ? `PRIORITY FIELD: Ensure "${targetField}" is carefully crafted and strictly compliant with all rules.\n`
     : '';
   const outputSchema = {
     type: 'object', additionalProperties: false,
@@ -112,22 +138,49 @@ async function generate(input: SeoInput, retry = false, cachedNotes?: string): P
     key,
     {
       model,
-      temperature: 0.3,
+      temperature: attempt > 0 ? 0.15 : 0.3,
       max_output_tokens: 4096,
       ...(supportsReasoning ? { reasoning: { effort: 'low' } } : {}),
       input: [
         { role: 'system', content: SEO_SYSTEM_PROMPT },
-        { role: 'user', content: `${retry ? 'Previous response was not valid JSON. Return a corrected JSON object only.\n' : ''}PRODUCT: ${JSON.stringify(facts)}${researchRequest}` },
+        { role: 'user', content: `${fieldFocusNote}${repairNote ? `${repairNote}\n` : ''}PRODUCT: ${JSON.stringify(facts)}${researchRequest}` },
       ],
       text: { format: { type: 'json_schema', name: 'seo_product_draft', strict: true, schema: outputSchema } },
     },
     60_000
   );
-  try { return JSON.parse(text); }
-  catch {
-    if (!retry) return generate(input, true, competitorNotes);
+  let parsed: any;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    if (attempt < 1) {
+      return generate(
+        input,
+        attempt + 1,
+        competitorNotes,
+        'Previous response was not valid JSON. Return a corrected JSON object only.',
+        targetField
+      );
+    }
     throw new Error('Groq returned invalid JSON twice. Please retry or edit the SEO fields manually.');
   }
+
+  parsed.slug = repairSeoSlug(String(parsed.slug || ''), input);
+
+  const validationErrors = validateSeo(parsed, input);
+  if (validationErrors.length > 0 && attempt < 1) {
+    const titleLen = String(parsed.meta_title || '').length;
+    const descLen = String(parsed.meta_description || '').length;
+    const repairInstructions = [
+      'Your previous JSON failed these validation checks — fix ONLY the failing fields while keeping all facts accurate:',
+      ...validationErrors.map((err) => `- ${err}`),
+      `Current counts: meta_title is ${titleLen} chars (must be 40-62), meta_description is ${descLen} chars (must be 130-160), slug is "${parsed.slug}".`,
+      `Previous JSON: ${JSON.stringify(parsed)}`,
+    ].join('\n');
+    return generate(input, attempt + 1, competitorNotes, repairInstructions, targetField);
+  }
+
+  return repairSeoDraft(parsed, input);
 }
 
 export async function POST(request: Request) {
@@ -142,14 +195,18 @@ export async function POST(request: Request) {
   let body: any;
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 }); }
+
+  const targetField = typeof body.targetField === 'string' ? body.targetField.slice(0, 60) : '';
   const input: SeoInput = {
-    name: String(body.name || '').trim(), brand: String(body.brand || '').trim(),
-    partNumber: String(body.partNumber || '').trim(), condition: String(body.condition || '').trim(),
+    name: String(body.name || '').trim(),
+    brand: String(body.brand || '').trim(),
+    partNumber: String(body.partNumber || '').trim(),
+    condition: String(body.condition || '').trim() || 'used-tested',
     specs: Array.isArray(body.specs) ? body.specs.filter((x: any) => x && typeof x.label === 'string' && typeof x.value === 'string').slice(0, 100).map((x: any) => ({ label: x.label.slice(0, 120), value: x.value.slice(0, 500) })) : [],
     price: typeof body.price === 'number' && Number.isFinite(body.price) ? body.price : null,
     warranty: typeof body.warranty === 'string' ? body.warranty.slice(0, 200) : null,
     stockQty: typeof body.stockQty === 'number' && Number.isFinite(body.stockQty) ? body.stockQty : null,
-  } as SeoInput;
+  };
   Object.assign(input, {
     modelSeries: typeof body.modelSeries === 'string' ? body.modelSeries.slice(0, 200) : '',
     category: typeof body.category === 'string' ? body.category.slice(0, 200) : '',
@@ -160,12 +217,17 @@ export async function POST(request: Request) {
     competitorUrls: Array.isArray(body.competitorUrls) ? body.competitorUrls.slice(0, 3).filter((url: any) => typeof url === 'string' && /^https:\/\//i.test(url)).map((url: string) => url.slice(0, 1000)) : [],
     currentSeo: body.currentSeo && typeof body.currentSeo === 'object' ? { metaTitle: String(body.currentSeo.metaTitle || '').slice(0, 200), metaDescription: String(body.currentSeo.metaDescription || '').slice(0, 300), slug: String(body.currentSeo.slug || '').slice(0, 200), summary: String(body.currentSeo.summary || '').slice(0, 1000), description: String(body.currentSeo.description || '').slice(0, 4000), keywords: Array.isArray(body.currentSeo.keywords) ? body.currentSeo.keywords.slice(0, 10).map(String) : [] } : {},
   });
-  if (!input.name || !input.brand || !input.partNumber || !input.condition || !(input as any).category) {
-    return NextResponse.json({ error: 'Name, brand, part number, category, and condition are required.' }, { status: 400 });
+
+  if (!input.name) {
+    return NextResponse.json({ error: 'Product name is required for AI SEO generation.' }, { status: 400 });
   }
+  if (targetField !== 'description' && !input.partNumber) {
+    return NextResponse.json({ error: 'Part number is required so the generated slug and meta title include it.' }, { status: 400 });
+  }
+
   const started = Date.now();
   try {
-    const raw = await generate(input);
+    const raw = await generate(input, 0, undefined, '', targetField);
     const errors = validateSeo(raw, input);
     const seo = normalizeSeoDraft(raw);
     console.info(JSON.stringify({ event: 'seo_generate', productId: String(body.productId || ''), promptVersion: PROMPT_VERSION, success: true, latencyMs: Date.now() - started }));

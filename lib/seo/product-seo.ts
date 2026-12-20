@@ -150,6 +150,106 @@ export function isProductIndexable(product: any): boolean {
   return hasIdentifier || descriptionLength >= 40 || specCount > 0;
 }
 
+export interface ProductSeoReadinessCheck {
+  id: string;
+  label: string;
+  pass: boolean;
+  hint: string;
+}
+
+export interface ProductSeoReadiness {
+  score: number;
+  maxScore: number;
+  checks: ProductSeoReadinessCheck[];
+  missingLabels: string[];
+  published: boolean;
+  imageReady: boolean;
+  approvedMeta: boolean;
+  crawlReady: boolean;
+  schemaType: string;
+}
+
+/**
+ * Unified 6-point SEO readiness audit shared across Product List, SEO Center, and Product Editors.
+ */
+export function evaluateProductSeoReadiness(product: any): ProductSeoReadiness {
+  const published = isProductPublished(product);
+  const notNoindex = product?.noindex !== true;
+  const imageReady = hasRealProductImage(product);
+  const hasPartOrModel = Boolean(
+    String(product?.partNumber || '').trim() ||
+    String(product?.modelNumber || '').trim() ||
+    String(product?.sku || '').trim()
+  );
+  const slug = String(product?.slug || '').trim();
+  const hasCleanSlug = Boolean(slug) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  const hasFocusKeyword = Boolean(String(product?.focusKeyword || '').trim());
+  const approvedMeta = Boolean(
+    product?.seoApproved === true &&
+    String(product?.metaTitle || '').trim() &&
+    String(product?.metaDescription || '').trim()
+  );
+  const indexable = isProductIndexable(product);
+  const crawlReady = published && notNoindex && imageReady && indexable;
+
+  const checks: ProductSeoReadinessCheck[] = [
+    {
+      id: 'published',
+      label: 'Published & indexable',
+      pass: published && notNoindex && indexable,
+      hint: 'Set status to Published, keep noindex off, and include a part/model ID or description.',
+    },
+    {
+      id: 'photo',
+      label: 'Real photo',
+      pass: imageReady,
+      hint: 'Upload at least one real product image (not a placeholder).',
+    },
+    {
+      id: 'identifier',
+      label: 'Part / Model ID',
+      pass: hasPartOrModel,
+      hint: 'Fill in Part Number, Model Number, or SKU.',
+    },
+    {
+      id: 'slug',
+      label: 'Clean URL slug',
+      pass: hasCleanSlug,
+      hint: 'Use a lowercase hyphenated slug (a-z, 0-9, hyphens only).',
+    },
+    {
+      id: 'focusKeyword',
+      label: 'Focus keyword',
+      pass: hasFocusKeyword,
+      hint: 'Set or generate a target focus keyword.',
+    },
+    {
+      id: 'approvedMeta',
+      label: 'Approved meta title & desc',
+      pass: approvedMeta,
+      hint: 'Generate or enter Meta Title + Meta Description, then check Approved for public pages.',
+    },
+  ];
+
+  const score = checks.filter((c) => c.pass).length;
+  const schemaType =
+    Array.isArray(product?.reviews) && product.reviews.some((review: any) => Number(review?.rating) > 0)
+      ? 'Product schema'
+      : 'WebPage schema';
+
+  return {
+    score,
+    maxScore: checks.length,
+    checks,
+    missingLabels: checks.filter((c) => !c.pass).map((c) => c.label),
+    published,
+    imageReady,
+    approvedMeta,
+    crawlReady,
+    schemaType,
+  };
+}
+
 export function compactPartToken(value?: string): string {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }

@@ -12,7 +12,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
 import { PRODUCT_PLACEHOLDER_IMAGE, resolveProductImage } from '@/lib/product-image';
-import { SeoGeneratorSection } from '@/components/admin/seo-generator-section';
+import { requestProductSeoDraft, SeoGeneratorSection } from '@/components/admin/seo-generator-section';
 import { buildDefaultProductImageAlts } from '@/lib/seo/product-seo';
 import { ProductFormGuide } from '@/components/admin/product-form-guide';
 
@@ -59,6 +59,7 @@ export default function AdminProductEditPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isGeneratingDescription, setIsGeneratingDescription] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [categories, setCategories] = useState<any[]>([]);
@@ -108,7 +109,7 @@ export default function AdminProductEditPage() {
           imageRightsConfirmed: Boolean(prod.imageRightsConfirmed),
           metaTitle: prod.metaTitle || '',
           metaDescription: prod.metaDescription || '',
-          focusKeyword: prod.focusKeyword || '', secondaryKeywords: prod.secondaryKeywords || [], altPartNumbers: prod.alternatePartNumbers || [], summary: prod.summary || '', faq: prod.faq || [], imageAlts: prod.imageAlts || [], seoApproved: Boolean(prod.seoApproved), seoGeneratedAt: prod.seoGeneratedAt || '', seoPromptVersion: prod.seoPromptVersion || 'v1',
+          focusKeyword: prod.focusKeyword || '', secondaryKeywords: prod.secondaryKeywords || [], altPartNumbers: Array.isArray(prod.alternatePartNumbers) && prod.alternatePartNumbers.length ? prod.alternatePartNumbers : (prod.altPartNumbers || []), summary: prod.summary || '', faq: prod.faq || [], imageAlts: prod.imageAlts || [], seoApproved: Boolean(prod.seoApproved), seoGeneratedAt: prod.seoGeneratedAt || '', seoPromptVersion: prod.seoPromptVersion || 'v2',
           testingStatus: prod.testingStatus ?? (prod.condition === 'new-unused' ? '' : '100% Bench & I/O Tested with Video Verification'),
           warranty: prod.warranty ?? (prod.condition === 'new-unused' ? '' : '12 Months Technical Warranty'),
           originLocation: prod.originLocation || 'Bhavnagar / Alang Stock Hub',
@@ -454,7 +455,38 @@ export default function AdminProductEditPage() {
              </div>
 
              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Description (Optional)</label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Description (Optional)</label>
+                  <button
+                    type="button"
+                    disabled={isGeneratingDescription || !formData.title.trim()}
+                    onClick={async () => {
+                      setIsGeneratingDescription(true);
+                      setMessage({ type: '', text: '' });
+                      try {
+                        const categoryName = categories.find(c => c._id === formData.category)?.name || '';
+                        const data = await requestProductSeoDraft({
+                          facts: { ...formData, categoryName },
+                          productId: id,
+                          targetField: 'description',
+                        });
+                        setFormData(prev => ({
+                          ...prev,
+                          description: data.seo.description,
+                          seoGeneratedAt: data.generatedAt,
+                          seoPromptVersion: data.promptVersion,
+                        }));
+                      } catch (err: any) {
+                        setMessage({ type: 'error', text: err?.message || 'AI description generation failed.' });
+                      } finally {
+                        setIsGeneratingDescription(false);
+                      }
+                    }}
+                    className="border border-[#008C95] px-2.5 py-1 text-[10px] font-bold uppercase text-[#008C95] disabled:opacity-40"
+                  >
+                    {isGeneratingDescription ? 'Generating…' : 'Generate via AI'}
+                  </button>
+                </div>
                 <textarea
                   name="description"
                   placeholder="Optional: Enter product description"
@@ -587,40 +619,7 @@ export default function AdminProductEditPage() {
                  </label>
               </div>
 
-             <SeoGeneratorSection facts={{ ...formData, categoryName: categories.find(c => c._id === formData.category)?.name || '' }} value={formData} setValue={setFormData} productId={id} />
-             {/* SEO Slug & Meta */}
-             <div className="space-y-4 pt-2 border-t border-border">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">URL Slug</label>
-                  <input
-                    name="slug"
-                    placeholder="product-url-slug"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.slug}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Meta Title (SEO)</label>
-                  <input
-                    name="metaTitle"
-                    placeholder="Custom SEO title"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
-                    value={formData.metaTitle}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Meta Description (SEO)</label>
-                  <textarea
-                    name="metaDescription"
-                    placeholder="Short search summary (max 160 chars)"
-                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs h-20"
-                    value={formData.metaDescription}
-                    onChange={handleChange}
-                  />
-                </div>
-             </div>
+             <SeoGeneratorSection facts={{ ...formData, categoryName: categories.find(c => c._id === formData.category)?.name || '' }} value={formData} setValue={setFormData} productId={id} hasPhoto={Boolean(existingImage || imageFile || existingImages.length || imagesFile.length)} />
 
              <div className="flex items-center gap-4 pt-4">
                 <input

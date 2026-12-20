@@ -112,6 +112,45 @@ export default function CategoryContent({
   }, [filteredProducts, currentPage])
 
   const categoryName = categoryInfo?.name || decodeURIComponent(categorySlug).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
+  const normalizedSlug = String(categoryInfo?.slug || categorySlug).toLowerCase()
+  const categoryGuides: Record<string, { intro: string; prompt: string }> = {
+    'plc-systems': { intro: 'Find listed programmable logic controllers, PLC CPUs and related control modules. Match the full manufacturer part number before requesting a quote.', prompt: 'For a PLC enquiry, send the complete CPU or module part number and a clear nameplate photo. Include the quantity and delivery destination.' },
+    'hmi-panels': { intro: 'Browse listed HMI panels and operator displays. Check the full model code and suffix against your existing panel before asking for a quotation.', prompt: 'For an HMI enquiry, send the full model number, a nameplate photo and the quantity required. Add the delivery destination.' },
+    'vfd-inverters': { intro: 'Browse listed variable frequency drives and inverters. Use the complete drive model code from the nameplate so the requested unit can be identified accurately.', prompt: 'For a VFD enquiry, send the complete model code and nameplate photo. Include quantity and delivery destination.' },
+    'ac-dc-drives': { intro: 'Browse listed AC and DC drives by manufacturer and model. Confirm the complete model code and suffix when requesting a quotation.', prompt: 'For a drive enquiry, send the full model number, nameplate photo, quantity and delivery destination.' },
+    'controllers': { intro: 'Browse listed controllers and control units. Use the exact manufacturer part number to help identify the requested model.', prompt: 'For a controller enquiry, send the full part number and nameplate photo, plus quantity and delivery destination.' },
+    'servo-drives': { intro: 'Browse listed servo drives and amplifiers. Share the complete model code so the requested drive can be checked against your requirement.', prompt: 'For a servo drive enquiry, send the model number, nameplate photo, quantity and delivery destination.' },
+    'servo-motors': { intro: 'Browse listed servo motors and feedback equipment. Include the complete model code when asking about a specific replacement.', prompt: 'For a servo motor enquiry, send the complete model number and nameplate photo, plus quantity and delivery destination.' },
+    'io-modules': { intro: 'Browse listed I/O modules and expansion equipment. Check the exact series and module code against your controller documentation.', prompt: 'For an I/O enquiry, send the module part number and a photo of its label. Include quantity and delivery destination.' },
+    'circuit-breakers': { intro: 'Browse listed circuit breakers and switchgear. Include the full model and rating information visible on the device nameplate.', prompt: 'For a switchgear enquiry, send the complete model code and clear rating/nameplate photos, plus quantity and delivery destination.' },
+    'industrial-computers': { intro: 'Browse listed industrial computers and IPC equipment. Share the complete model code and configuration details shown on the unit label.', prompt: 'For an IPC enquiry, send the full model number and label photo. Include quantity and delivery destination.' },
+    'contactors': { intro: 'Browse listed contactors, overload relays and motor control equipment. Use the full model code and rating shown on the device.', prompt: 'For a contactor or relay enquiry, send its complete model and rating details, quantity and delivery destination.' },
+    'detectors': { intro: 'Browse listed detectors and proximity sensing equipment by exact part number. Share the label details to help identify the right variant.', prompt: 'For a sensor enquiry, send the full part number and label photo, plus quantity and delivery destination.' },
+    'indicators': { intro: 'Browse listed indicators and digital panel instruments. Include the exact model code when requesting a quotation.', prompt: 'For an indicator enquiry, send the model number, label photo, quantity and delivery destination.' },
+    'meters': { intro: 'Browse listed meters and panel instruments. Share the exact model code and any visible range or rating information.', prompt: 'For a meter enquiry, send the complete part number and rating details, plus quantity and delivery destination.' },
+    'recorders': { intro: 'Browse listed chart recorders, digital recorders and data loggers. Use the full model number to identify the requested unit.', prompt: 'For a recorder enquiry, send the complete model code and label photo, quantity and delivery destination.' },
+    'scanners': { intro: 'Browse listed scanners and optical reading equipment. Include the exact part number and model suffix in your enquiry.', prompt: 'For a scanner enquiry, send the complete model number and label photo, quantity and delivery destination.' },
+    'power-supplies': { intro: 'Browse listed industrial power supplies and related units. Match the exact model code and electrical ratings to your requirement.', prompt: 'For a power supply enquiry, send the model number and rating/nameplate photo, plus quantity and delivery destination.' },
+    'transmitters': { intro: 'Browse listed pressure and level transmitters. Share the full model number and nameplate details so the required variant can be identified.', prompt: 'For a transmitter enquiry, send the complete part number and nameplate photo, quantity and delivery destination.' },
+    'sensors': { intro: 'Browse listed industrial sensors and pickups. Use the complete model number and label details when asking about a replacement.', prompt: 'For a sensor enquiry, send the full model number and label photo, quantity and delivery destination.' },
+    'adapters': { intro: 'Browse listed adapters and interface modules. Check the exact model and interface type against your equipment documentation.', prompt: 'For an interface module enquiry, send the full part number and photos of the label and connectors, plus quantity and delivery destination.' },
+    'amplifiers': { intro: 'Browse listed amplifiers and signal conditioning equipment by exact model number. Share the device label when asking for a quote.', prompt: 'For an amplifier enquiry, send the complete model number and label photo, quantity and delivery destination.' },
+    'transistors': { intro: 'Browse listed power transistor and IGBT modules. Include the complete component number and package markings in your enquiry.', prompt: 'For a power module enquiry, send clear photos of all markings and the full part number, plus quantity and delivery destination.' },
+    'cables-connectors': { intro: 'Browse listed cables and industrial connectors. Include the exact connector or cable part number and required quantity.', prompt: 'For a cable or connector enquiry, send the part number and connector photos, plus quantity and delivery destination.' },
+    'control-valves': { intro: 'Browse listed control valves and actuators by exact model number. Share the unit label and relevant model details when requesting a quote.', prompt: 'For a valve or actuator enquiry, send the full model number and clear label photos, plus quantity and delivery destination.' },
+    'solenoid-valves': { intro: 'Browse listed solenoid valves by exact manufacturer part number. Include the model code and any markings visible on the unit.', prompt: 'For a solenoid valve enquiry, send the full part number and label photo, plus quantity and delivery destination.' },
+    'pcb-boards': { intro: 'Browse listed electronic PCB boards by manufacturer and part number. Send photos of the board markings and connectors to help identify the requested assembly.', prompt: 'For a PCB enquiry, send clear photos of the board, all visible part numbers and connectors, plus quantity and delivery destination.' },
+    'mtl-intrinsic-safety-modules': { intro: 'Browse listed intrinsic safety modules by exact manufacturer part number. Confirm the model code and required quantity in your enquiry.', prompt: 'For an intrinsic safety module enquiry, send the full part number and label photo, plus quantity and delivery destination.' },
+  }
+  const guide = categoryGuides[normalizedSlug]
+  const categoryIntro = guide?.intro || `Browse the ${categoryName.toLowerCase()} products listed on this page. Enquire using the exact manufacturer part number so we can check your requirement.`
+  const enquiryPrompt = guide?.prompt || `For a ${categoryName.toLowerCase()} enquiry, send the complete part number, a clear nameplate or label photo, quantity and delivery destination.`
+  const faqItems = [
+    { question: `How do I enquire about ${categoryName.toLowerCase()}?`, answer: enquiryPrompt },
+    { question: `What information should I send for a ${categoryName.toLowerCase()} stock check?`, answer: 'Send the complete manufacturer part number, a clear photo of the nameplate or product label, required quantity and delivery destination. If the code has a suffix, include it.' },
+    { question: `Can you confirm the condition and warranty for a ${categoryName.toLowerCase()} item?`, answer: 'Ask us to confirm the condition and warranty for the specific item in the quotation before placing an order.' },
+    { question: `Can you confirm whether a listed item is compatible with my equipment?`, answer: 'Share the equipment model, full part number and relevant nameplate details. Confirm technical compatibility against the manufacturer documentation for your equipment before ordering.' },
+  ]
 
   if (loading) return <MarineLoader />
 
@@ -126,8 +165,8 @@ export default function CategoryContent({
           <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
             {categoryName}
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            {categoryInfo?.description || `Explore equipment and spare parts for ${categoryName.toLowerCase()}. Send a quick enquiry for availability and global delivery terms.`}
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {categoryIntro}
           </p>
         </div>
       </div>
@@ -151,7 +190,7 @@ export default function CategoryContent({
             />
           </div>
           <p className="text-xs text-muted-foreground font-semibold">
-            {filteredProducts.length} items available in {categoryName}
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} listed in {categoryName}
           </p>
         </div>
 
@@ -232,25 +271,25 @@ export default function CategoryContent({
           </div>
         )}
 
-        {/* Clean Stockist Info Banner */}
+        {/* Category enquiry guidance */}
         <div className="mt-12 p-6 sm:p-8 bg-gradient-to-br from-[#F8FAFC] to-[#EDF6FC] border border-[#CBD5E1] rounded-3xl shadow-sm">
           <div className="max-w-4xl">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
               <ShieldCheck className="w-4 h-4 text-[#0095A8]" />
-              <span>AUTOMATION STOCKIST &amp; SUPPLIER</span>
+              <span>NEED A PART NUMBER CHECK?</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-[#061D45] uppercase tracking-tight mb-3">
-              {categoryName} Stockist — Worldwide B2B Supply
+              Ask about a {categoryName} requirement
             </h2>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed mb-4">
-              <strong>Tawwakal Marine &amp; Automation</strong> stocks and supplies <strong>{categoryName}</strong> automation and ship spare parts for vessels, ship managers, and industrial plants worldwide.
+              {enquiryPrompt}
             </p>
             <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#061D45]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0095A8]" /> Pre-Dispatch Photo &amp; Part Verification
+                <ShieldCheck className="w-4 h-4 text-[#0095A8]" /> Share a clear product or nameplate photo
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-[#0095A8]" /> Worldwide Air Courier Support
+                <Globe className="w-4 h-4 text-[#0095A8]" /> Enquire for availability and a quote
               </span>
               <button
                 type="button"
@@ -265,6 +304,27 @@ export default function CategoryContent({
             </div>
           </div>
         </div>
+
+        <section className="mt-10 max-w-4xl" aria-labelledby="category-faq-heading">
+          <h2 id="category-faq-heading" className="text-lg sm:text-xl font-black text-[#061D45] mb-4">Frequently asked questions</h2>
+          <div className="space-y-3">
+            {faqItems.map((item) => (
+              <details key={item.question} className="group rounded-xl border border-[#E2E8F0] bg-white px-4 py-3">
+                <summary className="cursor-pointer list-none pr-6 text-sm font-bold text-[#0B153B] marker:hidden">{item.question}</summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqItems.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: { '@type': 'Answer', text: item.answer },
+            })),
+          }).replace(/</g, '\\u003c') }} />
+        </section>
 
         {/* Other Categories Links */}
         {allCategories.length > 1 && (

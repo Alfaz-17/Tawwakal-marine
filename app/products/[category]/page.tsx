@@ -12,28 +12,28 @@ type Props = {
 
 const categorySeoDescriptions: Record<string, { title: string; description: string; keywords: string[] }> = {
   'plc-systems': {
-    title: 'PLC Systems, CPU Modules & PROFIBUS Repeaters Stockist (Siemens, Schneider)',
-    description: 'Stockist and supplier of Siemens SIMATIC S7 / DP repeaters, Schneider Modicon PLCs, and marine & industrial control CPU modules dispatched worldwide from Gujarat, India.',
-    keywords: ['Siemens SIMATIC DP 6ES7', 'Siemens S7-300 S7-400', 'PROFIBUS repeater', 'industrial PLC stockist India'],
+    title: 'PLC Systems & CPU Modules | Industrial Automation | Tawwakal',
+    description: 'Browse listed PLC systems and CPU modules from Tawwakal Marine & Automation. Enquire by exact part number for current availability, condition and a quote.',
+    keywords: ['PLC systems', 'PLC CPU modules', 'industrial PLC enquiry India'],
   },
   'controllers': {
-    title: 'Controllers, Soft Starters & Motor Management Stockist (Schneider, Allen-Bradley)',
-    description: 'Stockist of Schneider Modicon M251 logic controllers, TeSys T PROFIBUS motor controllers, and Allen-Bradley SMC-3 solid-state soft starters with worldwide dispatch.',
+    title: 'Controllers & Control Units | Tawwakal Marine & Automation',
+    description: 'Browse listed industrial controllers and control units. Send the exact part number to enquire about current availability, condition and a quote.',
     keywords: ['Schneider TM251MESE Modicon M251', 'Schneider LTMR08PFM TeSys T', 'Allen-Bradley 150-C3NBD SMC-3', 'motor controller stockist India'],
   },
   'ac-dc-drives': {
-    title: 'Industrial AC & DC Drives Stockist (Lenze 8200 Vector, VFD Inverters)',
-    description: 'Stockist and supplier of Lenze 8200 Vector inverters (E82EV751_4C040) and industrial AC/DC variable speed drives stocked in Bhavnagar, Gujarat for worldwide dispatch.',
+    title: 'Industrial AC & DC Drives | Tawwakal Marine & Automation',
+    description: 'Browse listed industrial AC and DC drives. Enquire by exact model number for current availability, condition and a quote.',
     keywords: ['Lenze E82EV751_4C040', 'Lenze 8200 Vector drive', 'industrial AC drive stockist', 'variable frequency drive supplier India'],
   },
   'hmi-panels': {
-    title: 'HMI Touch Panels & Operator Displays Stockist (Messung Smart Touch)',
-    description: 'Stockist of Messung Smart Touch HMI panels (MS-100T-PE, MS-60T-PE / Mitsubishi cross-referenced), Pro-face, and industrial operator displays in Gujarat, India.',
+    title: 'HMI Panels & Operator Displays | Tawwakal Marine & Automation',
+    description: 'Browse listed HMI touch panels and operator displays. Enquire by exact part number for current availability, condition and a quote.',
     keywords: ['Messung MS-100T-PE', 'Messung MS-60T-PE', 'Smart Touch HMI panel', 'industrial touch screen stockist'],
   },
   'vfd-inverters': {
-    title: 'VFD Drives & Frequency Inverters (Danfoss, ABB, Yaskawa)',
-    description: 'Stockist of genuine variable frequency drives including Danfoss VLT, ABB ACS800/ACS550, Yaskawa, and Siemens Sinamics with worldwide delivery.',
+    title: 'VFD Drives & Inverters | Tawwakal Marine & Automation',
+    description: 'Browse listed variable frequency drives and inverters. Enquire by exact model number for current availability, condition and a quote.',
     keywords: ['Danfoss VLT inverter', 'ABB ACS800 drive', 'marine VFD supplier', 'variable frequency drive spares'],
   },
   'engine-room-controls': {
@@ -110,15 +110,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const hasProducts = catProducts.length > 0
     const seoMeta = categorySeoDescriptions[canonicalSlug] || categorySeoDescriptions[decodedCategory.toLowerCase()]
 
-    const title = seoMeta?.title
-      ? seoMeta.title
-      : `${categoryName} Stockist & Supplier — ${(categoryObj as any)?.coreCategory || 'Marine & Industrial'} Spares`
-    const categoryDesc = String((categoryObj as any)?.description || '').trim()
-    const description =
-      seoMeta?.description ||
-      (categoryDesc
-        ? `${categoryName}: ${categoryDesc} Global B2B supply & express dispatch by Tawwakal Marine & Automation.`
-        : `Global supplier and stockist of genuine ${categoryName} (${(categoryObj as any)?.coreCategory || 'Marine & Industrial Automation'}) spare parts with worldwide express air dispatch.`)
+    const title = seoMeta?.title || `${categoryName} | ${((categoryObj as any)?.coreCategory || 'Automation Products')} | Tawwakal`
+    const description = seoMeta?.description || `Browse listed ${categoryName.toLowerCase()} products from Tawwakal Marine & Automation. Enquire by exact part number for current availability, condition and a quote.`
     const keywords = [
       categoryName,
       `${categoryName} supplier`,
@@ -126,8 +119,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${categoryName} spare parts`,
       ...(seoMeta?.keywords || []),
       'Tawwakal Automation',
-      'marine automation spares',
-      'industrial equipment India',
+      'industrial automation spare parts',
     ]
 
     const resolvedImg = categoryObj?.image
