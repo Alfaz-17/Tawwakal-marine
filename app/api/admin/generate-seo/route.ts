@@ -8,15 +8,77 @@ const requests = new Map<string, number[]>();
 const limit = 20;
 const hourMs = 60 * 60 * 1000;
 
+const GROQ_RESPONSES_URL = 'https://api.groq.com/openai/v1/responses';
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+
 function outputText(body: any): string {
-  const item = body?.output?.find?.((x: any) => x.type === 'message');
-  return item?.content?.find?.((x: any) => x.type === 'output_text')?.text || '';
+  if (typeof body?.output_text === 'string' && body.output_text) return body.output_text;
+  const messages = Array.isArray(body?.output) ? body.output.filter((x: any) => x?.type === 'message') : [];
+  const last = messages[messages.length - 1];
+  if (!Array.isArray(last?.content)) return '';
+  return last.content
+    .filter((x: any) => x?.type === 'output_text' && typeof x.text === 'string')
+    .map((x: any) => x.text)
+    .join('');
 }
 
-async function generate(input: SeoInput, retry = false): Promise<any> {
-  const key = process.env.XA_API_KEY;
-  const model = process.env.XAI_MODEL;
-  if (!key || !model) throw new Error('SEO generation is not configured. Set XAI_API_KEY and XAI_MODEL on the server.');
+async function callGroq(key: string, payload: Record<string, any>, timeoutMs: number): Promise<string> {
+  const response = await fetch(GROQ_RESPONSES_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(timeoutMs),
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const providerError = (await response.text()).slice(0, 500);
+    throw new Error(`Groq request failed (${response.status}): ${providerError}`);
+  }
+  return outputText(await response.json());
+}
+
+async function researchCompetitors(
+  key: string,
+  model: string,
+  competitorUrls: string[],
+  targetKeyword: string,
+  currentSeo: Record<string, any>
+): Promise<string> {
+  if (!competitorUrls.length) return '';
+  if (!/^openai\/gpt-oss-/i.test(model)) {
+    return '\nCOMPETITOR_RESEARCH_NOTE: Live web browsing is only supported on openai/gpt-oss-* models. Say the competitor pages could not be accessed instead of guessing.';
+  }
+  try {
+    const notes = await callGroq(
+      key,
+      {
+        model,
+        temperature: 0.2,
+        max_output_tokens: 2048,
+        reasoning: { effort: 'low' },
+        tools: [{ type: 'browser_search' }],
+        input: [
+          {
+            role: 'system',
+            content: 'Visit the provided competitor URLs and summarize only observed page topics, FAQs, trust details, and keyword framing vs CURRENT_PAGE. Do not copy copy verbatim. If a URL cannot be accessed, say so explicitly.',
+          },
+          {
+            role: 'user',
+            content: `TARGET_KEYWORD: ${targetKeyword}\nCOMPETITOR_URLS: ${JSON.stringify(competitorUrls)}\nCURRENT_PAGE: ${JSON.stringify(currentSeo)}`,
+          },
+        ],
+      },
+      45_000
+    );
+    return notes ? `\nCOMPETITOR_RESEARCH_NOTES:\n${notes.slice(0, 4000)}` : '\nCOMPETITOR_RESEARCH_NOTE: No competitor page details were returned.';
+  } catch (error: any) {
+    return `\nCOMPETITOR_RESEARCH_NOTE: Competitor pages could not be accessed (${error?.message || 'request failed'}). Say so instead of guessing.`;
+  }
+}
+
+async function generate(input: SeoInput, retry = false, cachedNotes?: string): Promise<any> {
+  const key = process.env.GROQ_API_KEY?.trim();
+  const model = (process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL).trim();
+  if (!key) throw new Error('SEO generation is not configured. Set GROQ_API_KEY on the server.');
   const extra = input as any;
   const facts = {
     name: input.name, brand: input.brand, partNumber: input.partNumber,
@@ -27,8 +89,11 @@ async function generate(input: SeoInput, retry = false): Promise<any> {
     datasheetUrl: (input as any).datasheetUrl ?? null,
   };
   const competitorUrls: string[] = Array.isArray(extra.competitorUrls) ? extra.competitorUrls.slice(0, 3) : [];
-  const researchRequest = competitorUrls.length || extra.targetKeyword
-    ? `\nTARGET_KEYWORD: ${String(extra.targetKeyword || '').slice(0, 200)}\nCOMPETITOR_URLS: ${JSON.stringify(competitorUrls)}\nCURRENT_PAGE: ${JSON.stringify(extra.currentSeo || {})}`
+  const targetKeyword = String(extra.targetKeyword || '').slice(0, 200);
+  const currentSeo = extra.currentSeo || {};
+  const competitorNotes = cachedNotes ?? await researchCompetitors(key, model, competitorUrls, targetKeyword, currentSeo);
+  const researchRequest = competitorUrls.length || targetKeyword
+    ? `\nTARGET_KEYWORD: ${targetKeyword}\nCOMPETITOR_URLS: ${JSON.stringify(competitorUrls)}\nCURRENT_PAGE: ${JSON.stringify(currentSeo)}${competitorNotes}`
     : '';
   const outputSchema = {
     type: 'object', additionalProperties: false,
@@ -42,30 +107,26 @@ async function generate(input: SeoInput, retry = false): Promise<any> {
     },
     required: ['focus_keyword', 'secondary_keywords', 'alt_part_numbers', 'meta_title', 'meta_description', 'slug', 'summary', 'description', 'faq', 'image_alts', 'missing_info', 'competitor_analysis', 'recommended_updates'],
   };
-  const response = await fetch('https://api.x.ai/v1/responses', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(30_000),
-    body: JSON.stringify({
-      model, temperature: 0.3, store: false,
+  const supportsReasoning = /^openai\/gpt-oss-|^qwen\//i.test(model);
+  const text = await callGroq(
+    key,
+    {
+      model,
+      temperature: 0.3,
+      max_output_tokens: 4096,
+      ...(supportsReasoning ? { reasoning: { effort: 'low' } } : {}),
       input: [
         { role: 'system', content: SEO_SYSTEM_PROMPT },
         { role: 'user', content: `${retry ? 'Previous response was not valid JSON. Return a corrected JSON object only.\n' : ''}PRODUCT: ${JSON.stringify(facts)}${researchRequest}` },
       ],
-      ...(competitorUrls.length ? { tools: [{ type: 'web_search' }] } : {}),
-      text: { format: { type: 'json_schema', name: 'seo_product_draft', schema: outputSchema } },
-    }),
-  });
-  if (!response.ok) {
-    const providerError = (await response.text()).slice(0, 500);
-    throw new Error(`Grok request failed (${response.status}): ${providerError}`);
-  }
-  const body = await response.json();
-  const text = outputText(body);
+      text: { format: { type: 'json_schema', name: 'seo_product_draft', strict: true, schema: outputSchema } },
+    },
+    60_000
+  );
   try { return JSON.parse(text); }
-  catch (error) {
-    if (!retry) return generate(input, true);
-    throw new Error('Grok returned invalid JSON twice. Please retry or edit the SEO fields manually.');
+  catch {
+    if (!retry) return generate(input, true, competitorNotes);
+    throw new Error('Groq returned invalid JSON twice. Please retry or edit the SEO fields manually.');
   }
 }
 
@@ -111,6 +172,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ seo, errors, missing_info: seo.missingInfo, generatedAt: new Date().toISOString(), promptVersion: PROMPT_VERSION });
   } catch (error: any) {
     console.error(JSON.stringify({ event: 'seo_generate', productId: String(body.productId || ''), promptVersion: PROMPT_VERSION, success: false, latencyMs: Date.now() - started, error: error?.message || 'unknown error' }));
-    return NextResponse.json({ error: error?.name === 'TimeoutError' ? 'Grok request timed out after 30 seconds.' : error?.message || 'SEO generation failed.' }, { status: 502 });
+    return NextResponse.json({ error: error?.name === 'TimeoutError' ? 'Groq request timed out. Please try again.' : error?.message || 'SEO generation failed.' }, { status: 502 });
   }
 }

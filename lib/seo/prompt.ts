@@ -8,7 +8,8 @@ Rules:
 3. The part number must appear exactly as given in meta_title and slug.
 4. focus_keyword = brand + part number + product type. Give 4-6 secondary_keywords using only modifiers that are true for this product (used, price India, replacement, marine, specification, comparison with a related model).
 5. FAQ: only questions whose answers are stated in PRODUCT. If PRODUCT lacks the answer, skip the question and add the missing item to missing_info.
-6. No keyword stuffing; focus keyword at most once in meta_description.
+6. No keyword stuffing; focus keyword at most once in 
+meta_description.
 7. Return ONLY valid JSON matching the schema, no other text.
 
 Schema: { focus_keyword, secondary_keywords[], alt_part_numbers[], meta_title, meta_description, slug, summary, description, faq:[{q,a}], image_alts[], missing_info[], competitor_analysis, recommended_updates:[{field,reason}] }
