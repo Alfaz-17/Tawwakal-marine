@@ -335,15 +335,20 @@ export default function ProductDetailContent({
                     ? 'Price on request · Testing video available with quotation · Free shipping'
                     : 'Request a quotation for price, availability, testing video and delivery'}
                 </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold text-[#334155]">
+                  {['29-day warranty', 'Testing video with quote', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleOpenEnquiry}
-                className="bg-[#008C95] hover:bg-[#0B153B] text-white px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer shrink-0"
-              >
-                Request Price &amp; Quote
-              </button>
+              <div className="flex shrink-0 flex-col gap-2 sm:min-w-52">
+                <button
+                  type="button"
+                  onClick={handleOpenEnquiry}
+                  className="bg-[#008C95] hover:bg-[#0B153B] text-white px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer"
+                >
+                  Request Price &amp; Quote
+                </button>
+              </div>
             </div>
 
             {/* Quiet Direct Contact / Datasheet Links (Zero Button Competition) */}

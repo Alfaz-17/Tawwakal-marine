@@ -14,7 +14,7 @@ function outputText(body: any): string {
 }
 
 async function generate(input: SeoInput, retry = false): Promise<any> {
-  const key = process.env.XAI_API_KEY;
+  const key = process.env.XA_API_KEY;
   const model = process.env.XAI_MODEL;
   if (!key || !model) throw new Error('SEO generation is not configured. Set XAI_API_KEY and XAI_MODEL on the server.');
   const extra = input as any;
