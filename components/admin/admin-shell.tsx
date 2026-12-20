@@ -14,7 +14,8 @@ import {
   LogOut,
   Home,
   ShoppingCart,
-  Settings as SettingsIcon
+  Settings as SettingsIcon,
+  SearchCheck
 } from 'lucide-react';
 import { MarineLoader } from '@/components/common/marine-loader';
 import { Logo } from '@/components/common/logo';
@@ -41,6 +42,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     { name: 'Dashboard', href: '/admin', icon: Home },
     { name: 'Enquiries', href: '/admin/orders', icon: ShoppingCart },
     { name: 'Products', href: '/admin/products', icon: Package },
+    { name: 'SEO Center', href: '/admin/seo', icon: SearchCheck },
     { name: 'Categories', href: '/admin/categories', icon: Grid3X3 },
     { name: 'Brands', href: '/admin/brands', icon: Award },
     { name: 'Blogs', href: '/admin/blogs', icon: FileText },
