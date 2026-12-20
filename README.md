@@ -39,6 +39,10 @@ Corona Marine Parts is a high-performance B2B platform specializing in the globa
 
 Set `XAI_API_KEY` and `XAI_MODEL` in the server environment (see `.env.example`). In the admin product form, enter the product facts manually and use **Generate SEO** to create an editable draft. Review the validation messages and missing-information checklist, then check **Approved for public pages** before saving to publish those SEO fields. The generator sends only typed product facts and does not save the draft itself. Bump `PROMPT_VERSION` in `lib/seo/prompt.ts` whenever the system prompt or output rules change.
 
+### Google Search Console in Admin
+
+Create OAuth client credentials in Google Cloud, enable the Search Console API, and add the callback URL from `GSC_REDIRECT_URI` as an authorized redirect URI. Add the OAuth client ID and secret to the server environment, confirm the Google account has access to the exact property in `GSC_PROPERTY_URL`, then use **Connect Search Console** on the admin product list. The admin can inspect up to 10 published products on the current page and view Google's indexed status, rich result verdict, and available 28-day clicks/impressions. Refresh tokens are encrypted before storage. Google URL inspection reports Google's indexed copy and can lag live page changes.
+
 ```mermaid
 graph TD
     Admin[Admin User] -->|Uploads Image| Frontend[Next.js 16 Frontend]

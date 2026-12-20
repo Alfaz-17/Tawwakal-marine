@@ -59,6 +59,10 @@ export default function AdminProductListPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 25;
   const [message, setMessage] = useState({ type: '', text: '' });
+  const { data: gscStatus, mutate: refreshGscStatus } = useSWR('/admin/search-console/status', fetcher, { revalidateOnFocus: false });
+  const [isInspectingGsc, setIsInspectingGsc] = useState(false);
+  const [gscByUrl, setGscByUrl] = useState<Record<string, any>>({});
+  const [gscPerformanceByUrl, setGscPerformanceByUrl] = useState<Record<string, any>>({});
 
   const isLoading = !prodError && productsData === undefined;
 
@@ -151,6 +155,20 @@ export default function AdminProductListPage() {
     }
   };
 
+  const inspectGoogle = async () => {
+    setIsInspectingGsc(true);
+    try {
+      const urls = paginatedProducts.filter((p: any) => getEffectiveStatus(p) === 'published').slice(0, 10).map((p: any) => `https://tawwakalautomation.com/product/${p.slug || p._id}`);
+      if (!urls.length) throw new Error('No published products on this page to inspect.');
+      const { data } = await api.post('/admin/search-console/inspect', { urls });
+      setGscByUrl(Object.fromEntries((data.results || []).map((x: any) => [x.url, x])));
+      setGscPerformanceByUrl(Object.fromEntries((data.performance || []).map((x: any) => [x.keys?.[0], x])));
+      setMessage({ type: 'success', text: `Google inspected ${data.results?.length || 0} product URLs. Search clicks and impressions are shown where Google has data.` });
+    } catch (error: any) {
+      setMessage({ type: 'error', text: error?.response?.data?.error || error.message || 'Could not inspect product URLs.' });
+    } finally { setIsInspectingGsc(false); }
+  };
+
   if (isLoading) return <div className="text-xs font-bold uppercase tracking-widest animate-pulse">Loading Products...</div>;
 
   return (
@@ -179,6 +197,11 @@ export default function AdminProductListPage() {
         categories={categories}
         onImported={() => mutateProducts()}
       />
+
+      <section className="flex flex-wrap items-center justify-between gap-4 border border-border bg-white p-5">
+        <div><h2 className="text-xs font-bold uppercase tracking-wider text-primary">Google Search Console</h2><p className="mt-1 text-[10px] text-slate-600">{gscStatus?.connected ? `Connected to ${gscStatus.propertyUrl}. Inspect up to 10 published products on the current page.` : gscStatus?.configurationReady ? 'Connect an authorized Google account to see actual index status and search performance.' : 'Google OAuth setup is needed before real index data can appear.'}</p></div>
+        <div className="flex gap-2">{gscStatus?.connected ? <button type="button" disabled={isInspectingGsc} onClick={inspectGoogle} className="bg-primary px-4 py-2 text-[10px] font-bold uppercase text-white disabled:opacity-50">{isInspectingGsc ? 'Checking Google…' : 'Inspect visible products'}</button> : gscStatus?.configurationReady ? <Link href="/api/admin/search-console/connect" className="bg-[#008C95] px-4 py-2 text-[10px] font-bold uppercase text-white">Connect Search Console</Link> : <span className="border px-3 py-2 text-[10px] font-bold uppercase text-slate-500">OAuth setup required</span>}<button type="button" onClick={() => refreshGscStatus()} className="border px-3 py-2 text-[10px] font-bold uppercase">Refresh status</button></div>
+      </section>
 
       <div className="flex flex-wrap items-center gap-2">
         {STATUS_TABS.map(tab => {
@@ -302,6 +325,7 @@ export default function AdminProductListPage() {
                       <span className={seoHealth.crawlReady ? 'text-green-700' : 'text-amber-700'}>{seoHealth.crawlReady ? 'Ready for crawl' : 'Needs site fixes'}</span>
                       <span className="text-slate-600">Google index: not verified</span>
                       <span className="text-slate-600">{seoHealth.schemaType} · {seoHealth.imageReady ? 'Photo present' : 'Add product photo'}</span>
+                      {gscByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`] && <><span className={gscByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`].verdict === 'PASS' ? 'text-green-700' : 'text-red-700'}>Google: {gscByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`].coverageState || gscByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`].verdict}</span><span className="text-slate-600">Rich results: {gscByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`].richResultsVerdict}</span>{gscPerformanceByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`] && <span className="text-slate-600">28-day clicks {gscPerformanceByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`].clicks} · impressions {gscPerformanceByUrl[`https://tawwakalautomation.com/product/${product.slug || product._id}`].impressions}</span>}</>}
                       {!seoHealth.approvedMeta && <span className="text-amber-700">SEO meta draft needs approval</span>}
                       <Link href={`/admin/products/${product._id}`} className="font-bold text-[#008C95] underline">Review SEO details</Link>
                     </div>
