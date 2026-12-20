@@ -1,5 +1,7 @@
 import { isValidObjectId } from 'mongoose';
 
+export const DEFAULT_PRODUCT_WARRANTY = '29 days';
+
 export function slugifyProductTitle(value: string): string {
   return value
     .toLowerCase()
@@ -83,6 +85,12 @@ export function validateAndNormalizeProductPayload(
 
   if (body.brandName === '' && body.brand === undefined) {
     body.brand = null;
+  }
+
+  if (mode === 'create') {
+    body.warranty = body.warranty || DEFAULT_PRODUCT_WARRANTY;
+  } else if (body.warranty === '') {
+    body.warranty = DEFAULT_PRODUCT_WARRANTY;
   }
 
   if (typeof body.slug === 'string') {

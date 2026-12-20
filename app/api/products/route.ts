@@ -9,6 +9,7 @@ import {
   PUBLISHED_PRODUCT_FILTER,
   PRODUCT_WITH_IMAGE_FILTER,
   buildFlexiblePartSearchPattern,
+  resolveProductWarranty,
 } from '@/lib/seo/product-seo';
 import {
   slugifyProductTitle,
@@ -162,7 +163,11 @@ export async function GET(req: Request) {
       productsQuery = productsQuery.limit(limit);
     }
 
-    const products = await productsQuery.lean();
+    const rawProducts = await productsQuery.lean();
+    const products = rawProducts.map((p: any) => ({
+      ...p,
+      warranty: resolveProductWarranty(p.warranty),
+    }));
 
     setCache(cacheKey, products, q ? 30 : 120);
 

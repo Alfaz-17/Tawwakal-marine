@@ -10,6 +10,7 @@ import {
   buildDefaultProductImageAlts,
   evaluateProductSeoReadiness,
   hasRealProductImage,
+  resolveProductWarranty,
   SITE_URL,
 } from '@/lib/seo/product-seo';
 
@@ -31,7 +32,7 @@ function toQuickForm(product: any) {
     condition: product.condition || 'refurbished-tested',
     specifications: product.specifications || {},
     price: product.price ?? null,
-    warranty: product.warranty || '',
+    warranty: resolveProductWarranty(product.warranty),
     testingStatus: product.testingStatus || '',
     stockQuantity: product.stockQuantity ?? null,
     datasheetUrl: product.datasheetUrl || '',

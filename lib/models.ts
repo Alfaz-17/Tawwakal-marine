@@ -63,7 +63,7 @@ const ProductSchema = new Schema<any>({
     default: 'refurbished-tested' 
   },
   testingStatus: { type: String, default: '' },
-  warranty: { type: String, default: '' },
+  warranty: { type: String, default: '29 days' },
   currency: { type: String, default: 'INR' },
   priceValidUntil: { type: Date },
   stockQuantity: { type: Number, min: 0 },
@@ -154,7 +154,10 @@ const preSaveProduct = function(this: any) {
   }
   if (this.condition === 'new-unused') {
     if (this.testingStatus === '100% Bench & I/O Tested') this.testingStatus = '';
-    if (this.warranty === '12 Months Technical Warranty') this.warranty = '';
+    if (this.warranty === '12 Months Technical Warranty') this.warranty = '29 days';
+  }
+  if (!this.warranty || !String(this.warranty).trim()) {
+    this.warranty = '29 days';
   }
 };
 
@@ -198,7 +201,10 @@ const preSaveBlog = function(this: any) {
   }
   if (this.condition === 'new-unused') {
     if (this.testingStatus === '100% Bench & I/O Tested') this.testingStatus = '';
-    if (this.warranty === '12 Months Technical Warranty') this.warranty = '';
+    if (this.warranty === '12 Months Technical Warranty') this.warranty = '29 days';
+  }
+  if (!this.warranty || !String(this.warranty).trim()) {
+    this.warranty = '29 days';
   }
 };
 

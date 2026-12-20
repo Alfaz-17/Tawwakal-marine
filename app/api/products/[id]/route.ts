@@ -5,7 +5,7 @@ import { Product, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
-import { isProductPublished, hasRealProductImage } from '@/lib/seo/product-seo';
+import { isProductPublished, hasRealProductImage, resolveProductWarranty } from '@/lib/seo/product-seo';
 import { validateAndNormalizeProductPayload } from '@/lib/product-validation';
 
 function escapeRegex(str: string): string {
@@ -49,9 +49,14 @@ export async function GET(
       }
     }
 
-    setCache(cacheKey, product, 180);
+    const normalizedProduct = {
+      ...product,
+      warranty: resolveProductWarranty((product as any).warranty),
+    };
 
-    return NextResponse.json(product, {
+    setCache(cacheKey, normalizedProduct, 180);
+
+    return NextResponse.json(normalizedProduct, {
       headers: {
         'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
         'X-Cache': 'MISS',

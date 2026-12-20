@@ -13,7 +13,7 @@ import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
 import { PRODUCT_PLACEHOLDER_IMAGE, resolveProductImage } from '@/lib/product-image';
 import { requestProductSeoDraft, SeoGeneratorSection } from '@/components/admin/seo-generator-section';
-import { buildDefaultProductImageAlts } from '@/lib/seo/product-seo';
+import { buildDefaultProductImageAlts, DEFAULT_PRODUCT_WARRANTY, resolveProductWarranty } from '@/lib/seo/product-seo';
 import { ProductFormGuide } from '@/components/admin/product-form-guide';
 
 export default function AdminProductEditPage() {
@@ -42,7 +42,7 @@ export default function AdminProductEditPage() {
     metaDescription: '',
     focusKeyword: '', secondaryKeywords: [] as string[], altPartNumbers: [] as string[], summary: '', faq: [] as any[], imageAlts: [] as string[], seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v1',
     testingStatus: '100% Bench & I/O Tested with Video Verification',
-    warranty: '12 Months Technical Warranty',
+    warranty: DEFAULT_PRODUCT_WARRANTY,
     originLocation: 'Bhavnagar / Alang Stock Hub',
     featured: false,
     specifications: {} as any
@@ -111,7 +111,7 @@ export default function AdminProductEditPage() {
           metaDescription: prod.metaDescription || '',
           focusKeyword: prod.focusKeyword || '', secondaryKeywords: prod.secondaryKeywords || [], altPartNumbers: Array.isArray(prod.alternatePartNumbers) && prod.alternatePartNumbers.length ? prod.alternatePartNumbers : (prod.altPartNumbers || []), summary: prod.summary || '', faq: prod.faq || [], imageAlts: prod.imageAlts || [], seoApproved: Boolean(prod.seoApproved), seoGeneratedAt: prod.seoGeneratedAt || '', seoPromptVersion: prod.seoPromptVersion || 'v2',
           testingStatus: prod.testingStatus ?? (prod.condition === 'new-unused' ? '' : '100% Bench & I/O Tested with Video Verification'),
-          warranty: prod.warranty ?? (prod.condition === 'new-unused' ? '' : '12 Months Technical Warranty'),
+          warranty: prod.condition === 'new-unused' && prod.warranty === '12 Months Technical Warranty' ? DEFAULT_PRODUCT_WARRANTY : resolveProductWarranty(prod.warranty),
           originLocation: prod.originLocation || 'Bhavnagar / Alang Stock Hub',
           featured: prod.featured || false,
           specifications: prod.specifications || {}
@@ -145,7 +145,7 @@ export default function AdminProductEditPage() {
         ...(value === 'new-unused'
           ? {
               testingStatus: prev.testingStatus.includes('100% Bench') ? '' : prev.testingStatus,
-              warranty: prev.warranty.includes('12 Months Technical Warranty') ? '' : prev.warranty,
+              warranty: prev.warranty.includes('12 Months Technical Warranty') || !prev.warranty.trim() ? DEFAULT_PRODUCT_WARRANTY : prev.warranty,
             }
           : {}),
       }));
@@ -603,6 +603,17 @@ export default function AdminProductEditPage() {
                      onChange={handleChange}
                    />
                  </div>
+              </div>
+
+              <div className="space-y-2">
+                 <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Warranty (Default: 29 days)</label>
+                 <input
+                   name="warranty"
+                   placeholder={DEFAULT_PRODUCT_WARRANTY}
+                   className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                   value={formData.warranty}
+                   onChange={handleChange}
+                 />
               </div>
 
               <div className="flex items-center gap-3 pt-2">

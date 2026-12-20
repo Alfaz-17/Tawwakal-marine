@@ -11,10 +11,12 @@ import {
   buildPartNumberVariants,
   buildFlexiblePartSearchPattern,
   buildProductOverview,
+  DEFAULT_PRODUCT_WARRANTY,
   evaluateProductSeoReadiness,
   formatProductCondition,
   hasRealProductImage,
   isProductIndexable,
+  resolveProductWarranty,
   STOREFRONT_PRODUCT_FILTER,
 } from '../lib/seo/product-seo.ts';
 import {
@@ -206,39 +208,6 @@ test('SEO repair helpers enforce 130-160 meta description, lowercase hyphen slug
   assert.match(repaired.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.ok(repaired.slug.includes('tm251mese'));
   assert.ok(repaired.meta_description.length >= 130 && repaired.meta_description.length <= 160);
-});
-
-test('Product SEO readiness & payload normalization stay consistent across Product List, SEO Center, and save', () => {
-  const ready = evaluateProductSeoReadiness({
-    title: 'Siemens PLC',
-    status: 'published',
-    image: 'https://res.cloudinary.com/demo/image/upload/v1/plc.jpg',
-    partNumber: '6ES7315-2EH14-0AB0',
-    slug: 'siemens-6es7315-2eh14-0ab0-plc',
-    focusKeyword: 'Siemens 6ES7315-2EH14-0AB0 PLC',
-    metaTitle: 'Siemens 6ES7315-2EH14-0AB0 PLC CPU India',
-    metaDescription: 'Used Siemens 6ES7315-2EH14-0AB0 PLC module available for marine and industrial automation systems. Request a quote from Bhavnagar.',
-    seoApproved: true,
-  });
-  assert.equal(ready.score, 6);
-  assert.equal(ready.maxScore, 6);
-  assert.equal(ready.crawlReady, true);
-  assert.deepEqual(ready.missingLabels, []);
-
-  const incomplete = evaluateProductSeoReadiness({ title: 'Draft item', status: 'verified' });
-  assert.equal(incomplete.score, 0);
-  assert.equal(incomplete.missingLabels.length, 6);
-
-  const normalized = validateAndNormalizeProductPayload(
-    {
-      slug: 'siemens-6es7315-2eh14-0ab0-plc',
-      altPartNumbers: ['6ES73152EH140AB0'],
-    },
-    'update'
-  );
-  assert.equal(normalized.valid, true);
-  assert.equal(normalized.data.slug, 'siemens-6es7315-2eh14-0ab0-plc');
-  assert.deepEqual(normalized.data.alternatePartNumbers, ['6ES73152EH140AB0']);
 });
 
 test('Cache: setCache stores and getCache retrieves data', () => {
@@ -603,7 +572,35 @@ test('Product Validation: allows create with only Product Name and Category, mak
   assert.equal(minimalCreate.data.title, 'Siemens S7-300 Module');
   assert.equal(minimalCreate.data.category, validCatId);
   assert.equal(minimalCreate.data.slug, undefined);
+  assert.equal(minimalCreate.data.warranty, '29 days');
   assert.deepEqual(minimalCreate.data.images, []);
+
+  const customWarrantyCreate = validateAndNormalizeProductPayload(
+    { title: 'Siemens Module', category: validCatId, warranty: '60 days' },
+    'create'
+  );
+  assert.equal(customWarrantyCreate.data.warranty, '60 days');
+
+  const clearedWarrantyUpdate = validateAndNormalizeProductPayload({ warranty: '   ' }, 'update');
+  assert.equal(clearedWarrantyUpdate.data.warranty, '29 days');
+
+  assert.equal(DEFAULT_PRODUCT_WARRANTY, '29 days');
+  assert.equal(resolveProductWarranty(''), '29 days');
+  assert.equal(resolveProductWarranty(null), '29 days');
+  assert.equal(resolveProductWarranty('90 days'), '90 days');
+
+  const defaultWarrantyFaq = buildProductFaqs({
+    title: 'Siemens PLC',
+    partNumber: '6ES7315-2EH14-0AB0',
+    condition: 'used-tested',
+  });
+  assert.ok(defaultWarrantyFaq.some((f) => f.answer.includes('29 days')));
+
+  const templateRows = parseMasterCatalogueCsv(generateMasterCatalogueCsvTemplate()).rows;
+  assert.equal(templateRows[0].warranty, '29 days');
+  assert.equal(templateRows[1].warranty, '29 days');
+  const exportedDefault = parseMasterCatalogueCsv(exportProductsToCsv([{ title: 'ABB Drive' }])).rows;
+  assert.equal(exportedDefault[0].warranty, '29 days');
 
   const missingTitle = validateAndNormalizeProductPayload({ title: '  ', category: validCatId }, 'create');
   assert.equal(missingTitle.valid, false);

@@ -1,5 +1,12 @@
 export const SITE_URL = 'https://tawwakalautomation.com';
 
+export const DEFAULT_PRODUCT_WARRANTY = '29 days';
+
+export function resolveProductWarranty(warranty?: unknown): string {
+  const clean = typeof warranty === 'string' ? warranty.trim() : '';
+  return clean || DEFAULT_PRODUCT_WARRANTY;
+}
+
 export const PUBLISHED_PRODUCT_FILTER = {
   $or: [{ status: 'published' }, { status: { $exists: false } }],
 };
@@ -598,10 +605,10 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
 
   const conditionLabel = formatProductCondition(product.condition);
   const testingStatus = String(product.testingStatus || '').trim();
-  const warranty = String(product.warranty || '').trim();
+  const warranty = resolveProductWarranty(product.warranty);
   const conditionParts = [`Condition: ${conditionLabel}`];
   if (testingStatus) conditionParts.push(`Testing: ${testingStatus}`);
-  if (warranty) conditionParts.push(`Warranty terms: ${warranty}`);
+  conditionParts.push(`Warranty terms: ${warranty}`);
 
   faqs.push({
     question: `What condition and inspection information applies to ${identifier}?`,
@@ -849,9 +856,11 @@ export function buildProductStructuredDataPayload(
   if (product.testingStatus) {
     additionalProperty.push({ '@type': 'PropertyValue', name: 'Testing Status', value: String(product.testingStatus) });
   }
-  if (product.warranty) {
-    additionalProperty.push({ '@type': 'PropertyValue', name: 'Warranty', value: String(product.warranty) });
-  }
+  additionalProperty.push({
+    '@type': 'PropertyValue',
+    name: 'Warranty',
+    value: resolveProductWarranty(product.warranty),
+  });
   if (product.originLocation) {
     additionalProperty.push({ '@type': 'PropertyValue', name: 'Dispatch Hub', value: String(product.originLocation) });
   }

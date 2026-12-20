@@ -20,7 +20,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import CropModal from '@/components/common/CropModal';
 import { SeoGeneratorSection } from '@/components/admin/seo-generator-section';
-import { buildDefaultProductImageAlts } from '@/lib/seo/product-seo';
+import { buildDefaultProductImageAlts, DEFAULT_PRODUCT_WARRANTY } from '@/lib/seo/product-seo';
 import { ProductFormGuide } from '@/components/admin/product-form-guide';
 
 export default function AdminProductFormPage() {
@@ -41,7 +41,7 @@ export default function AdminProductFormPage() {
     verificationSource: '',
     imageRightsConfirmed: false,
     testingStatus: '',
-    warranty: '',
+    warranty: DEFAULT_PRODUCT_WARRANTY,
     originLocation: 'Bhavnagar, Gujarat, India',
     sku: '',
     metaTitle: '',
@@ -118,7 +118,7 @@ export default function AdminProductFormPage() {
         ...(value === 'new-unused'
           ? {
               testingStatus: prev.testingStatus.includes('100% Bench') ? '' : prev.testingStatus,
-              warranty: prev.warranty.includes('12 Months Technical Warranty') ? '' : prev.warranty,
+              warranty: prev.warranty.includes('12 Months Technical Warranty') || !prev.warranty.trim() ? DEFAULT_PRODUCT_WARRANTY : prev.warranty,
             }
           : {}),
       }));
@@ -299,7 +299,7 @@ export default function AdminProductFormPage() {
         verificationSource: '',
         imageRightsConfirmed: false,
         testingStatus: '',
-        warranty: '',
+        warranty: DEFAULT_PRODUCT_WARRANTY,
         originLocation: 'Bhavnagar, Gujarat, India',
         sku: '',
         metaTitle: '',
@@ -658,6 +658,17 @@ export default function AdminProductFormPage() {
                       <option value="archived">Archived</option>
                     </select>
                  </div>
+               </div>
+
+               <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-primary uppercase tracking-widest">Warranty (Default: 29 days)</label>
+                  <input
+                    name="warranty"
+                    placeholder={DEFAULT_PRODUCT_WARRANTY}
+                    className="w-full px-4 py-4 bg-muted/20 border border-border focus:border-accent outline-none text-xs"
+                    value={formData.warranty}
+                    onChange={handleChange}
+                  />
                </div>
 
                <div className="flex flex-wrap items-center gap-6 pt-2">

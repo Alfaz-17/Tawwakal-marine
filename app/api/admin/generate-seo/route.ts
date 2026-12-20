@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
+import { DEFAULT_PRODUCT_WARRANTY } from '@/lib/seo/product-seo';
 import { PROMPT_VERSION, SEO_SYSTEM_PROMPT } from '@/lib/seo/prompt';
 import {
   normalizeSeoDraft,
@@ -204,7 +205,9 @@ export async function POST(request: Request) {
     condition: String(body.condition || '').trim() || 'used-tested',
     specs: Array.isArray(body.specs) ? body.specs.filter((x: any) => x && typeof x.label === 'string' && typeof x.value === 'string').slice(0, 100).map((x: any) => ({ label: x.label.slice(0, 120), value: x.value.slice(0, 500) })) : [],
     price: typeof body.price === 'number' && Number.isFinite(body.price) ? body.price : null,
-    warranty: typeof body.warranty === 'string' ? body.warranty.slice(0, 200) : null,
+    warranty: typeof body.warranty === 'string' && body.warranty.trim()
+      ? body.warranty.trim().slice(0, 200)
+      : DEFAULT_PRODUCT_WARRANTY,
     stockQty: typeof body.stockQty === 'number' && Number.isFinite(body.stockQty) ? body.stockQty : null,
   };
   Object.assign(input, {

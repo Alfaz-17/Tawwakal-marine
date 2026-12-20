@@ -7,6 +7,7 @@ import {
   STOREFRONT_PRODUCT_FILTER,
   hasRealProductImage,
   isProductPublished,
+  resolveProductWarranty,
 } from '@/lib/seo/product-seo'
 import mongoose from 'mongoose'
 
@@ -34,7 +35,9 @@ export async function getProductBySlug(slug: string) {
         .lean()
 
       if (!product || !isProductPublished(product) || !hasRealProductImage(product)) return null
-      return serialize(product)
+      const serialized = serialize(product) as any
+      serialized.warranty = resolveProductWarranty(serialized.warranty)
+      return serialized
     } catch (error) {
       if (attempt === 0) {
         await new Promise((r) => setTimeout(r, 600))
@@ -90,7 +93,7 @@ export async function getProducts(options?: {
     }
 
     let cursor = Product.find(query)
-      .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status')
+      .select('title slug partNumber modelNumber brandName condition availability warranty image images category brand division sku status')
       .populate('category', 'name slug division')
       .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })
@@ -99,7 +102,10 @@ export async function getProducts(options?: {
       cursor = cursor.limit(options.limit)
     }
 
-    const products = serialize(await cursor.lean())
+    const products = (serialize(await cursor.lean()) as any[]).map((p) => ({
+      ...p,
+      warranty: resolveProductWarranty(p.warranty),
+    }))
     setCache(cacheKey, products, 30)
     return products
   } catch (error) {

@@ -5,6 +5,7 @@ import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import { parseMasterCatalogueCsv, CatalogueRowInput } from '@/lib/catalog/csv';
+import { DEFAULT_PRODUCT_WARRANTY } from '@/lib/seo/product-seo';
 import {
   isDisallowedOtherLabel,
   NON_AUTOMATION_CATEGORY_SLUGS,
@@ -211,7 +212,11 @@ export async function POST(req: Request) {
           condition: row.condition || 'used-tested',
           availability: allowedAvailability,
           ...(row.testingStatus ? { testingStatus: String(row.testingStatus).trim() } : {}),
-          ...(row.warranty ? { warranty: String(row.warranty).trim() } : {}),
+          ...(row.warranty
+            ? { warranty: String(row.warranty).trim() }
+            : !existing || !existing.warranty
+              ? { warranty: DEFAULT_PRODUCT_WARRANTY }
+              : {}),
           ...(row.originLocation ? { originLocation: String(row.originLocation).trim() } : {}),
           ...(row.description ? { description: String(row.description).trim() } : {}),
           ...(row.metaTitle ? { metaTitle: String(row.metaTitle).trim() } : {}),

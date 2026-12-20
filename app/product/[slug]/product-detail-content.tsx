@@ -18,6 +18,7 @@ import {
   buildProductOverview,
   formatProductAvailability,
   formatProductCondition,
+  resolveProductWarranty,
 } from "@/lib/seo/product-seo"
 
 export default function ProductDetailContent({
@@ -158,8 +159,14 @@ export default function ProductDetailContent({
   addSpecRow('Category', categoryName)
   addSpecRow('Condition', conditionLabel)
   addSpecRow('Availability', availabilityLabel)
+  const warrantyLabel = resolveProductWarranty(product.warranty)
+  const warrantyChip = /^\d+\s*days?$/i.test(warrantyLabel)
+    ? `${warrantyLabel.replace(/\s+/g, '-').replace(/days$/i, 'day')} warranty`
+    : /\bwarranty\b/i.test(warrantyLabel)
+      ? warrantyLabel
+      : `${warrantyLabel} warranty`
   addSpecRow('Testing & Inspection', product.testingStatus || 'Testing video available with quotation')
-  addSpecRow('Warranty', product.warranty || '29 days')
+  addSpecRow('Warranty', warrantyLabel)
   addSpecRow('Returns', 'Easy returns — terms confirmed with quotation')
   addSpecRow('Shipping', 'Free shipping')
   addSpecRow('Price', 'Price on request — ask for a quotation')
@@ -336,7 +343,7 @@ export default function ProductDetailContent({
                     : 'Request a quotation for price, availability, testing video and delivery'}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold text-[#334155]">
-                  {['29-day warranty', 'Testing video with quote', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
+                  {[warrantyChip, 'Testing video with quote', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
                 </div>
               </div>
 
@@ -450,7 +457,7 @@ export default function ProductDetailContent({
               </p>
 
               <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] text-xs text-slate-700 leading-relaxed">
-                Every product quotation includes the current price and confirms the 29-day warranty, testing video availability, easy return terms, and free shipping.
+                Every product quotation includes the current price and confirms the {warrantyChip}, testing video availability, easy return terms, and free shipping.
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { evaluateProductSeoReadiness } from '@/lib/seo/product-seo';
+import { DEFAULT_PRODUCT_WARRANTY, evaluateProductSeoReadiness } from '@/lib/seo/product-seo';
 import { normalizeSlugPartToken } from '@/lib/seo/validate';
 
 type Props = { facts: any; value: any; setValue: (updater: (prev: any) => any) => void; productId?: string; hasPhoto?: boolean };
@@ -35,7 +35,7 @@ export async function requestProductSeoDraft({
       condition: facts.condition,
       specs,
       price: facts.price ?? null,
-      warranty: facts.warranty || null,
+      warranty: String(facts.warranty || '').trim() || DEFAULT_PRODUCT_WARRANTY,
       testMethod: facts.testingStatus || null,
       stockQty: facts.stockQuantity ?? null,
       datasheetUrl: facts.datasheetUrl || null,
