@@ -83,7 +83,7 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-6 sm:mb-8">
           
           {/* Column 1: Brand & Bio */}
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             <Logo size="md" variant="white" priority={false} />
             <p className="text-xs text-white/70 leading-relaxed">
               Global supplier and stockist of marine equipment, ship spare parts, and industrial automation components. Worldwide express delivery.
@@ -91,7 +91,7 @@ export function Footer() {
           </div>
 
           {/* Column 2: Contact Info */}
-          <div>
+          <div className="min-w-0">
             <h3 className="text-xs font-bold uppercase tracking-widest text-[#0095A8] mb-3">
               Direct Contact
             </h3>
@@ -102,9 +102,9 @@ export function Footer() {
                   +91 6356547827
                 </a>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <Mail className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
-                <a href="mailto:sales@tawwakalautomation.com" className="hover:text-[#0095A8] transition-colors font-semibold">
+                <a href="mailto:sales@tawwakalautomation.com" className="hover:text-[#0095A8] transition-colors font-semibold break-all">
                   sales@tawwakalautomation.com
                 </a>
               </div>
@@ -126,7 +126,7 @@ export function Footer() {
           </div>
 
           {/* Column 3: Spares & Categories */}
-          <div>
+          <div className="min-w-0">
             <h3 className="text-xs font-bold uppercase tracking-widest text-[#0095A8] mb-3">
               Popular Spares
             </h3>
@@ -145,7 +145,7 @@ export function Footer() {
           </div>
 
           {/* Column 4: Quick Links */}
-          <div>
+          <div className="min-w-0">
             <h3 className="text-xs font-bold uppercase tracking-widest text-[#0095A8] mb-3">
               Quick Links
             </h3>

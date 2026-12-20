@@ -182,8 +182,8 @@ export default function ProductDetailContent({
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-16 pt-6 sm:pt-8">
-      <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen w-full overflow-x-clip bg-[#F8FAFC] pb-16 pt-4 sm:pt-8">
+      <article className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-w-0">
 
         {/* Clean Breadcrumb Navigation */}
         <Breadcrumbs
@@ -195,10 +195,10 @@ export default function ProductDetailContent({
         />
 
         {/* Clean 2-Column Main Datasheet Layout */}
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 mt-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 mt-4 sm:mt-6 items-start">
 
           {/* Left Column: Clean Framed Photo Gallery */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
+          <div className="min-w-0 w-full lg:col-span-5 lg:sticky lg:top-24 space-y-3">
             <div
               className={`relative aspect-square bg-white border border-[#CBD5E1] p-2 sm:p-3 shadow-xs overflow-hidden group ${
                 hasUploadedImages && !isMainImageFallback ? "cursor-pointer" : ""
@@ -262,12 +262,12 @@ export default function ProductDetailContent({
             </div>
 
             {totalImages > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="w-full min-w-0 flex gap-2 overflow-x-auto pb-1">
                 {galleryImages.map((img: string, i: number) => (
                   <button
                     type="button"
                     key={`${img}-${i}`}
-                    className={`w-20 h-20 flex-shrink-0 relative overflow-hidden border-2 bg-white cursor-pointer transition-all ${
+                    className={`w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 relative overflow-hidden border-2 bg-white cursor-pointer transition-all ${
                       safeSelectedIndex === i
                         ? 'border-[#008C95]'
                         : 'border-[#E2E8F0] hover:border-[#008C95]'
@@ -291,25 +291,25 @@ export default function ProductDetailContent({
           </div>
 
           {/* Right Column: Quiet Structured Overview -> White Quotation Card -> Technical Data Sheet */}
-          <div className="lg:col-span-7 flex flex-col">
+          <div className="min-w-0 w-full lg:col-span-7 flex flex-col">
             {/* Eyebrow & Bold Heading */}
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5 break-words">
               {brandName ? `${brandName} · Technical Overview` : 'Technical Overview'}
             </div>
 
-            <h1 className="font-sans text-2xl sm:text-3xl font-black text-[#0B153B] uppercase tracking-tight leading-tight mb-3.5">
+            <h1 className="font-sans text-xl sm:text-3xl font-black text-[#0B153B] uppercase tracking-tight leading-tight mb-3.5 break-words">
               {product.title}
             </h1>
 
             {/* Crisp Dark Primary Spec / Part Chip */}
-            <div className="flex flex-wrap items-center gap-2.5 mb-5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-5 min-w-0">
               {primaryPartNumber ? (
-                <div className="inline-flex items-center gap-2 bg-[#0B153B] text-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider">
-                  <span className="font-mono">Part No: {primaryPartNumber}</span>
+                <div className="inline-flex items-center gap-2 bg-[#0B153B] text-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider max-w-full">
+                  <span className="font-mono break-all">Part No: {primaryPartNumber}</span>
                   <button
                     type="button"
                     onClick={() => handleCopyPart(primaryPartNumber)}
-                    className="inline-flex items-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0"
                     title="Copy part number"
                     aria-label="Copy part number"
                   >
@@ -318,19 +318,19 @@ export default function ProductDetailContent({
                 </div>
               ) : null}
 
-              <span className="inline-flex items-center px-3 py-1.5 bg-white border border-[#CBD5E1] text-xs font-bold uppercase tracking-wider text-[#334155]">
+              <span className="inline-flex items-center px-3 py-1.5 bg-white border border-[#CBD5E1] text-xs font-bold uppercase tracking-wider text-[#334155] max-w-full break-words">
                 {conditionLabel}
               </span>
             </div>
 
             {/* Clean Left-Bordered Overview Text */}
-            <p className="text-sm text-[#475569] leading-relaxed border-l-2 border-[#008C95] pl-4 mb-6 whitespace-pre-line">
+            <p className="text-sm text-[#475569] leading-relaxed border-l-2 border-[#008C95] pl-3.5 sm:pl-4 mb-6 whitespace-pre-line break-words">
               {product.description || productOverview.summary}
             </p>
 
             {/* Primary Conversion Box (Clean Single Action — No Clutter) */}
-            <div className="bg-white border border-[#CBD5E1] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-              <div>
+            <div className="bg-white border border-[#CBD5E1] p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7 min-w-0">
+              <div className="min-w-0">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1">
                   Stockist Quotation &amp; Availability
                 </div>
@@ -342,16 +342,16 @@ export default function ProductDetailContent({
                     ? 'Price on request · Testing video available with quotation · Free shipping'
                     : 'Request a quotation for price, availability, testing video and delivery'}
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold text-[#334155]">
+                <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2 text-[10px] font-semibold text-[#334155]">
                   {[warrantyChip, 'Testing video with quote', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-col gap-2 sm:min-w-52">
+              <div className="flex shrink-0 flex-col gap-2 w-full sm:w-auto sm:min-w-52">
                 <button
                   type="button"
                   onClick={handleOpenEnquiry}
-                  className="bg-[#008C95] hover:bg-[#0B153B] text-white px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer"
+                  className="w-full sm:w-auto bg-[#008C95] hover:bg-[#0B153B] text-white px-6 sm:px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer text-center"
                 >
                   Request Price &amp; Quote
                 </button>
@@ -359,7 +359,7 @@ export default function ProductDetailContent({
             </div>
 
             {/* Quiet Direct Contact / Datasheet Links (Zero Button Competition) */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 mb-8">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 mb-8 min-w-0">
               <a
                 href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`Enquiry: ${product.title} (${primaryPartNumber || product.modelNumber || slug})`)}&body=${encodeURIComponent(`Hello Tawwakal Automation,\n\nPlease share availability confirmation, quotation, and unit/nameplate photos for:\nProduct: ${product.title}\nPart/Model: ${primaryPartNumber || product.modelNumber || "N/A"}\nDelivery Country / Port:\n`)}`}
                 onClick={() => {
@@ -367,9 +367,9 @@ export default function ProductDetailContent({
                     (window as any).gtag('event', 'email_rfq_click', { product_slug: slug, product_title: product.title })
                   }
                 }}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#0B153B] hover:text-[#008C95] transition-colors"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#0B153B] hover:text-[#008C95] transition-colors break-all"
               >
-                <Mail className="w-3.5 h-3.5 text-[#008C95]" />
+                <Mail className="w-3.5 h-3.5 text-[#008C95] shrink-0" />
                 <span>sales@tawwakalautomation.com</span>
               </a>
 
@@ -380,7 +380,7 @@ export default function ProductDetailContent({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 font-semibold text-[#0B153B] hover:text-[#008C95] transition-colors"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#008C95]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#008C95] shrink-0" />
                   <span>OEM Datasheet</span>
                 </a>
               )}
@@ -388,7 +388,7 @@ export default function ProductDetailContent({
 
             {/* Technical Data Sheet Table (Structured & Immediately Scannable) */}
             {specRows.length > 0 && (
-              <section aria-labelledby="datasheet-heading">
+              <section aria-labelledby="datasheet-heading" className="min-w-0">
                 <h2
                   id="datasheet-heading"
                   className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#008C95] pb-2.5 border-b border-[#E2E8F0] mb-4"
@@ -396,8 +396,8 @@ export default function ProductDetailContent({
                   Technical Data Sheet
                 </h2>
 
-                <div className="bg-white border border-[#CBD5E1] shadow-2xs overflow-hidden">
-                  <table className="w-full text-left border-collapse">
+                <div className="bg-white border border-[#CBD5E1] shadow-2xs overflow-x-auto">
+                  <table className="w-full table-fixed sm:table-auto text-left border-collapse">
                     <tbody>
                       {specRows.map((row, idx) => (
                         <tr
@@ -406,11 +406,11 @@ export default function ProductDetailContent({
                         >
                           <th
                             scope="row"
-                            className="w-2/5 sm:w-[38%] px-4 py-3 text-[11px] font-extrabold uppercase tracking-wider text-[#0B153B] border-r border-[#E2E8F0] align-top"
+                            className="w-[42%] sm:w-[38%] px-3 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#0B153B] border-r border-[#E2E8F0] align-top break-words"
                           >
                             {row.label}
                           </th>
-                          <td className="px-4 py-3 text-xs sm:text-sm text-[#334155]">
+                          <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-[#334155] [overflow-wrap:anywhere] break-words">
                             {row.label === 'Manufacturer / OEM' && brandName ? (
                               <Link href={`/brand/${encodeURIComponent(brandName)}`} className="text-[#008C95] hover:underline font-semibold">
                                 {row.value}
@@ -435,24 +435,24 @@ export default function ProductDetailContent({
 
         {/* Product Overview & Procurement Notes Section (Rich SEO Content Below Fold) */}
         <section className="mt-10 pt-8 border-t border-[#E2E8F0]">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="p-5 sm:p-6 bg-white border border-[#CBD5E1]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="min-w-0 p-4 sm:p-6 bg-white border border-[#CBD5E1]">
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
                 Equipment Overview &amp; Industrial Applications
               </h2>
-              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed mb-2.5">
+              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed mb-2.5 break-words">
                 {productOverview.summary}
               </p>
-              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
+              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed break-words">
                 {productOverview.applicationNotes}
               </p>
             </div>
 
-            <div className="p-5 sm:p-6 bg-white border border-[#CBD5E1]">
+            <div className="min-w-0 p-4 sm:p-6 bg-white border border-[#CBD5E1]">
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
                 Condition Grading &amp; Worldwide Dispatch
               </h2>
-              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
+              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed break-words">
                 {productOverview.conditionVerification}
               </p>
 
@@ -467,22 +467,22 @@ export default function ProductDetailContent({
         {imageSeoEntries.length > 0 && (
           <section aria-labelledby="unit-photos-heading" className="mt-10 pt-8 border-t border-[#E2E8F0]">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
-              <div>
+              <div className="min-w-0">
                 <h2 id="unit-photos-heading" className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
                   Physical Unit &amp; Label Gallery ({imageSeoEntries.length} Photos)
                 </h2>
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-slate-600 mt-1 break-words">
                   Inspect every uploaded photograph of {product.title}{primaryPartNumber ? ` (${primaryPartNumber})` : ''}. Click any photo to zoom.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {imageSeoEntries.map((imgEntry, idx) => (
                 <figure
                   key={imgEntry.url}
                   onClick={() => setLightboxImage(imgEntry.url)}
-                  className="group bg-white border border-[#CBD5E1] hover:border-[#008C95] overflow-hidden cursor-pointer transition-colors"
+                  className="min-w-0 group bg-white border border-[#CBD5E1] hover:border-[#008C95] overflow-hidden cursor-pointer transition-colors"
                 >
                   <div className="relative aspect-[4/3] w-full bg-[#F8FAFC] overflow-hidden">
                     <Image
@@ -510,18 +510,18 @@ export default function ProductDetailContent({
             <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
               Procurement &amp; Technical FAQs
             </h2>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {faqs.map((faq, idx) => (
                 <details
                   key={idx}
                   open={idx === 0}
-                  className="group p-4 sm:p-5 bg-white rounded-2xl border border-[#E2E8F0]"
+                  className="min-w-0 group p-4 sm:p-5 bg-white rounded-2xl border border-[#E2E8F0]"
                 >
                   <summary className="flex items-center justify-between gap-3 cursor-pointer list-none font-bold text-xs sm:text-sm text-[#0B153B]">
-                    <span>{faq.question}</span>
+                    <span className="min-w-0 break-words">{faq.question}</span>
                     <ChevronDown className="w-4 h-4 text-[#008C95] shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
-                  <p className="mt-2.5 text-xs text-foreground/80 leading-relaxed">
+                  <p className="mt-2.5 text-xs text-foreground/80 leading-relaxed break-words">
                     {faq.answer}
                   </p>
                 </details>
@@ -536,15 +536,15 @@ export default function ProductDetailContent({
             <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
               Verified Operational Feedback
             </h2>
-            <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {product.reviews.map((rev: any, i: number) => (
-                <div key={i} className="p-4 sm:p-5 bg-white rounded-2xl border border-[#E2E8F0]">
+                <div key={i} className="min-w-0 p-4 sm:p-5 bg-white rounded-2xl border border-[#E2E8F0]">
                   <div className="flex text-[#008C95] mb-2">
                     {[...Array(rev.rating || 5)].map((_, s) => (
                       <span key={s}>★</span>
                     ))}
                   </div>
-                  <p className="text-xs text-foreground/80 leading-relaxed mb-2.5">&ldquo;{rev.comment}&rdquo;</p>
+                  <p className="text-xs text-foreground/80 leading-relaxed mb-2.5 break-words">&ldquo;{rev.comment}&rdquo;</p>
                   <p className="text-[11px] font-bold text-[#0B153B] uppercase tracking-wider">
                     {rev.userName || "Verified Client"} &bull; {rev.date ? new Date(rev.date).toLocaleDateString() : ""}
                   </p>
@@ -557,7 +557,7 @@ export default function ProductDetailContent({
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
               <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
                 Related Equipment &amp; Spares
               </h2>
@@ -597,13 +597,13 @@ export default function ProductDetailContent({
           onClick={() => setLightboxImage(null)}
         >
           <button 
-            className="absolute top-6 right-6 text-white hover:text-accent transition-colors z-50"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white hover:text-accent transition-colors z-50"
             onClick={() => setLightboxImage(null)}
             aria-label="Close image lightbox"
           >
             <X className="w-8 h-8" />
           </button>
-          <div className="relative max-w-4xl max-h-[85vh] w-full h-full" onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-w-4xl max-h-[85dvh] w-full h-full" onClick={(e) => e.stopPropagation()}>
             <ProductImage
               src={lightboxImage}
               alt={imageAltBase}

@@ -14,18 +14,26 @@ export function Header() {
   const router = useRouter()
   const { openQuickEnquiry } = useQuickEnquiry()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const [mobileOpenSector, setMobileOpenSector] = useState<string | null>(null)
+
+  useEffect(() => {
+    setIsMenuOpen(false)
+    setIsMobileSearchOpen(false)
+    setActiveDropdown(null)
+    setMobileOpenSector(null)
+  }, [pathname])
 
   // Scroll locking for mobile menu
   useEffect(() => {
     if (isMenuOpen) {
       document.body.style.overflow = 'hidden'
     } else {
-      document.body.style.overflow = 'unset'
+      document.body.style.overflow = ''
     }
     return () => {
-      document.body.style.overflow = 'unset'
+      document.body.style.overflow = ''
     }
   }, [isMenuOpen])
 
@@ -34,6 +42,7 @@ export function Header() {
     const formData = new FormData(e.currentTarget)
     const query = String(formData.get('q') || '').trim()
     setIsMenuOpen(false)
+    setIsMobileSearchOpen(false)
     if (query) {
       router.push(`/products?q=${encodeURIComponent(query)}`)
     } else {
@@ -221,21 +230,21 @@ export function Header() {
     <header className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-[#CBD5E1] shadow-xs">
       
       {/* Top Announcement & Direct Commercial Contact Bar */}
-      <div className="bg-[#061D45] text-white text-[11px] sm:text-xs border-b border-white/10 py-1.5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div className="bg-[#061D45] text-white text-[10px] sm:text-xs border-b border-white/10 py-1.5 px-3.5 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           
           {/* Left Contact Details: Email & GST */}
-          <div className="flex items-center gap-3 sm:gap-5 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 sm:gap-x-5 min-w-0 py-0.5">
             <a 
               href="mailto:sales@tawwakalautomation.com" 
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#0095A8] transition-colors font-semibold shrink-0"
+              className="inline-flex items-center gap-1 text-white/90 hover:text-[#0095A8] transition-colors font-semibold min-w-0 truncate max-w-full"
             >
-              <Mail className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
-              <span>sales@tawwakalautomation.com</span>
+              <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0095A8] shrink-0" />
+              <span className="truncate">sales@tawwakalautomation.com</span>
             </a>
 
-            <span className="inline-flex items-center gap-1.5 text-white/90 font-semibold shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
+            <span className="inline-flex items-center gap-1 text-white/90 font-semibold shrink-0">
+              <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0095A8] shrink-0" />
               <span>GST: 24BRHPS1707F1ZY</span>
             </span>
           </div>
@@ -250,11 +259,11 @@ export function Header() {
       </div>
 
       {/* Top Main Bar: Logo, Central Search Box, and Request for Quotes CTA */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-        <div className="flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2 sm:py-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center shrink-0" aria-label="Tawwakal Automation Home">
+          <Link href="/" className="flex items-center shrink-0 min-w-0" aria-label="Tawwakal Automation Home">
             <Logo variant="dark" size="md" />
           </Link>
 
@@ -279,21 +288,39 @@ export function Header() {
           </form>
 
           {/* Right Action Group */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Quick Enquiry Pill Button */}
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            {/* Quick Enquiry Pill Button (compact on mobile, full on sm+) */}
             <button
               type="button"
               onClick={() => openQuickEnquiry()}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#0B153B] hover:bg-[#008C95] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#0B153B] hover:bg-[#008C95] text-white px-2.5 py-1.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-xs cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#008C95]" />
-              <span>Quick Enquiry</span>
+              <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#008C95] shrink-0" />
+              <span className="hidden sm:inline">Quick Enquiry</span>
+              <span className="sm:hidden">Enquiry</span>
+            </button>
+
+            {/* Mobile search trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false)
+                setIsMobileSearchOpen((prev) => !prev)
+              }}
+              className="md:hidden w-9 h-9 rounded-full border border-black/[0.08] bg-[#F4F7FA] flex items-center justify-center text-primary shrink-0"
+              aria-label={isMobileSearchOpen ? "Close search" : "Search products"}
+            >
+              {isMobileSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
             </button>
 
             {/* Mobile menu trigger */}
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden w-10 h-10 rounded-full border border-black/[0.08] bg-[#F4F7FA] flex items-center justify-center text-primary"
+              type="button"
+              onClick={() => {
+                setIsMobileSearchOpen(false)
+                setIsMenuOpen((prev) => !prev)
+              }}
+              className="md:hidden w-9 h-9 rounded-full border border-black/[0.08] bg-[#F4F7FA] flex items-center justify-center text-primary shrink-0"
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             >
               {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -301,6 +328,26 @@ export function Header() {
           </div>
 
         </div>
+
+        {/* Collapsible Mobile Search Bar */}
+        {isMobileSearchOpen && !isMenuOpen && (
+          <form onSubmit={handleSearch} className="md:hidden mt-2.5 relative">
+            <input
+              type="text"
+              name="q"
+              autoFocus
+              placeholder="Search by Part Number / Model / Brand..."
+              className="w-full bg-[#F4F7FA] border border-[#DDE4EC] focus:border-[#008C95] focus:bg-white text-xs text-[#0B153B] placeholder:text-muted-foreground rounded-full py-2.5 pl-4 pr-11 outline-hidden"
+            />
+            <button
+              type="submit"
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#008C95] text-white flex items-center justify-center"
+              aria-label="Submit search"
+            >
+              <Search className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Sub-Navigation Links Row (Exact layout from reference screenshot) */}
@@ -428,9 +475,9 @@ export function Header() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-b border-black/[0.08] px-5 py-6 shadow-xl max-h-[85vh] overflow-y-auto"
+            className="md:hidden bg-white border-b border-black/[0.08] shadow-xl overflow-hidden"
           >
-            <div className="space-y-4">
+            <div className="max-h-[calc(100dvh-96px)] overflow-y-auto px-4 py-5 space-y-4">
               <form onSubmit={handleSearch} className="relative mb-4">
                 <input
                   type="text"

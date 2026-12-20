@@ -84,6 +84,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
   themeColor: '#0B153B',
 }
 
@@ -123,7 +125,7 @@ export default function RootLayout({
         <StructuredData />
         <QuickEnquiryProvider>
           <Header />
-          <div className="flex flex-col min-h-screen">
+          <div className="flex flex-col min-h-screen min-w-0">
             {children}
           </div>
           <Footer />

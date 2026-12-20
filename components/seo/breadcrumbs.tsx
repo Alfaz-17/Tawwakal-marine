@@ -29,7 +29,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   };
 
   return (
-    <nav aria-label="Breadcrumb" className="w-full mb-3 sm:mb-6 overflow-hidden">
+    <nav aria-label="Breadcrumb" className="w-full min-w-0 mb-3 sm:mb-6 overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}

@@ -12,9 +12,9 @@ export function Logo({ className = "", variant = 'dark', size = 'md', priority =
   const isWhite = variant === 'white'
 
   const sizeHeights = {
-    sm: 'h-8 sm:h-9',
-    md: 'h-9 sm:h-11',
-    lg: 'h-12 sm:h-14',
+    sm: 'h-7 sm:h-9 max-w-[140px] sm:max-w-none',
+    md: 'h-8 sm:h-11 max-w-[155px] sm:max-w-none',
+    lg: 'h-11 sm:h-14 max-w-[190px] sm:max-w-none',
   }[size]
 
   return (
