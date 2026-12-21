@@ -127,7 +127,7 @@ export default async function ProductDetailPage({ params }: Props) {
     notFound()
   }
 
-  if (product.slug && slug === String(product._id) && slug !== product.slug) {
+  if (product.slug && slug !== product.slug) {
     permanentRedirect(`/product/${product.slug}`)
   }
 

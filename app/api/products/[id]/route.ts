@@ -35,7 +35,11 @@ export async function GET(
     if (isValidObjectId(id)) {
       product = await Product.findById(id).select('-price').populate('category').populate('brand').lean();
     } else {
-      product = await Product.findOne({ slug: id }).select('-price').populate('category').populate('brand').lean();
+      product = await Product.findOne({ $or: [{ slug: id }, { previousSlugs: id }] })
+        .select('-price')
+        .populate('category')
+        .populate('brand')
+        .lean();
     }
 
     if (!product) {
@@ -144,12 +148,25 @@ export async function PUT(
       body.verifiedAt = new Date();
     }
 
-    let updatedProduct;
-    if (isValidObjectId(id)) {
-      updatedProduct = await Product.findByIdAndUpdate(id, body, { new: true, runValidators: true });
-    } else {
-      updatedProduct = await Product.findOneAndUpdate({ slug: id }, body, { new: true, runValidators: true });
+    const existingProduct = await (isValidObjectId(id)
+      ? Product.findById(id).select('slug previousSlugs').lean()
+      : Product.findOne({ $or: [{ slug: id }, { previousSlugs: id }] }).select('slug previousSlugs').lean()) as any;
+
+    if (!existingProduct) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
+
+    if (body.slug && existingProduct.slug && body.slug !== existingProduct.slug) {
+      const prevList: string[] = Array.isArray(existingProduct.previousSlugs) ? existingProduct.previousSlugs : [];
+      body.previousSlugs = Array.from(
+        new Set([...prevList, existingProduct.slug, existingProduct.slug.toLowerCase()])
+      ).filter((s) => Boolean(s) && s !== body.slug);
+    }
+
+    const updatedProduct = await Product.findByIdAndUpdate(existingProduct._id, body, {
+      new: true,
+      runValidators: true,
+    });
 
     if (!updatedProduct) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
@@ -166,6 +183,9 @@ export async function PUT(
     revalidatePath('/brands');
     revalidatePath('/sitemap.xml');
     revalidatePath('/image-sitemap.xml');
+    if (existingProduct.slug && existingProduct.slug !== updatedProduct.slug) {
+      revalidatePath(`/product/${existingProduct.slug}`);
+    }
     revalidatePath(`/product/${updatedProduct.slug || id}`);
 
     return NextResponse.json(updatedProduct);

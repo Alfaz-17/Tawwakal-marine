@@ -5,6 +5,8 @@ import {
   PUBLISHED_PRODUCT_FILTER,
   PRODUCT_WITH_IMAGE_FILTER,
   STOREFRONT_PRODUCT_FILTER,
+  buildFlexiblePartSearchPattern,
+  extractPartCandidatesFromSlug,
   hasRealProductImage,
   isProductPublished,
   resolveProductWarranty,
@@ -28,11 +30,73 @@ export async function getProductBySlug(slug: string) {
         ? { $or: [{ slug }, { _id: slug }] }
         : { slug }
 
-      const product = await Product.findOne(query)
+      let product = await Product.findOne(query)
         .select('-price')
         .populate('category', 'name slug division _id')
         .populate('brand', 'name logo _id')
         .lean()
+
+      if (!product && !isObjectId) {
+        const cleanSlug = slug.trim()
+        const prevTokens = Array.from(new Set([cleanSlug, cleanSlug.toLowerCase()])).filter(Boolean)
+        product = await Product.findOne({
+          $and: [
+            PUBLISHED_PRODUCT_FILTER,
+            PRODUCT_WITH_IMAGE_FILTER,
+            { previousSlugs: { $in: prevTokens } },
+          ],
+        })
+          .select('-price')
+          .populate('category', 'name slug division _id')
+          .populate('brand', 'name logo _id')
+          .lean()
+      }
+
+      if (!product && !isObjectId) {
+        const partCandidates = extractPartCandidatesFromSlug(slug)
+        for (const candidate of partCandidates) {
+          const flex = buildFlexiblePartSearchPattern(candidate)
+          const rx = flex ? new RegExp(`^${flex}$`, 'i') : new RegExp(`^${escapeRegex(candidate)}$`, 'i')
+          const matches = await Product.find({
+            $and: [
+              PUBLISHED_PRODUCT_FILTER,
+              PRODUCT_WITH_IMAGE_FILTER,
+              { $or: [{ partNumber: rx }, { modelNumber: rx }] },
+            ],
+          })
+            .select('-price')
+            .populate('category', 'name slug division _id')
+            .populate('brand', 'name logo _id')
+            .limit(2)
+            .lean()
+          if (matches.length === 1) {
+            product = matches[0]
+            break
+          }
+        }
+      }
+
+      if (!product && !isObjectId) {
+        const compactSlug = slug.toLowerCase().replace(/[^a-z0-9]/g, '')
+        if (compactSlug.length >= 8) {
+          const compactPattern = compactSlug.split('').map(escapeRegex).join('-*')
+          const matches = await Product.find({
+            $and: [
+              PUBLISHED_PRODUCT_FILTER,
+              PRODUCT_WITH_IMAGE_FILTER,
+              { slug: new RegExp(`^${compactPattern}$`, 'i') },
+            ],
+          })
+            .select('-price')
+            .populate('category', 'name slug division _id')
+            .populate('brand', 'name logo _id')
+            .limit(2)
+            .lean()
+          if (matches.length === 1) {
+            product = matches[0]
+          }
+        }
+      }
 
       if (!product || !isProductPublished(product) || !hasRealProductImage(product)) return null
       const serialized = serialize(product) as any

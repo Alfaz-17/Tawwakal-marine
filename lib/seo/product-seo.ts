@@ -176,6 +176,67 @@ export interface ProductSeoReadiness {
   schemaType: string;
 }
 
+export const LEGACY_SLUG_PART_HINTS: Record<string, string> = {
+  lenzee82ev75_14c040: 'E82EV751_4C040',
+  messungms60tpe: 'MS-60T-PE',
+  'messung-ms100tpe-smart-touch-hmi': 'MS-100T-PE',
+  schneiderlogiccontroller: 'TM251MESE',
+  siemenssimaticdp: '6ES7 972-0AA01-0XA0',
+  schneidermotorcontroller: 'LTMR08PFM',
+  'schneider-ltmr08pfm-tesys-t-motor-controller': 'LTMR08PFM',
+  allenbradleysoftstarter: '150-C3NBD',
+};
+
+export function normalizeProductSlug(value?: unknown): string {
+  return String(value || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function isProductSlugCanonical(product: any): boolean {
+  const slug = String(product?.slug || '').trim();
+  if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return false;
+  const pnToken = normalizeProductSlug(product?.partNumber);
+  if (pnToken && !slug.includes(pnToken)) return false;
+  const title = String(product?.title || '').trim();
+  if (/\s/.test(title) && !slug.includes('-')) return false;
+  return true;
+}
+
+export function buildCanonicalProductSlug(product: any): string {
+  const brand = String(product?.brandName || product?.brand?.name || '').trim();
+  const partNumber = String(product?.partNumber || '').trim();
+  const title = String(product?.title || '').trim();
+  const parts: string[] = [];
+  if (brand && !title.toLowerCase().includes(brand.toLowerCase())) {
+    parts.push(brand);
+  }
+  if (partNumber && !title.toLowerCase().includes(partNumber.toLowerCase())) {
+    parts.push(partNumber);
+  }
+  if (title) {
+    parts.push(title);
+  }
+  return normalizeProductSlug(parts.join(' '));
+}
+
+export function extractPartCandidatesFromSlug(slug: string): string[] {
+  const lower = String(slug || '').toLowerCase().trim();
+  if (!lower) return [];
+  const candidates: string[] = [];
+  const hinted = LEGACY_SLUG_PART_HINTS[lower];
+  if (hinted) candidates.push(hinted);
+
+  for (const token of lower.split(/[^a-z0-9]+/).filter(Boolean)) {
+    if (token.length >= 4 && /[a-z]/.test(token) && /\d/.test(token)) {
+      candidates.push(token);
+    }
+  }
+  return Array.from(new Set(candidates));
+}
+
 /**
  * Unified 6-point SEO readiness audit shared across Product List, SEO Center, and Product Editors.
  */
@@ -188,8 +249,7 @@ export function evaluateProductSeoReadiness(product: any): ProductSeoReadiness {
     String(product?.modelNumber || '').trim() ||
     String(product?.sku || '').trim()
   );
-  const slug = String(product?.slug || '').trim();
-  const hasCleanSlug = Boolean(slug) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  const hasCleanSlug = isProductSlugCanonical(product);
   const hasFocusKeyword = Boolean(String(product?.focusKeyword || '').trim());
   const approvedMeta = Boolean(
     product?.seoApproved === true &&
@@ -222,7 +282,7 @@ export function evaluateProductSeoReadiness(product: any): ProductSeoReadiness {
       id: 'slug',
       label: 'Clean URL slug',
       pass: hasCleanSlug,
-      hint: 'Use a lowercase hyphenated slug (a-z, 0-9, hyphens only).',
+      hint: 'Use a lowercase hyphenated slug (a-z, 0-9, hyphens only) that includes the part number.',
     },
     {
       id: 'focusKeyword',

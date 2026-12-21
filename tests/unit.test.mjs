@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { getCache, setCache, invalidateCache } from '../lib/cache.ts';
 import {
+  buildCanonicalProductSlug,
   buildProductFaqs,
   buildProductImageSeoEntries,
   buildProductMetaDescription,
@@ -13,9 +14,11 @@ import {
   buildProductOverview,
   DEFAULT_PRODUCT_WARRANTY,
   evaluateProductSeoReadiness,
+  extractPartCandidatesFromSlug,
   formatProductCondition,
   hasRealProductImage,
   isProductIndexable,
+  isProductSlugCanonical,
   resolveProductWarranty,
   STOREFRONT_PRODUCT_FILTER,
 } from '../lib/seo/product-seo.ts';
@@ -140,6 +143,29 @@ test('Product SEO readiness & payload normalization stay consistent across Produ
   assert.equal(normalized.valid, true);
   assert.equal(normalized.data.slug, 'siemens-6es7315-2eh14-0ab0-plc');
   assert.deepEqual(normalized.data.alternatePartNumbers, ['6ES73152EH140AB0']);
+
+  // Legacy hyphenless / missing-part slugs are flagged and resolved to canonical part numbers
+  const legacyProduct = {
+    title: 'Motor Controller',
+    brandName: 'Schneider Electric',
+    partNumber: 'LTMR08PFM',
+    slug: 'schneidermotorcontroller',
+    status: 'published',
+    image: 'https://res.cloudinary.com/demo/image/upload/v1/mc.jpg',
+    focusKeyword: 'Schneider Electric LTMR08PFM Motor Controller',
+    metaTitle: 'Schneider Electric LTMR08PFM Motor Controller',
+    metaDescription: 'Schneider Electric LTMR08PFM motor controller available for quotation from Tawwakal Marine & Automation.',
+    seoApproved: true,
+  };
+  assert.equal(isProductSlugCanonical(legacyProduct), false);
+  assert.ok(evaluateProductSeoReadiness(legacyProduct).missingLabels.includes('Clean URL slug'));
+  assert.equal(buildCanonicalProductSlug(legacyProduct), 'schneider-electric-ltmr08pfm-motor-controller');
+  assert.equal(
+    isProductSlugCanonical({ ...legacyProduct, slug: 'schneider-electric-ltmr08pfm-motor-controller' }),
+    true
+  );
+  assert.ok(extractPartCandidatesFromSlug('schneidermotorcontroller').includes('LTMR08PFM'));
+  assert.ok(extractPartCandidatesFromSlug('schneider-ltmr08pfm-tesys-t-motor-controller').includes('ltmr08pfm'));
 });
 
 test('SEO repair helpers enforce 130-160 meta description, lowercase hyphen slug with part number, and prompt rules', () => {

@@ -42,6 +42,7 @@ export const Category: Model<any> = (models?.Category as Model<any>) || model<an
 const ProductSchema = new Schema<any>({
   title: { type: String, required: true },
   slug: { type: String, unique: true, sparse: true },
+  previousSlugs: [{ type: String, index: true }],
   partNumber: { type: String, trim: true, index: true }, // Exact manufacturer part code (e.g. 6ES7315-2EH14-0AB0)
   modelNumber: { type: String, trim: true },             // Model designation (e.g. S7-300 CPU 315)
   metaTitle: { type: String },
@@ -146,11 +147,15 @@ ProductSchema.index({ createdAt: -1 });
 
 const preSaveProduct = function(this: any) {
   if (!this.slug && this.title) {
-    this.slug = this.title
+    const slugSeed =
+      this.partNumber && !String(this.title).toLowerCase().includes(String(this.partNumber).toLowerCase())
+        ? `${this.brandName || ''} ${this.partNumber} ${this.title}`
+        : `${this.brandName || ''} ${this.title}`;
+    this.slug = slugSeed
       .toLowerCase()
       .trim()
-      .replace(/[^\w ]+/g, '')
-      .replace(/ +/g, '-');
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
   if (this.condition === 'new-unused') {
     if (this.testingStatus === '100% Bench & I/O Tested') this.testingStatus = '';

@@ -1,16 +1,22 @@
 import { NextResponse } from 'next/server'
 import connectDB from '@/lib/db'
 import { Product } from '@/lib/models'
-import { STOREFRONT_PRODUCT_FILTER, buildProductImageSeoEntries, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
+import {
+  STOREFRONT_PRODUCT_FILTER,
+  buildProductImageSeoEntries,
+  getProductCanonicalUrl,
+  hasRealProductImage,
+  isProductIndexable,
+} from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
 
-export async function GET() {
-  const baseUrl = 'https://tawwakalautomation.com'
+export const dynamic = 'force-dynamic'
 
+export async function GET() {
   try {
     await connectDB()
     const products = await Product.find(STOREFRONT_PRODUCT_FILTER)
-      .select('slug _id title partNumber modelNumber sku description specifications condition keywords image images brand brandName category status')
+      .select('slug _id title partNumber modelNumber sku description specifications condition keywords image images brand brandName category status noindex canonicalOverride seoApproved imageAlts')
       .populate('category', 'name')
       .populate('brand', 'name')
       .lean()
@@ -23,7 +29,7 @@ export async function GET() {
     for (const product of products) {
       if (!isProductIndexable(product) || !hasRealProductImage(product)) continue
       const slug = (product as any).slug || (product as any)._id.toString()
-      const productUrl = `${baseUrl}/product/${slug}`
+      const productUrl = getProductCanonicalUrl(product as any, slug)
 
       const imageEntries = buildProductImageSeoEntries(
         product as any,
@@ -54,7 +60,7 @@ export async function GET() {
     return new NextResponse(xml, {
       headers: {
         'Content-Type': 'application/xml',
-        'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
       },
     })
   } catch (error) {

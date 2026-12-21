@@ -65,7 +65,31 @@ export default function AdminSeoCenterPage() {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [quickForm, setQuickForm] = useState<any | null>(null);
   const [saving, setSaving] = useState(false);
+  const [migratingSlugs, setMigratingSlugs] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleMigrateSlugs = async () => {
+    setMigratingSlugs(true);
+    setSaveMessage(null);
+    try {
+      const res = await api.get('/migrate-slugs', { bypassCache: true });
+      await mutate();
+      const count = res?.data?.productCount ?? 0;
+      setSaveMessage({
+        type: 'success',
+        text: count > 0
+          ? `Fixed ${count} product slug(s) and preserved old URLs for 308 permanent redirects.`
+          : 'All product slugs already follow the clean hyphenated + part-number format.',
+      });
+    } catch (err: any) {
+      setSaveMessage({
+        type: 'error',
+        text: err?.response?.data?.error || err?.message || 'Could not migrate legacy slugs.',
+      });
+    } finally {
+      setMigratingSlugs(false);
+    }
+  };
 
   const audited = useMemo(
     () => products.map((product: any) => ({ product, report: evaluateProductSeoReadiness(product) })),
@@ -193,6 +217,14 @@ export default function AdminSeoCenterPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={migratingSlugs}
+            onClick={handleMigrateSlugs}
+            className="inline-flex items-center gap-2 border border-[#008C95] bg-white px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#008C95] hover:bg-[#008C95] hover:text-white disabled:opacity-50"
+          >
+            {migratingSlugs ? 'Fixing Slugs…' : 'Fix Legacy Slugs'}
+          </button>
           <button
             type="button"
             onClick={handleExportCsv}

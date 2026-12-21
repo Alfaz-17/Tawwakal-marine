@@ -5,7 +5,7 @@ import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import { parseMasterCatalogueCsv, CatalogueRowInput } from '@/lib/catalog/csv';
-import { DEFAULT_PRODUCT_WARRANTY } from '@/lib/seo/product-seo';
+import { DEFAULT_PRODUCT_WARRANTY, normalizeProductSlug } from '@/lib/seo/product-seo';
 import {
   isDisallowedOtherLabel,
   NON_AUTOMATION_CATEGORY_SLUGS,
@@ -15,11 +15,7 @@ import {
 } from '@/lib/catalog/taxonomy';
 
 function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w ]+/g, '')
-    .replace(/ +/g, '-');
+  return normalizeProductSlug(value);
 }
 
 function escapeRegex(str: string): string {
@@ -271,6 +267,12 @@ export async function POST(req: Request) {
               .lean();
             if (!slugTaken) {
               payload.slug = requestedSlug;
+              if (existing.slug && existing.slug !== requestedSlug) {
+                const prevList: string[] = Array.isArray(existing.previousSlugs) ? existing.previousSlugs : [];
+                payload.previousSlugs = Array.from(
+                  new Set([...prevList, existing.slug, String(existing.slug).toLowerCase()])
+                ).filter((s) => Boolean(s) && s !== requestedSlug);
+              }
             }
           }
           await Product.updateOne({ _id: existing._id }, { $set: payload });
