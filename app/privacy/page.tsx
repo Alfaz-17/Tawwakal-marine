@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import Breadcrumbs from '@/components/seo/breadcrumbs'
+import { SITE_CONTENT_UPDATED_ISO, SITE_CONTENT_UPDATED_LABEL } from '@/lib/seo/product-seo'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -26,7 +27,7 @@ export default function PrivacyPage() {
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 mb-8 border-b border-slate-100 pb-4">
-            Last Updated: November 2026 · Tawwakal Automation (Bhavnagar / Alang, Gujarat, India)
+            Last Updated: <time dateTime={SITE_CONTENT_UPDATED_ISO}>{SITE_CONTENT_UPDATED_LABEL}</time> · Tawwakal Automation (Bhavnagar / Alang, Gujarat, India)
           </p>
 
           <div className="space-y-8 text-xs sm:text-sm text-slate-700 leading-relaxed">

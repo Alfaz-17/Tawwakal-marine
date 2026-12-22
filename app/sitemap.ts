@@ -1,14 +1,14 @@
 import { MetadataRoute } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
-import { STOREFRONT_PRODUCT_FILTER, getProductCanonicalUrl, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
+import { SITE_CONTENT_UPDATED_ISO, STOREFRONT_PRODUCT_FILTER, getProductCanonicalUrl, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
 
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://tawwakalautomation.com'
-  const staticLastModified = new Date('2026-12-09T00:00:00.000Z')
+  const staticLastModified = new Date(`${SITE_CONTENT_UPDATED_ISO}T00:00:00.000Z`)
   
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: staticLastModified, changeFrequency: 'daily', priority: 1.0 },

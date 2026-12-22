@@ -18,6 +18,7 @@ import {
   buildProductOverview,
   formatProductAvailability,
   formatProductCondition,
+  formatSeoDisplayDate,
   resolveProductWarranty,
 } from "@/lib/seo/product-seo"
 
@@ -469,8 +470,27 @@ export default function ProductDetailContent({
                 {productOverview.conditionVerification}
               </p>
 
-              <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] text-xs text-slate-700 leading-relaxed">
-                Every product quotation includes the current price and confirms the {warrantyChip}, testing video availability, easy return terms, and free shipping.
+              <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] text-xs text-slate-700 leading-relaxed space-y-1.5">
+                <p>
+                  Every product quotation includes the current price and confirms the {warrantyChip}, testing video availability, easy return terms, and free shipping.
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Listing Last Updated:{" "}
+                  <time
+                    dateTime={
+                      formatSeoDisplayDate(
+                        product.updatedAt || product.seoLastUpdated || product.seoGeneratedAt || product.createdAt
+                      ).iso
+                    }
+                    className="font-semibold text-slate-700"
+                  >
+                    {
+                      formatSeoDisplayDate(
+                        product.updatedAt || product.seoLastUpdated || product.seoGeneratedAt || product.createdAt
+                      ).label
+                    }
+                  </time>
+                </p>
               </div>
             </div>
           </div>

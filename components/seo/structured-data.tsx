@@ -1,4 +1,5 @@
 import React from 'react';
+import { SITE_CONTENT_UPDATED_ISO } from '@/lib/seo/product-seo';
 
 export default function StructuredData() {
   const organizationData = {
@@ -120,6 +121,7 @@ export default function StructuredData() {
     "name": "Tawwakal Marine & Automation",
     "alternateName": "Tawwakal Marine",
     "url": "https://tawwakalautomation.com",
+    "dateModified": SITE_CONTENT_UPDATED_ISO,
     "description": "B2B supplier of marine equipment, ship spare parts, industrial automation products, and electrical and mechanical components.",
     "publisher": {
       "@type": "Organization",

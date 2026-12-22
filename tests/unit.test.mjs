@@ -16,10 +16,13 @@ import {
   evaluateProductSeoReadiness,
   extractPartCandidatesFromSlug,
   formatProductCondition,
+  formatSeoDisplayDate,
   hasRealProductImage,
   isProductIndexable,
   isProductSlugCanonical,
   resolveProductWarranty,
+  SITE_CONTENT_UPDATED_ISO,
+  SITE_CONTENT_UPDATED_LABEL,
   STOREFRONT_PRODUCT_FILTER,
 } from '../lib/seo/product-seo.ts';
 import {
@@ -961,6 +964,33 @@ test('Welcome Popup: triggers only after visitor exploration, exposes 4 purposes
   assert.equal(searchHint?.productTitle, '6ES7315-2EH14-0AB0');
   assert.equal(searchHint?.partNumber, '6ES7315-2EH14-0AB0');
   assert.equal(formatAutoFilledProductLabel(searchHint), '6ES7315-2EH14-0AB0');
+});
+
+test('Site Freshness: formats global constant and per-product update dates cleanly for footer and JSON-LD', () => {
+  assert.match(SITE_CONTENT_UPDATED_ISO, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(SITE_CONTENT_UPDATED_LABEL.length > 0);
+  assert.deepEqual(formatSeoDisplayDate(undefined), {
+    iso: SITE_CONTENT_UPDATED_ISO,
+    label: SITE_CONTENT_UPDATED_LABEL,
+  });
+  assert.deepEqual(formatSeoDisplayDate('2026-12-15T10:30:00.000Z'), {
+    iso: '2026-12-15',
+    label: 'December 15, 2026',
+  });
+
+  const schemaWithDates = buildProductStructuredDataPayload(
+    {
+      title: 'Schneider LTMR08PFM Motor Controller',
+      partNumber: 'LTMR08PFM',
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-12-20T00:00:00.000Z',
+    },
+    'schneider-electric-ltmr08pfm-motor-controller',
+    []
+  );
+  assert.equal(schemaWithDates.primarySchema['@type'], 'WebPage');
+  assert.equal(schemaWithDates.primarySchema.datePublished, '2026-11-01');
+  assert.equal(schemaWithDates.primarySchema.dateModified, '2026-12-20');
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

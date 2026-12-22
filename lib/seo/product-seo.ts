@@ -1,5 +1,25 @@
 export const SITE_URL = 'https://tawwakalautomation.com';
 
+export const SITE_CONTENT_UPDATED_ISO = '2026-12-22';
+export const SITE_CONTENT_UPDATED_LABEL = 'December 22, 2026';
+
+export function formatSeoDisplayDate(rawDate?: unknown): { iso: string; label: string } {
+  if (rawDate) {
+    const parsed = new Date(rawDate as any);
+    if (!Number.isNaN(parsed.getTime())) {
+      const iso = parsed.toISOString().split('T')[0];
+      const label = parsed.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      });
+      return { iso, label };
+    }
+  }
+  return { iso: SITE_CONTENT_UPDATED_ISO, label: SITE_CONTENT_UPDATED_LABEL };
+}
+
 export const DEFAULT_PRODUCT_WARRANTY = '29 days';
 
 export function resolveProductWarranty(warranty?: unknown): string {
@@ -861,6 +881,10 @@ export function buildProductStructuredDataPayload(
   // as "1 invalid item detected". For quote-only B2B products without prices or reviews,
   // emit valid WebPage markup alongside BreadcrumbList and FAQPage instead of invalid Product markup.
   if (!hasRichResultData) {
+    const dateModified = formatSeoDisplayDate(
+      product?.updatedAt || product?.seoLastUpdated || product?.seoGeneratedAt || product?.createdAt
+    ).iso;
+    const datePublished = toSafeIsoDate(product?.createdAt);
     const webPageSchema: Record<string, any> = {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -869,6 +893,8 @@ export function buildProductStructuredDataPayload(
       url: canonicalUrl,
       description: resolvedDescription,
       inLanguage: 'en',
+      dateModified,
+      ...(datePublished ? { datePublished } : {}),
       ...(imageObjectNodes.length > 0
         ? {
             primaryImageOfPage: imageObjectNodes[0],

@@ -7,6 +7,7 @@ import { Logo } from "@/components/common/logo"
 import { useEffect, useState } from "react"
 import api from "@/lib/api"
 import TawakkalBackground from "@/components/TawakkalBackground"
+import { SITE_CONTENT_UPDATED_ISO, SITE_CONTENT_UPDATED_LABEL } from "@/lib/seo/product-seo"
 
 const DEFAULT_FOOTER_CATEGORIES = [
   { name: "PLC Systems & Modules", slug: "plc-systems" },
@@ -181,9 +182,16 @@ export function Footer() {
         </div>
 
         {/* Clean Bottom Bar */}
-        <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50 text-center sm:text-left">
-          <div>
-            &copy; {new Date().getFullYear()} Tawwakal Marine &amp; Automation. All rights reserved.
+        <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/60 text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1">
+            <span>&copy; {new Date().getFullYear()} Tawwakal Marine &amp; Automation. All rights reserved.</span>
+            <span className="hidden sm:inline text-white/25">&bull;</span>
+            <span className="text-white/75">
+              Catalog &amp; Info Updated:{" "}
+              <time dateTime={SITE_CONTENT_UPDATED_ISO} className="font-semibold text-white/90">
+                {SITE_CONTENT_UPDATED_LABEL}
+              </time>
+            </span>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/contact" className="hover:text-white transition-colors">

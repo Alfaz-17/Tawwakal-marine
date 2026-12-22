@@ -26,6 +26,10 @@ type ProductStructuredDataProps = {
     keywords?: string[];
     reviews?: Array<{ rating: number; userName?: string; comment?: string; date?: string }>;
     questions?: Array<{ question?: string; answer?: string }>;
+    updatedAt?: string;
+    createdAt?: string;
+    seoLastUpdated?: string;
+    seoGeneratedAt?: string;
   };
   slug: string;
 };
