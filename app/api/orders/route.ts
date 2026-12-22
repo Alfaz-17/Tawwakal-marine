@@ -80,7 +80,7 @@ export async function POST(req: Request) {
         const productTitle = firstItem?.productTitle || 'Unknown Product';
         const quantity = firstItem?.quantity || 1;
 
-        await sendInquiryEmail({
+        const emailResult = await sendInquiryEmail({
           customerName,
           customerPhone,
           customerEmail,
@@ -95,6 +95,9 @@ export async function POST(req: Request) {
           quantity,
           notes,
         });
+        if (!emailResult?.success) {
+          console.error('Order notification email failed:', emailResult?.error);
+        }
       } catch (emailError) {
         console.error('Failed to send notification email:', emailError);
       }

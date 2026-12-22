@@ -17,7 +17,7 @@ interface BrandDetailContentProps {
 }
 
 export default function BrandDetailContent({ initialProducts, initialBrandInfo }: BrandDetailContentProps) {
-  const { openQuickEnquiry } = useQuickEnquiry();
+  const { openQuickEnquiry, setActivePageContext } = useQuickEnquiry();
   const params = useParams();
   const brandName = params.brandName as string;
   const hasInitial = Array.isArray(initialProducts);
@@ -26,6 +26,15 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
   const [loading, setLoading] = useState(!hasInitial);
 
   const displayName = brandInfo?.name || decodeURIComponent(brandName).replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+  useEffect(() => {
+    if (!displayName) return;
+    setActivePageContext({
+      productTitle: `${displayName} Spare Parts`,
+      brandName: displayName,
+      source: 'brand',
+    });
+  }, [displayName, setActivePageContext]);
 
   useEffect(() => {
     if (hasInitial) {

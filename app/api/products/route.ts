@@ -234,7 +234,13 @@ export async function POST(req: Request) {
     return NextResponse.json(product, { status: 201 });
   } catch (error: any) {
     console.error('Products POST error details:', error);
-    if (error?.name === 'ValidationError' || error?.code === 11000) {
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        { error: 'A product with this URL slug already exists. Please use a unique slug or part number suffix.' },
+        { status: 400 }
+      );
+    }
+    if (error?.name === 'ValidationError') {
       return NextResponse.json({ error: error.message || 'Invalid product data' }, { status: 400 });
     }
     return NextResponse.json({

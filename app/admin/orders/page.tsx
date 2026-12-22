@@ -174,10 +174,12 @@ export default function AdminOrdersPage() {
                       <h3 className="text-lg font-bold text-primary mb-2">{order.customerName}</h3>
                       
                       <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-4">
-                        <a href={`tel:${order.customerPhone}`} className="flex items-center gap-1 hover:text-accent">
-                          <Phone className="w-4 h-4" />
-                          {order.customerPhone}
-                        </a>
+                        {order.customerPhone && (
+                          <a href={`tel:${order.customerPhone}`} className="flex items-center gap-1 hover:text-accent">
+                            <Phone className="w-4 h-4" />
+                            {order.customerPhone}
+                          </a>
+                        )}
                         {order.customerEmail && (
                           <a href={`mailto:${order.customerEmail}`} className="flex items-center gap-1 hover:text-accent">
                             <Mail className="w-4 h-4" />

@@ -191,7 +191,13 @@ export async function PUT(
     return NextResponse.json(updatedProduct);
   } catch (error: any) {
     console.error('Product PUT error:', error);
-    if (error?.name === 'ValidationError' || error?.code === 11000) {
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        { error: 'Another product already uses this URL slug. Please include a unique part number or suffix.' },
+        { status: 400 }
+      );
+    }
+    if (error?.name === 'ValidationError') {
       return NextResponse.json({ error: error.message || 'Invalid product update' }, { status: 400 });
     }
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

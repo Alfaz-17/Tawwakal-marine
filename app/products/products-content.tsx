@@ -47,7 +47,7 @@ function normalizeSearchToken(value?: string): string {
 }
 
 export default function ProductsContent({ initialProducts, initialCategories, initialTotalCount }: ProductsContentProps) {
-  const { openQuickEnquiry } = useQuickEnquiry()
+  const { openQuickEnquiry, setActivePageContext } = useQuickEnquiry()
   const router = useRouter()
   const pathname = usePathname()
 
@@ -241,6 +241,19 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     const indexOfFirstItem = indexOfLastItem - itemsPerPage
     return filteredProducts.slice(indexOfFirstItem, indexOfLastItem)
   }, [filteredProducts, currentPage])
+
+  useEffect(() => {
+    const q = searchTerm.trim()
+    if (q) {
+      setActivePageContext({
+        productTitle: q,
+        partNumber: /\d/.test(q) ? q : undefined,
+        source: 'search',
+      })
+    } else {
+      setActivePageContext(null)
+    }
+  }, [searchTerm, setActivePageContext])
 
   if (loading) return <MarineLoader />
 
@@ -468,6 +481,15 @@ export default function ProductsContent({ initialProducts, initialCategories, in
             ))}
           </AnimatePresence>
         </div>
+
+        {/* Loading full catalog notice during search */}
+        {loadingFullCatalog && filteredProducts.length === 0 && (
+          <div className="text-center py-16 border border-border rounded bg-white p-8">
+            <p className="text-xs sm:text-sm font-semibold text-[#0B153B] uppercase tracking-wider">
+              Searching full inventory…
+            </p>
+          </div>
+        )}
 
         {/* Empty State */}
         {!loadingFullCatalog && filteredProducts.length === 0 && (

@@ -50,6 +50,12 @@ import {
   validateSeo,
 } from '../lib/seo/validate.ts';
 import { SEO_SYSTEM_PROMPT } from '../lib/seo/prompt.ts';
+import {
+  ENQUIRY_PURPOSES,
+  extractProductHintFromLocation,
+  formatAutoFilledProductLabel,
+  shouldTriggerWelcomePopup,
+} from '../lib/welcome-popup.ts';
 
 console.log('\n========================================');
 console.log('🧪 RUNNING UNIT TESTS');
@@ -862,6 +868,99 @@ test('Google Images SEO: emits distinct per-photo metadata and binds all ImageOb
   assert.equal(schema.primarySchema.image.length, 3);
   assert.equal(schema.primarySchema.image[2].contentUrl, photos[2]);
   assert.equal(schema.primarySchema.image[2].representativeOfPage, false);
+});
+
+test('Welcome Popup: triggers only after visitor exploration, exposes 4 purposes, and auto-fills product/search hints', () => {
+  assert.deepEqual(
+    ENQUIRY_PURPOSES.map((p) => p.id),
+    ['product-availability', 'quotation', 'technical-support', 'catalogue']
+  );
+
+  // Never block immediately on landing (< 10s) or on admin/contact pages or when handled
+  assert.equal(
+    shouldTriggerWelcomePopup({
+      pathname: '/',
+      alreadyHandled: false,
+      hasOpenModal: false,
+      elapsedSeconds: 3,
+      pagesVisited: 1,
+      maxScrollY: 500,
+      scrollRatio: 0.6,
+    }),
+    false
+  );
+  assert.equal(
+    shouldTriggerWelcomePopup({
+      pathname: '/admin/products',
+      alreadyHandled: false,
+      hasOpenModal: false,
+      elapsedSeconds: 30,
+      pagesVisited: 3,
+      maxScrollY: 600,
+      scrollRatio: 0.5,
+    }),
+    false
+  );
+  assert.equal(
+    shouldTriggerWelcomePopup({
+      pathname: '/contact',
+      alreadyHandled: false,
+      hasOpenModal: false,
+      elapsedSeconds: 30,
+      pagesVisited: 2,
+      maxScrollY: 600,
+      scrollRatio: 0.5,
+    }),
+    false
+  );
+
+  // Triggers after exploration (>= 10s + scroll / multi-page / dwell)
+  assert.equal(
+    shouldTriggerWelcomePopup({
+      pathname: '/product/schneider-electric-ltmr08pfm-motor-controller',
+      alreadyHandled: false,
+      hasOpenModal: false,
+      elapsedSeconds: 11,
+      pagesVisited: 1,
+      maxScrollY: 400,
+      scrollRatio: 0.35,
+    }),
+    true
+  );
+  assert.equal(
+    shouldTriggerWelcomePopup({
+      pathname: '/products',
+      alreadyHandled: false,
+      hasOpenModal: false,
+      elapsedSeconds: 12,
+      pagesVisited: 2,
+      maxScrollY: 0,
+      scrollRatio: 0,
+    }),
+    true
+  );
+
+  // Auto-fills from product page / image section or ?q= search query
+  assert.equal(
+    formatAutoFilledProductLabel({
+      productTitle: 'Schneider Electric Motor Controller',
+      partNumber: 'LTMR08PFM',
+      source: 'image-section',
+    }),
+    'Schneider Electric Motor Controller (LTMR08PFM)'
+  );
+  assert.equal(
+    formatAutoFilledProductLabel({
+      productTitle: 'Schneider Electric LTMR08PFM Motor Controller',
+      partNumber: 'LTMR08PFM',
+      source: 'product-page',
+    }),
+    'Schneider Electric LTMR08PFM Motor Controller'
+  );
+  const searchHint = extractProductHintFromLocation('/products', '?q=6ES7315-2EH14-0AB0');
+  assert.equal(searchHint?.productTitle, '6ES7315-2EH14-0AB0');
+  assert.equal(searchHint?.partNumber, '6ES7315-2EH14-0AB0');
+  assert.equal(formatAutoFilledProductLabel(searchHint), '6ES7315-2EH14-0AB0');
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

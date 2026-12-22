@@ -22,7 +22,7 @@ export default function CategoryContent({
   initialCategory,
   initialAllCategories,
 }: CategoryContentProps) {
-  const { openQuickEnquiry } = useQuickEnquiry()
+  const { openQuickEnquiry, setActivePageContext } = useQuickEnquiry()
   const params = useParams()
   const categorySlug = params.category as string
 
@@ -112,6 +112,22 @@ export default function CategoryContent({
   }, [filteredProducts, currentPage])
 
   const categoryName = categoryInfo?.name || decodeURIComponent(categorySlug).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
+
+  useEffect(() => {
+    const q = searchTerm.trim()
+    setActivePageContext(
+      q
+        ? {
+            productTitle: q,
+            partNumber: /\d/.test(q) ? q : undefined,
+            source: 'search',
+          }
+        : {
+            productTitle: categoryName,
+            source: 'category',
+          }
+    )
+  }, [searchTerm, categoryName, setActivePageContext])
   const normalizedSlug = String(categoryInfo?.slug || categorySlug).toLowerCase()
   const categoryGuides: Record<string, { intro: string; prompt: string }> = {
     'plc-systems': { intro: 'Find listed programmable logic controllers, PLC CPUs and related control modules. Match the full manufacturer part number before requesting a quote.', prompt: 'For a PLC enquiry, send the complete CPU or module part number and a clear nameplate photo. Include the quantity and delivery destination.' },

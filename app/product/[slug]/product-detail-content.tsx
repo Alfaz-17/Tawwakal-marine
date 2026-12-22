@@ -30,7 +30,7 @@ export default function ProductDetailContent({
   initialProduct?: any
   initialRelatedProducts?: any[]
 }) {
-  const { openQuickEnquiry } = useQuickEnquiry()
+  const { openQuickEnquiry, setActivePageContext } = useQuickEnquiry()
   const [product, setProduct] = useState<any>(initialProduct || null)
   const [relatedProducts, setRelatedProducts] = useState<any[]>(initialRelatedProducts || [])
   const [loading, setLoading] = useState(!initialProduct)
@@ -64,6 +64,19 @@ export default function ProductDetailContent({
   useEffect(() => {
     setSelectedImageIndex(0)
   }, [slug])
+
+  useEffect(() => {
+    if (!product) return
+    setActivePageContext({
+      productId: product._id,
+      productTitle: product.title,
+      partNumber: product.partNumber || product.sku || undefined,
+      modelNumber: product.modelNumber || undefined,
+      brandName: product.brandName || product.brand?.name || undefined,
+      conditionLabel: formatProductCondition(product.condition),
+      source: 'product-page',
+    })
+  }, [product, setActivePageContext])
 
   useEffect(() => {
     let isMounted = true
@@ -481,7 +494,18 @@ export default function ProductDetailContent({
               {imageSeoEntries.map((imgEntry, idx) => (
                 <figure
                   key={imgEntry.url}
-                  onClick={() => setLightboxImage(imgEntry.url)}
+                  onClick={() => {
+                    setActivePageContext({
+                      productId: product._id,
+                      productTitle: product.title,
+                      partNumber: primaryPartNumber || undefined,
+                      modelNumber: product.modelNumber || undefined,
+                      brandName: brandName || undefined,
+                      conditionLabel,
+                      source: 'image-section',
+                    })
+                    setLightboxImage(imgEntry.url)
+                  }}
                   className="min-w-0 group bg-white border border-[#CBD5E1] hover:border-[#008C95] overflow-hidden cursor-pointer transition-colors"
                 >
                   <div className="relative aspect-[4/3] w-full bg-[#F8FAFC] overflow-hidden">

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { GoogleGenAI, Type } from "@google/genai";
 import connectDB from "@/lib/db";
 import { Product, Settings, ChatRateLimit } from "@/lib/models";
+import { STOREFRONT_PRODUCT_FILTER, buildFlexiblePartSearchPattern } from "@/lib/seo/product-seo";
 
 const apiKey = process.env.GEMINI_API_KEY || "";
 const ai = new GoogleGenAI({ apiKey });
@@ -167,19 +168,31 @@ export async function POST(req: Request) {
         const args = call.args as any;
         const query = String(args?.query || "").trim();
         
-        // Execute the database search safely with escaped regex
+        // Execute the database search safely with escaped regex & storefront visibility filter
         let dbResults: any[] = [];
         if (query) {
           const regex = new RegExp(escapeRegex(query), 'i');
+          const flexPattern = buildFlexiblePartSearchPattern(query);
+          const flexRegex = flexPattern ? new RegExp(flexPattern, 'i') : null;
+          const orConditions: Record<string, any>[] = [
+            { title: { $regex: regex } },
+            { partNumber: { $regex: regex } },
+            { modelNumber: { $regex: regex } },
+            { sku: { $regex: regex } },
+            { description: { $regex: regex } },
+            { keywords: { $in: [regex] } },
+          ];
+          if (flexRegex) {
+            orConditions.push(
+              { partNumber: { $regex: flexRegex } },
+              { modelNumber: { $regex: flexRegex } },
+              { sku: { $regex: flexRegex } },
+              { title: { $regex: flexRegex } },
+              { keywords: { $in: [flexRegex] } }
+            );
+          }
           const products = await Product.find({
-            $or: [
-              { title: { $regex: regex } },
-              { partNumber: { $regex: regex } },
-              { modelNumber: { $regex: regex } },
-              { sku: { $regex: regex } },
-              { description: { $regex: regex } },
-              { keywords: { $in: [regex] } }
-            ]
+            $and: [STOREFRONT_PRODUCT_FILTER, { $or: orConditions }],
           }).select('title slug partNumber availability brandName').limit(5).lean();
           
           dbResults = products.map((p: any) => ({

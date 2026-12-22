@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { ArrowLeft, Search, Layers, Cpu, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Search } from 'lucide-react'
+import { OrderForm } from '@/components/order-form'
 
 export const metadata = {
   title: 'Page Not Found (404) | Tawwakal Automation',
-  description: 'The requested page could not be found. Explore our catalog of marine equipment, PLCs, drives, and industrial automation spares.',
+  description: 'The requested page could not be found. Search our catalog or send a quick enquiry for marine equipment, PLCs, drives, and industrial automation spares.',
   robots: {
     index: false,
     follow: true,
@@ -12,70 +13,61 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex items-center justify-center bg-white px-4 py-16">
-      <div className="max-w-xl w-full text-center">
-        {/* Error Code Pill */}
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#008C95]/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-[#008C95] mb-6">
-          <span>Error 404 · Page Not Found</span>
+    <div className="min-h-[75vh] flex items-center justify-center bg-[#F8FAFC] px-4 py-12 sm:py-16">
+      <div className="max-w-2xl w-full text-center space-y-6">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#008C95]/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-[#008C95] mb-4">
+            <span>Error 404 · Page Not Found</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-black text-[#0B153B] uppercase tracking-tight mb-3">
+            Part or Page Unavailable
+          </h1>
+
+          <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+            The requested link may have moved or is not listed under this URL. Search by part number below or send a quick enquiry and we will check our warehouse stock for you.
+          </p>
         </div>
 
-        {/* Heading */}
-        <h1 className="text-3xl sm:text-5xl font-black text-[#0B153B] uppercase tracking-tight mb-4">
-          Part or Page Unavailable
-        </h1>
-
-        <p className="text-sm sm:text-base text-slate-600 mb-8 max-w-md mx-auto leading-relaxed">
-          The requested technical specification or product page may have been relocated, archived, or is being updated in our stock database.
-        </p>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
-          <Link
-            href="/products"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#0095A8] hover:bg-[#007b8a] text-white px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-200 shadow-xs"
+        {/* Direct Part Number Search */}
+        <form action="/products" method="get" className="max-w-md mx-auto flex gap-2">
+          <input
+            type="text"
+            name="q"
+            placeholder="Search by Part Number, Model or Brand..."
+            className="flex-1 min-w-0 px-4 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none rounded-xl text-xs sm:text-sm"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B153B] hover:bg-[#008C95] text-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors shrink-0"
           >
             <Search className="w-4 h-4" />
-            <span>Search Catalog</span>
-          </Link>
+            <span>Search</span>
+          </button>
+        </form>
 
-          <Link
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 hover:bg-slate-200 text-[#0B153B] px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-200"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Homepage</span>
-          </Link>
+        {/* Direct Lead Capture Right on 404 */}
+        <div className="max-w-md mx-auto bg-white border border-[#CBD5E1] rounded-2xl p-5 sm:p-6 text-left shadow-xs">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B153B] mb-1">
+            Looking for a specific spare part?
+          </h2>
+          <p className="text-[11px] text-slate-500 mb-3">
+            Submit your contact details and required part number to check unlisted warehouse stock.
+          </p>
+          <OrderForm mode="inline" nameInputId="not-found-rfq-name" />
         </div>
 
-        {/* Quick Links Card */}
-        <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 text-left">
-          <div className="text-xs font-extrabold text-[#0B153B] uppercase tracking-wider mb-3">
-            Popular Navigation Hubs:
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
-            <Link href="/products/plc-systems" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> PLC Systems &amp; Modules
-            </Link>
-            <Link href="/products/vfd-inverters" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> Variable Frequency Drives
-            </Link>
-            <Link href="/products/marine-radar" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> Marine Radar &amp; Telecom
-            </Link>
-            <Link href="/brands" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> Browse All Manufacturers
-            </Link>
-            <Link href="/contact" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> Submit RFQ / Enquiry
-            </Link>
-            <Link href="/about" className="hover:text-[#008C95] transition-colors py-1 flex items-center gap-1.5">
-              <span>&rarr;</span> About Stockist &amp; Facility
-            </Link>
-          </div>
+        {/* Quick Links */}
+        <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold uppercase tracking-wider text-[#008C95]">
+          <Link href="/products" className="hover:underline">
+            Browse All Products
+          </Link>
+          <span className="text-slate-300">·</span>
+          <Link href="/" className="inline-flex items-center gap-1 text-[#0B153B] hover:text-[#008C95]">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Homepage
+          </Link>
         </div>
-
       </div>
     </div>
   )
 }
-

@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import { MessageSquarePlus, X } from "lucide-react"
 import { OrderForm } from "@/components/order-form"
+import { WelcomeEnquiryPopup } from "@/components/welcome-enquiry-popup"
+import type { ActivePageProductContext } from "@/lib/welcome-popup"
 
 export interface QuickEnquiryPayload {
   productId?: string
@@ -22,11 +24,15 @@ export interface QuickEnquiryPayload {
 interface QuickEnquiryContextValue {
   openQuickEnquiry: (payload?: QuickEnquiryPayload) => void
   closeQuickEnquiry: () => void
+  activePageContext: ActivePageProductContext | null
+  setActivePageContext: (ctx: ActivePageProductContext | null) => void
 }
 
 const QuickEnquiryContext = createContext<QuickEnquiryContextValue>({
   openQuickEnquiry: () => {},
   closeQuickEnquiry: () => {},
+  activePageContext: null,
+  setActivePageContext: () => {},
 })
 
 export function useQuickEnquiry() {
@@ -36,15 +42,23 @@ export function useQuickEnquiry() {
 export function QuickEnquiryProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [payload, setPayload] = useState<QuickEnquiryPayload | null>(null)
+  const [activePageContext, setActivePageContext] = useState<ActivePageProductContext | null>(null)
+  const [welcomeHandledSignal, setWelcomeHandledSignal] = useState(0)
+
   const isOpen = payload !== null
   const isAdmin = pathname?.startsWith("/admin")
   const hideFloating = isAdmin || pathname === "/contact" || pathname?.startsWith("/product/") || isOpen
+
+  useEffect(() => {
+    setActivePageContext(null)
+  }, [pathname])
 
   const closeQuickEnquiry = useCallback(() => {
     setPayload(null)
   }, [])
 
   const openQuickEnquiry = useCallback((nextPayload?: QuickEnquiryPayload) => {
+    setWelcomeHandledSignal((s) => s + 1)
     setPayload(nextPayload || {})
   }, [])
 
@@ -72,7 +86,14 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
   }
 
   return (
-    <QuickEnquiryContext.Provider value={{ openQuickEnquiry, closeQuickEnquiry }}>
+    <QuickEnquiryContext.Provider
+      value={{
+        openQuickEnquiry,
+        closeQuickEnquiry,
+        activePageContext,
+        setActivePageContext,
+      }}
+    >
       {children}
 
       {!hideFloating && (
@@ -86,6 +107,12 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
           <span>Quick Enquiry</span>
         </button>
       )}
+
+      <WelcomeEnquiryPopup
+        activePageContext={activePageContext}
+        isExternalModalOpen={isOpen}
+        handledSignal={welcomeHandledSignal}
+      />
 
       <AnimatePresence>
         {isOpen && !isAdmin && (
