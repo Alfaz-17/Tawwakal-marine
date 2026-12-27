@@ -49,6 +49,9 @@ const INVALID_IMAGE_VALUES: Array<string | null> = [
   '/placeholder.png',
   'placeholder.png',
   '/product-placeholder.png',
+  'product-placeholder.png',
+  '/product-placeholder.webp',
+  'product-placeholder.webp',
 ];
 
 const INVALID_IMAGE_STRING_VALUES: string[] = INVALID_IMAGE_VALUES.filter(
@@ -80,9 +83,7 @@ export const PRODUCT_WITH_IMAGE_FILTER = {
   ],
 };
 
-export const STOREFRONT_PRODUCT_FILTER = {
-  $and: [PUBLISHED_PRODUCT_FILTER, PRODUCT_WITH_IMAGE_FILTER],
-};
+export const STOREFRONT_PRODUCT_FILTER = PUBLISHED_PRODUCT_FILTER;
 
 export function formatProductCondition(condition?: string): string {
   switch (condition) {

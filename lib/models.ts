@@ -110,7 +110,7 @@ const ProductSchema = new Schema<any>({
   verifiedAt: { type: Date },
   imageRightsConfirmed: { type: Boolean, default: false },
   imageSource: { type: String },
-  image: { type: String },
+  image: { type: String, default: '/product-placeholder.webp' },
   images: [{ type: String }],
   featured: { type: Boolean, default: false },
   reviews: [{

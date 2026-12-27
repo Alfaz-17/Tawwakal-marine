@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
-import { SITE_CONTENT_UPDATED_ISO, STOREFRONT_PRODUCT_FILTER, getProductCanonicalUrl, hasRealProductImage, isProductIndexable } from '@/lib/seo/product-seo'
+import { SITE_CONTENT_UPDATED_ISO, STOREFRONT_PRODUCT_FILTER, getProductCanonicalUrl, isProductIndexable } from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
 
 export const dynamic = 'force-dynamic'
@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ])
 
     const indexableProducts = Array.isArray(products)
-      ? products.filter((p: any) => isProductIndexable(p) && hasRealProductImage(p))
+      ? products.filter((p: any) => isProductIndexable(p))
       : []
 
     const activeCategoryIds = new Set<string>()

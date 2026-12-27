@@ -3,7 +3,6 @@ import { Product, Category, Brand, Blog } from '@/lib/models'
 import { getCache, setCache } from '@/lib/cache'
 import {
   PUBLISHED_PRODUCT_FILTER,
-  PRODUCT_WITH_IMAGE_FILTER,
   STOREFRONT_PRODUCT_FILTER,
   buildFlexiblePartSearchPattern,
   extractPartCandidatesFromSlug,
@@ -42,7 +41,6 @@ export async function getProductBySlug(slug: string) {
         product = await Product.findOne({
           $and: [
             PUBLISHED_PRODUCT_FILTER,
-            PRODUCT_WITH_IMAGE_FILTER,
             { previousSlugs: { $in: prevTokens } },
           ],
         })
@@ -60,7 +58,6 @@ export async function getProductBySlug(slug: string) {
           const matches = await Product.find({
             $and: [
               PUBLISHED_PRODUCT_FILTER,
-              PRODUCT_WITH_IMAGE_FILTER,
               { $or: [{ partNumber: rx }, { modelNumber: rx }] },
             ],
           })
@@ -83,7 +80,6 @@ export async function getProductBySlug(slug: string) {
           const matches = await Product.find({
             $and: [
               PUBLISHED_PRODUCT_FILTER,
-              PRODUCT_WITH_IMAGE_FILTER,
               { slug: new RegExp(`^${compactPattern}$`, 'i') },
             ],
           })
@@ -98,7 +94,7 @@ export async function getProductBySlug(slug: string) {
         }
       }
 
-      if (!product || !isProductPublished(product) || !hasRealProductImage(product)) return null
+      if (!product || !isProductPublished(product)) return null
       const serialized = serialize(product) as any
       serialized.warranty = resolveProductWarranty(serialized.warranty)
       return serialized
@@ -138,7 +134,7 @@ export async function getProducts(options?: {
   try {
     await connectToDatabase()
     const query: Record<string, any> = {}
-    const andConditions: Record<string, any>[] = [PUBLISHED_PRODUCT_FILTER, PRODUCT_WITH_IMAGE_FILTER]
+    const andConditions: Record<string, any>[] = [PUBLISHED_PRODUCT_FILTER]
 
     if (options?.categoryId) {
       query.category = options.categoryId
@@ -156,20 +152,24 @@ export async function getProducts(options?: {
       query.$and = andConditions
     }
 
-    let cursor = Product.find(query)
-      .select('title slug partNumber modelNumber brandName condition availability warranty image images category brand division sku status')
+    const cursor = Product.find(query)
+      .select('title slug partNumber modelNumber brandName condition availability warranty image images category brand division sku status featured createdAt')
       .populate('category', 'name slug division')
       .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })
 
-    if (options?.limit && options.limit > 0) {
-      cursor = cursor.limit(options.limit)
-    }
-
-    const products = (serialize(await cursor.lean()) as any[]).map((p) => ({
+    const rawProducts = (serialize(await cursor.lean()) as any[]).map((p) => ({
       ...p,
       warranty: resolveProductWarranty(p.warranty),
     }))
+    rawProducts.sort((a, b) => {
+      const featDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0)
+      if (featDiff !== 0) return featDiff
+      const realDiff = (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0)
+      if (realDiff !== 0) return realDiff
+      return 0
+    })
+    const products = options?.limit && options.limit > 0 ? rawProducts.slice(0, options.limit) : rawProducts
     setCache(cacheKey, products, 30)
     return products
   } catch (error) {
@@ -213,7 +213,6 @@ export async function getRelatedProducts(product: any, limit = 4) {
         await Product.find({
           $and: [
             PUBLISHED_PRODUCT_FILTER,
-            PRODUCT_WITH_IMAGE_FILTER,
             { _id: { $ne: product._id } },
             { $or: brandOr },
           ],
@@ -231,7 +230,9 @@ export async function getRelatedProducts(product: any, limit = 4) {
         const bCatMatch = categoryId && String(b?.category?._id || b?.category) === categoryId ? 2 : 0
         const aSeries = partSeed.length >= 2 && `${a?.partNumber || ''} ${a?.title || ''}`.toUpperCase().includes(partSeed) ? 1 : 0
         const bSeries = partSeed.length >= 2 && `${b?.partNumber || ''} ${b?.title || ''}`.toUpperCase().includes(partSeed) ? 1 : 0
-        return (bCatMatch + bSeries) - (aCatMatch + aSeries)
+        const aReal = hasRealProductImage(a) ? 4 : 0
+        const bReal = hasRealProductImage(b) ? 4 : 0
+        return (bReal + bCatMatch + bSeries) - (aReal + aCatMatch + aSeries)
       })
 
       for (const item of sameBrand) {
@@ -250,7 +251,6 @@ export async function getRelatedProducts(product: any, limit = 4) {
         await Product.find({
           $and: [
             PUBLISHED_PRODUCT_FILTER,
-            PRODUCT_WITH_IMAGE_FILTER,
             { _id: { $ne: product._id } },
             { category: categoryId },
           ],
@@ -262,6 +262,8 @@ export async function getRelatedProducts(product: any, limit = 4) {
           .limit(limit * 2)
           .lean()
       )
+
+      sameCat.sort((a: any, b: any) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0))
 
       for (const item of sameCat) {
         const id = String(item._id)
@@ -455,13 +457,15 @@ export async function getBrandInfoAndProducts(brandParam: string) {
     }
 
     const products = await Product.find({
-      $and: [{ $or: orConditions }, PUBLISHED_PRODUCT_FILTER, PRODUCT_WITH_IMAGE_FILTER],
+      $and: [{ $or: orConditions }, PUBLISHED_PRODUCT_FILTER],
     })
-      .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status')
+      .select('title slug partNumber modelNumber brandName condition availability image images category brand division sku status featured')
       .populate('category', 'name slug division')
       .populate('brand', 'name')
       .sort({ featured: -1, createdAt: -1 })
       .lean()
+
+    products.sort((a: any, b: any) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0))
 
     return {
       brandInfo: targetBrand ? serialize(targetBrand) : null,

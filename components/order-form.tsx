@@ -28,6 +28,18 @@ function parseEmailOrPhone(contact: string): { email?: string; phone?: string } 
   return { phone: trimmed }
 }
 
+function buildInitialProductInput(productTitle?: string, partNumber?: string, brandName?: string): string {
+  const title = String(productTitle || "").trim()
+  const part = String(partNumber || "").trim()
+  if (title && part && !title.toLowerCase().includes(part.toLowerCase())) {
+    return `${title} (${part})`
+  }
+  if (title) return title
+  if (part) return part
+  if (brandName) return `${String(brandName).trim()} Spare Parts`
+  return ""
+}
+
 export function OrderForm({
   productId,
   productTitle,
@@ -45,21 +57,27 @@ export function OrderForm({
   const [submittedRef, setSubmittedRef] = useState<string | null>(null)
   const [error, setError] = useState("")
 
+  const initialProductInput = useMemo(
+    () => buildInitialProductInput(productTitle, partNumber, brandName),
+    [productTitle, partNumber, brandName]
+  )
   const hasSpecificItem = Boolean(productId || productTitle || partNumber || brandName)
-  const resolvedTitle = productTitle || (partNumber ? `Part Enquiry: ${partNumber}` : "Spare Part Enquiry")
+  const resolvedTitle = initialProductInput || (partNumber ? `Part Enquiry: ${partNumber}` : "Spare Part Enquiry")
   const resolvedCondition =
     conditionLabel ||
     (defaultCondition ? defaultCondition.replace(/-/g, " ") : "")
 
-  const [showNoteField, setShowNoteField] = useState(!hasSpecificItem)
+  const [showNoteField, setShowNoteField] = useState(Boolean(defaultNotes))
   const [companyName, setCompanyName] = useState("")
   const [contactInfo, setContactInfo] = useState("")
+  const [productInput, setProductInput] = useState(initialProductInput)
   const [userNote, setUserNote] = useState(defaultNotes || "")
 
   const backendProductSummary = useMemo(() => {
-    if (!hasSpecificItem) return ""
+    if (!hasSpecificItem && !productInput.trim()) return ""
     return [
-      productTitle ? `Product: ${productTitle}` : "",
+      productInput.trim() ? `Requested Item: ${productInput.trim()}` : "",
+      productTitle && productTitle !== productInput.trim() ? `Catalog Product: ${productTitle}` : "",
       partNumber ? `Part Number: ${partNumber}` : "",
       modelNumber && modelNumber !== partNumber ? `Model: ${modelNumber}` : "",
       brandName ? `Brand: ${brandName}` : "",
@@ -67,12 +85,13 @@ export function OrderForm({
     ]
       .filter(Boolean)
       .join("\n")
-  }, [hasSpecificItem, productTitle, partNumber, modelNumber, brandName, resolvedCondition])
+  }, [hasSpecificItem, productInput, productTitle, partNumber, modelNumber, brandName, resolvedCondition])
 
   useEffect(() => {
-    setShowNoteField(!hasSpecificItem)
+    setProductInput(initialProductInput)
+    setShowNoteField(Boolean(defaultNotes))
     setUserNote(defaultNotes || "")
-  }, [hasSpecificItem, defaultNotes])
+  }, [initialProductInput, defaultNotes])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -91,20 +110,22 @@ export function OrderForm({
 
     const company = companyName.trim()
     const contact = contactInfo.trim()
+    const enteredProduct = productInput.trim()
 
     if (!company) {
-      setError("Please enter your Company Name.")
+      setError("Please enter your Name or Company Name.")
       return
     }
     if (!contact) {
       setError("Please enter your Email or Phone number.")
       return
     }
-    if (!hasSpecificItem && !userNote.trim()) {
-      setError("Please tell us which part number or equipment you need.")
+    if (!hasSpecificItem && !enteredProduct && !userNote.trim()) {
+      setError("Please enter the product name, part number, or requirement details.")
       return
     }
 
+    const finalProductTitle = enteredProduct || resolvedTitle
     const { email, phone } = parseEmailOrPhone(contact)
     const combinedNotes = [backendProductSummary, userNote.trim()]
       .filter(Boolean)
@@ -121,14 +142,14 @@ export function OrderForm({
         items: [
           {
             ...(productId ? { product: productId } : {}),
-            productTitle: resolvedTitle,
+            productTitle: finalProductTitle,
             ...(partNumber ? { partNumber } : {}),
             ...(modelNumber ? { modelNumber } : {}),
             preferredCondition: defaultCondition || "any",
             quantity: 1,
           },
         ],
-        notes: combinedNotes || resolvedTitle,
+        notes: combinedNotes || finalProductTitle,
       })
 
       const refCode = res?.data?._id
@@ -138,7 +159,7 @@ export function OrderForm({
 
       if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
         (window as any).gtag("event", "rfq_submit", {
-          product_title: resolvedTitle,
+          product_title: finalProductTitle,
           part_number: partNumber || modelNumber || "",
         })
       }
@@ -157,6 +178,7 @@ export function OrderForm({
     setError("")
     setCompanyName("")
     setContactInfo("")
+    setProductInput(initialProductInput)
     setUserNote(defaultNotes || "")
     onClose?.()
   }
@@ -228,7 +250,7 @@ export function OrderForm({
           htmlFor={nameInputId}
           className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
         >
-          Company Name *
+          Name / Company Name *
         </label>
         <input
           id={nameInputId}
@@ -237,7 +259,7 @@ export function OrderForm({
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
           className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
-          placeholder="Your company or name"
+          placeholder="Your name or company"
         />
       </div>
 
@@ -259,7 +281,29 @@ export function OrderForm({
         />
       </div>
 
-      {hasSpecificItem ? (
+      <div>
+        <label
+          htmlFor={`${nameInputId}-product`}
+          className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
+        >
+          Product Name / Part #{" "}
+          {hasSpecificItem ? (
+            <span className="font-normal text-[#008C95]">(Auto-filled)</span>
+          ) : (
+            <span className="font-normal text-slate-500">(Optional if detailed below)</span>
+          )}
+        </label>
+        <input
+          id={`${nameInputId}-product`}
+          type="text"
+          value={productInput}
+          onChange={(e) => setProductInput(e.target.value)}
+          className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
+          placeholder="e.g. Schneider LTMR08PFM or Siemens S7-300 CPU"
+        />
+      </div>
+
+      {hasSpecificItem || productInput.trim() ? (
         <div>
           {!showNoteField ? (
             <button
@@ -268,7 +312,7 @@ export function OrderForm({
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#008C95] hover:text-[#0B153B] transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add note or quantity (optional)</span>
+              <span>Add note, quantity or port (optional)</span>
             </button>
           ) : (
             <div>
@@ -298,13 +342,12 @@ export function OrderForm({
       ) : (
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1">
-            Part Number or Requirement *
+            Requirement Details <span className="font-normal text-slate-500">(or enter Product Name above)</span>
           </label>
           <textarea
             value={userNote}
             onChange={(e) => setUserNote(e.target.value)}
-            required
-            placeholder="e.g. Kongsberg RTB-420 or Siemens S7-300 CPU..."
+            placeholder="e.g. Required quantity, brand, voltage, or delivery port..."
             className="w-full px-3 py-2 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-xs rounded-lg resize-none"
             rows={2}
           />

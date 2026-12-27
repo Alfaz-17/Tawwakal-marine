@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import { parseMasterCatalogueCsv, CatalogueRowInput } from '@/lib/catalog/csv';
 import { DEFAULT_PRODUCT_WARRANTY, normalizeProductSlug } from '@/lib/seo/product-seo';
+import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/product-image';
 import {
   isDisallowedOtherLabel,
   NON_AUTOMATION_CATEGORY_SLUGS,
@@ -177,11 +178,11 @@ export async function POST(req: Request) {
           ? await Product.findOne({ partNumber: new RegExp(`^${escapeRegex(partNumber)}$`, 'i') })
           : await Product.findOne({ slug: baseSlug });
 
-        const allowedStatus = ['research-candidate', 'verified', ' ', 'archived'].includes(
+        const allowedStatus = ['research-candidate', 'verified', 'published', 'archived'].includes(
           String(row.status || '')
         )
           ? row.status
-          : 'research-candidate';
+          : 'published';
 
         const allowedAvailability = ['in-stock', 'on-demand', 'out-of-stock'].includes(
           String(row.availability || '')
@@ -195,11 +196,32 @@ export async function POST(req: Request) {
             ? rawImage
             : undefined;
 
+        const safeImages = Array.isArray(row.images)
+          ? row.images
+              .map((img) => String(img || '').trim())
+              .filter((img) => img.startsWith('/') || img.startsWith('https://'))
+          : [];
+
+        const cleanFaq = Array.isArray(row.faq)
+          ? row.faq
+              .map((item: any) => ({
+                question: String(item?.question ?? item?.q ?? '').trim(),
+                answer: String(item?.answer ?? item?.a ?? '').trim(),
+              }))
+              .filter((item) => item.question && item.answer)
+          : [];
+
+        const cleanAltParts = Array.isArray(row.altPartNumbers)
+          ? row.altPartNumbers.map((x) => String(x || '').trim()).filter(Boolean)
+          : [];
+
         const payload: Record<string, any> = {
           title,
           ...(partNumber ? { partNumber } : {}),
           ...(modelNumber ? { modelNumber } : {}),
           ...(row.sku ? { sku: String(row.sku).trim() } : {}),
+          ...(row.gtin ? { gtin: String(row.gtin).trim() } : {}),
+          ...(cleanAltParts.length > 0 ? { altPartNumbers: cleanAltParts, alternatePartNumbers: cleanAltParts } : {}),
           ...(row.brandName ? { brandName: String(row.brandName).trim() } : {}),
           ...(matchedBrand ? { brand: matchedBrand._id } : {}),
           ...(matchedCategory ? { category: matchedCategory._id } : {}),
@@ -208,24 +230,58 @@ export async function POST(req: Request) {
           condition: row.condition || 'used-tested',
           availability: allowedAvailability,
           ...(row.testingStatus ? { testingStatus: String(row.testingStatus).trim() } : {}),
+          ...(row.testMethod ? { testMethod: String(row.testMethod).trim() } : {}),
           ...(row.warranty
             ? { warranty: String(row.warranty).trim() }
             : !existing || !existing.warranty
               ? { warranty: DEFAULT_PRODUCT_WARRANTY }
               : {}),
+          ...(row.leadTime ? { leadTime: String(row.leadTime).trim() } : {}),
           ...(row.originLocation ? { originLocation: String(row.originLocation).trim() } : {}),
-          ...(row.description ? { description: String(row.description).trim() } : {}),
+          ...(row.countryOfOrigin ? { countryOfOrigin: String(row.countryOfOrigin).trim() } : {}),
+          ...(row.hardwareRevision ? { hardwareRevision: String(row.hardwareRevision).trim() } : {}),
+          ...(row.firmwareRevision ? { firmwareRevision: String(row.firmwareRevision).trim() } : {}),
+          ...(row.weight ? { weight: String(row.weight).trim() } : {}),
+          ...(row.dimensions ? { dimensions: String(row.dimensions).trim() } : {}),
+          ...(row.focusKeyword ? { focusKeyword: String(row.focusKeyword).trim() } : {}),
+          ...(Array.isArray(row.secondaryKeywords) && row.secondaryKeywords.length > 0
+            ? { secondaryKeywords: row.secondaryKeywords.map((x) => String(x || '').trim()).filter(Boolean) }
+            : {}),
           ...(row.metaTitle ? { metaTitle: String(row.metaTitle).trim() } : {}),
           ...(row.metaDescription ? { metaDescription: String(row.metaDescription).trim() } : {}),
+          ...(row.summary ? { summary: String(row.summary).trim() } : {}),
+          ...(row.description ? { description: String(row.description).trim() } : {}),
           ...(row.specifications && Object.keys(row.specifications).length > 0
             ? { specifications: row.specifications }
+            : {}),
+          ...(cleanFaq.length > 0 ? { faq: cleanFaq } : {}),
+          ...(Array.isArray(row.approvals) && row.approvals.length > 0
+            ? { approvals: row.approvals.map((x) => String(x || '').trim()).filter(Boolean) }
+            : {}),
+          ...(Array.isArray(row.replaces) && row.replaces.length > 0
+            ? { replaces: row.replaces.map((x) => String(x || '').trim()).filter(Boolean) }
+            : {}),
+          ...(Array.isArray(row.successorParts) && row.successorParts.length > 0
+            ? { successorParts: row.successorParts.map((x) => String(x || '').trim()).filter(Boolean) }
             : {}),
           ...(row.datasheetUrl ? { datasheetUrl: String(row.datasheetUrl).trim() } : {}),
           ...(row.verificationSource ? { verificationSource: String(row.verificationSource).trim() } : {}),
           ...(Array.isArray(row.keywords) && row.keywords.length > 0 ? { keywords: row.keywords } : {}),
-          ...(safeImage ? { image: safeImage } : {}),
+          ...(safeImage
+            ? { image: safeImage }
+            : !existing || !existing.image
+              ? { image: PRODUCT_PLACEHOLDER_IMAGE }
+              : {}),
+          ...(safeImages.length > 0 ? { images: safeImages } : {}),
+          ...(Array.isArray(row.imageAlts) && row.imageAlts.length > 0
+            ? { imageAlts: row.imageAlts.map((x) => String(x || '').trim()).filter(Boolean) }
+            : {}),
           ...(typeof row.imageRightsConfirmed === 'boolean'
             ? { imageRightsConfirmed: row.imageRightsConfirmed }
+            : {}),
+          ...(typeof row.seoApproved === 'boolean' ? { seoApproved: row.seoApproved } : {}),
+          ...(row.seoApproved === true || (row.metaTitle && row.metaDescription)
+            ? { seoLastUpdated: new Date() }
             : {}),
           status: allowedStatus,
           ...(allowedStatus === 'verified' || allowedStatus === 'published' ? { verifiedAt: new Date() } : {}),
@@ -256,6 +312,9 @@ export async function POST(req: Request) {
             payload.imageRightsConfirmed === false
           ) {
             delete payload.imageRightsConfirmed;
+          }
+          if (existing.seoApproved === true && payload.seoApproved === false) {
+            delete payload.seoApproved;
           }
           // Keep existing live URL slug intact for already-published products to protect Google rankings.
           if (requestedSlug && (!existing.slug || (existing.status !== 'published' && requestedSlug !== existing.slug))) {

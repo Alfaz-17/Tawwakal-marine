@@ -1,6 +1,7 @@
 import { isValidObjectId } from 'mongoose';
 
 export const DEFAULT_PRODUCT_WARRANTY = '29 days';
+export const DEFAULT_PRODUCT_IMAGE = '/product-placeholder.webp';
 
 export function slugifyProductTitle(value: string): string {
   return value
@@ -89,8 +90,16 @@ export function validateAndNormalizeProductPayload(
 
   if (mode === 'create') {
     body.warranty = body.warranty || DEFAULT_PRODUCT_WARRANTY;
-  } else if (body.warranty === '') {
-    body.warranty = DEFAULT_PRODUCT_WARRANTY;
+    if (!body.image) {
+      body.image = DEFAULT_PRODUCT_IMAGE;
+    }
+  } else {
+    if (body.warranty === '') {
+      body.warranty = DEFAULT_PRODUCT_WARRANTY;
+    }
+    if (body.image === '') {
+      body.image = DEFAULT_PRODUCT_IMAGE;
+    }
   }
 
   if (typeof body.slug === 'string') {

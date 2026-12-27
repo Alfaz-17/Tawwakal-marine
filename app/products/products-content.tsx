@@ -250,10 +250,19 @@ export default function ProductsContent({ initialProducts, initialCategories, in
         partNumber: /\d/.test(q) ? q : undefined,
         source: 'search',
       })
-    } else {
-      setActivePageContext(null)
+      return
     }
-  }, [searchTerm, setActivePageContext])
+    if (selectedCategory !== "all") {
+      const catObj = categories.find(c => c.slug === selectedCategory || c._id === selectedCategory)
+      const catLabel = catObj?.name || decodeURIComponent(selectedCategory).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+      setActivePageContext({
+        productTitle: catLabel,
+        source: 'category',
+      })
+      return
+    }
+    setActivePageContext(null)
+  }, [searchTerm, selectedCategory, categories, setActivePageContext])
 
   if (loading) return <MarineLoader />
 

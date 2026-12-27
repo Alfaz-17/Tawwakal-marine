@@ -8,6 +8,7 @@ import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { ProductImage } from "@/components/common/product-image"
 import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
+import { OrderForm } from "@/components/order-form"
 import { motion } from "framer-motion"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 import { ProductCard } from "@/components/product-card"
@@ -232,7 +233,7 @@ export default function ProductDetailContent({
                   unoptimized={hasUploadedImages}
                   sizes="(max-width: 768px) 92vw, 560px"
                   className="object-contain group-hover:scale-105 transition-transform duration-300"
-                  fallbackClassName="object-contain bg-[#F1F6FA] pb-16 sm:pb-20"
+                  fallbackClassName="object-contain bg-[#F1F6FA] pb-20 sm:pb-24"
                   showMissingNotice
                   missingNoticeVariant="detail"
                   onRequestMissingPhoto={handleOpenEnquiry}
@@ -444,6 +445,39 @@ export default function ProductDetailContent({
                 </div>
               </section>
             )}
+
+            {/* Inline Quick Enquiry Form directly on the Product Page */}
+            <section
+              id="rfq-form"
+              aria-labelledby="product-rfq-heading"
+              className="mt-6 sm:mt-8 bg-white border border-[#CBD5E1] p-4 sm:p-6 shadow-xs scroll-mt-24 min-w-0"
+            >
+              <div className="mb-4 pb-3 border-b border-[#E2E8F0]">
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1">
+                  Product Enquiry
+                </div>
+                <h2
+                  id="product-rfq-heading"
+                  className="text-sm sm:text-base font-extrabold text-[#0B153B] uppercase tracking-tight"
+                >
+                  Request Price, Availability &amp; Unit Photos
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  Product details are pre-filled below. Enter your company name and email or phone number to submit.
+                </p>
+              </div>
+              <OrderForm
+                mode="inline"
+                nameInputId="rfq-company-name"
+                productId={product._id}
+                productTitle={product.title}
+                partNumber={primaryPartNumber || undefined}
+                modelNumber={product.modelNumber || undefined}
+                brandName={brandName || undefined}
+                conditionLabel={conditionLabel}
+                defaultCondition={product.condition}
+              />
+            </section>
           </div>
         </div>
 

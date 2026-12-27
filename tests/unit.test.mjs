@@ -28,6 +28,8 @@ import {
 import {
   exportProductsToCsv,
   generateMasterCatalogueCsvTemplate,
+  parseFaqCell,
+  parseListCell,
   parseMasterCatalogueCsv,
   parseSpecificationsCell,
 } from '../lib/catalog/csv.ts';
@@ -449,13 +451,13 @@ test('Product SEO: buildProductFaqs generates factual FAQs from product fields',
 });
 
 // 8. Master Product Catalogue CSV Parser & Template Tests
-test('Catalog CSV: template round-trips through parser with research-candidate defaults', () => {
+test('Catalog CSV: template round-trips through parser with published defaults', () => {
   const templateCsv = generateMasterCatalogueCsvTemplate();
   const parsed = parseMasterCatalogueCsv(templateCsv);
   assert.equal(parsed.errors.length, 0);
   assert.equal(parsed.rows.length, 2);
   assert.equal(parsed.rows[0].partNumber, '6ES7315-2EH14-0AB0');
-  assert.equal(parsed.rows[0].status, 'research-candidate');
+  assert.equal(parsed.rows[0].status, 'published');
   assert.ok(Array.isArray(parsed.rows[0].keywords) && parsed.rows[0].keywords.includes('Siemens S7-300'));
 });
 
@@ -468,7 +470,7 @@ test('Catalog CSV: handles quoted commas and invalid status fallback safely', ()
   assert.equal(parsed.rows.length, 1);
   assert.equal(parsed.rows[0].title, 'ABB ACS800, 37kW Drive');
   assert.equal(parsed.rows[0].description, 'Tested drive, 3-phase 400V');
-  assert.equal(parsed.rows[0].status, 'research-candidate');
+  assert.equal(parsed.rows[0].status, 'published');
 });
 
 test('Catalog CSV: parses all SEO & specification fields (JSON and Key: Value)', () => {
@@ -548,17 +550,20 @@ test('Taxonomy: enforces 3 automation core categories and rejects "Other"', () =
 
 // 9. Tawwakal Product Image Normalization & Placeholder Fallback Tests
 test('Product Image: resolves missing, invalid, and legacy placeholders to Tawwakal placeholder', () => {
-  assert.equal(PRODUCT_PLACEHOLDER_IMAGE, '/product-placeholder.png');
+  assert.equal(PRODUCT_PLACEHOLDER_IMAGE, '/product-placeholder.webp');
   assert.equal(normalizeProductImageSrc(undefined), null);
   assert.equal(normalizeProductImageSrc(null), null);
   assert.equal(normalizeProductImageSrc('   '), null);
   assert.equal(normalizeProductImageSrc('N/A'), null);
   assert.equal(normalizeProductImageSrc('/placeholder.svg'), null);
+  assert.equal(normalizeProductImageSrc('/product-placeholder.png'), null);
+  assert.equal(normalizeProductImageSrc('/product-placeholder.webp'), null);
   assert.equal(normalizeProductImageSrc('/categories/plc-systems.png'), null);
   assert.equal(normalizeProductImageSrc('relative-broken-path.jpg'), null);
 
   assert.equal(resolveProductImage(''), PRODUCT_PLACEHOLDER_IMAGE);
   assert.equal(resolveProductImage('/placeholder.svg'), PRODUCT_PLACEHOLDER_IMAGE);
+  assert.equal(resolveProductImage('/product-placeholder.png'), PRODUCT_PLACEHOLDER_IMAGE);
   assert.equal(
     resolveProductImage('https://res.cloudinary.com/aedvwuiw/image/upload/v1/siemens.jpg'),
     'https://res.cloudinary.com/aedvwuiw/image/upload/v1/siemens.jpg'
@@ -580,7 +585,7 @@ test('Product Image: builds deduplicated gallery list and handles Next image opt
     'https://vendor.example.com/broken-or-external.jpg',
   ]);
 
-  assert.equal(isNextImageOptimizable('/product-placeholder.png'), true);
+  assert.equal(isNextImageOptimizable('/product-placeholder.webp'), true);
   assert.equal(isNextImageOptimizable('/placeholder.svg'), false);
   assert.equal(isNextImageOptimizable('https://res.cloudinary.com/aedvwuiw/image/upload/v1/unit-1.jpg'), true);
   assert.equal(isNextImageOptimizable('https://vendor.example.com/external.jpg'), false);
@@ -818,11 +823,12 @@ test('Product SEO: repairs typo/weak metaTitle and raw newline metaDescription t
   assert.ok(overview.applicationNotes.toLowerCase().includes('nameplate'));
 });
 
-test('Storefront Image Visibility: enforces real non-placeholder photography requirement', () => {
+test('Storefront Image Visibility: keeps real-photo detection strict for Image SEO while publishing fallback listings', () => {
   assert.equal(hasRealProductImage(null), false);
   assert.equal(hasRealProductImage({ title: 'No Img', image: '' }), false);
   assert.equal(hasRealProductImage({ title: 'Legacy Icon', image: '/categories/plc-systems.webp' }), false);
-  assert.equal(hasRealProductImage({ title: 'Placeholder', image: '/product-placeholder.png', images: ['N/A'] }), false);
+  assert.equal(hasRealProductImage({ title: 'Placeholder PNG', image: '/product-placeholder.png', images: ['N/A'] }), false);
+  assert.equal(hasRealProductImage({ title: 'Placeholder WebP', image: '/product-placeholder.webp', images: ['N/A'] }), false);
   assert.equal(
     hasRealProductImage({
       title: 'Schneider TM251MESE',
@@ -838,7 +844,7 @@ test('Storefront Image Visibility: enforces real non-placeholder photography req
     }),
     true
   );
-  assert.ok(Array.isArray(STOREFRONT_PRODUCT_FILTER.$and) && STOREFRONT_PRODUCT_FILTER.$and.length === 2);
+  assert.ok(Array.isArray(STOREFRONT_PRODUCT_FILTER.$or));
 });
 
 test('Google Images SEO: emits distinct per-photo metadata and binds all ImageObjects to canonical URL', () => {
@@ -964,6 +970,122 @@ test('Welcome Popup: triggers only after visitor exploration, exposes 4 purposes
   assert.equal(searchHint?.productTitle, '6ES7315-2EH14-0AB0');
   assert.equal(searchHint?.partNumber, '6ES7315-2EH14-0AB0');
   assert.equal(formatAutoFilledProductLabel(searchHint), '6ES7315-2EH14-0AB0');
+
+  const productUrlHint = extractProductHintFromLocation('/product/schneider-electric-ltmr08pfm-motor-controller', '');
+  assert.equal(productUrlHint?.source, 'product-page');
+  assert.equal(productUrlHint?.partNumber, 'LTMR08PFM');
+  assert.ok(productUrlHint?.productTitle?.includes('LTMR08PFM'));
+
+  const brandUrlHint = extractProductHintFromLocation('/brand/Schneider%20Electric', '');
+  assert.equal(brandUrlHint?.source, 'brand');
+  assert.equal(brandUrlHint?.brandName, 'Schneider Electric');
+
+  const categoryParamHint = extractProductHintFromLocation('/products', '?category=plc-systems');
+  assert.equal(categoryParamHint?.source, 'category');
+  assert.equal(categoryParamHint?.productTitle, 'Plc Systems');
+});
+
+test('Catalog CSV SEO/AEO/GEO: template parses FAQs, entities, approvals, and validates SEO lengths', () => {
+  const parsedTemplate = parseMasterCatalogueCsv(generateMasterCatalogueCsvTemplate());
+  assert.equal(parsedTemplate.errors.length, 0);
+  const row0 = parsedTemplate.rows[0];
+  assert.ok(row0.focusKeyword);
+  assert.ok(Array.isArray(row0.secondaryKeywords) && row0.secondaryKeywords.length >= 4);
+  assert.ok(Array.isArray(row0.altPartNumbers) && row0.altPartNumbers.includes('6ES73152EH140AB0'));
+  assert.ok(row0.summary && row0.summary.length > 30);
+  assert.ok(Array.isArray(row0.faq) && row0.faq.length === 2);
+  assert.ok(Array.isArray(row0.approvals) && row0.approvals.includes('CE'));
+  assert.deepEqual(row0.replaces, ['6ES7315-2EH13-0AB0']);
+  assert.deepEqual(row0.successorParts, ['6ES7515-2AM01-0AB0']);
+
+  const seoErrors = validateSeo(
+    {
+      focus_keyword: row0.focusKeyword,
+      secondary_keywords: row0.secondaryKeywords,
+      meta_title: row0.metaTitle,
+      meta_description: row0.metaDescription,
+      slug: row0.slug,
+      summary: row0.summary,
+      description: row0.description,
+      faq: row0.faq.map((f) => ({ q: f.question, a: f.answer })),
+    },
+    {
+      name: row0.title,
+      brand: row0.brandName || '',
+      partNumber: row0.partNumber || '',
+      modelSeries: row0.modelNumber || '',
+      condition: row0.condition || 'refurbished-tested',
+      warranty: row0.warranty || '',
+      testMethod: row0.testMethod || '',
+      specs: Object.entries(row0.specifications || {}).map(([label, value]) => ({ label, value })),
+    }
+  );
+  assert.deepEqual(seoErrors, []);
+
+  assert.deepEqual(parseListCell('DNV; CE; UL'), ['DNV', 'CE', 'UL']);
+  assert.deepEqual(parseFaqCell('[{"q":"Voltage?","a":"24V DC"}]'), [
+    { question: 'Voltage?', answer: '24V DC' },
+  ]);
+  assert.deepEqual(parseFaqCell('Voltage? :: 24V DC ;; Port? :: PROFINET'), [
+    { question: 'Voltage?', answer: '24V DC' },
+    { question: 'Port?', answer: 'PROFINET' },
+  ]);
+
+  const roundTripCsv = exportProductsToCsv([
+    {
+      title: 'Schneider Electric LTMR08PFM Motor Controller',
+      slug: 'schneider-electric-ltmr08pfm-motor-controller',
+      partNumber: 'LTMR08PFM',
+      modelNumber: 'TeSys T LTMR',
+      gtin: '3389119404723',
+      altPartNumbers: ['LTMR 08 PFM', 'LTMR-08PFM'],
+      brandName: 'Schneider Electric',
+      category: { slug: 'motor-controllers' },
+      coreCategory: 'Marine & Industrial Automation',
+      division: 'both',
+      condition: 'used-tested',
+      availability: 'in-stock',
+      testingStatus: 'Power-on check',
+      testMethod: '100-240V AC bench power & Modbus check',
+      warranty: '29 days',
+      leadTime: '1-2 business days',
+      originLocation: 'Bhavnagar / Alang Stock Hub',
+      countryOfOrigin: 'Indonesia',
+      hardwareRevision: 'PV 04',
+      firmwareRevision: 'V2.6',
+      weight: '0.45 kg',
+      dimensions: '91 x 61 x 122 mm',
+      focusKeyword: 'Schneider LTMR08PFM Motor Controller',
+      secondaryKeywords: ['LTMR08PFM marine', 'TeSys T controller'],
+      metaTitle: 'LTMR08PFM Schneider Electric Motor Controller | Tawwakal',
+      metaDescription: 'Schneider Electric LTMR08PFM TeSys T motor controller in used condition. Request unit photos, Modbus checks and quotation from Tawwakal.',
+      summary: 'Schneider Electric LTMR08PFM TeSys T motor management controller for 100-240V AC and Modbus RTU.',
+      description: 'TeSys T LTMR08PFM motor controller stocked in Bhavnagar.',
+      keywords: ['LTMR08PFM', 'TeSys T'],
+      specifications: { Control: '100-240V AC', Protocol: 'Modbus RTU' },
+      faq: [{ question: 'What control voltage does LTMR08PFM use?', answer: '100-240V AC.' }],
+      approvals: ['CE', 'UL', 'CSA'],
+      replaces: ['LTMR08PF'],
+      successorParts: ['LTMR08PFM'],
+      image: 'https://res.cloudinary.com/demo/image/upload/v1/main.jpg',
+      images: ['https://res.cloudinary.com/demo/image/upload/v1/side.jpg'],
+      imageAlts: ['LTMR08PFM front view', 'LTMR08PFM nameplate'],
+      imageRightsConfirmed: true,
+      seoApproved: true,
+      status: 'published',
+    },
+  ]);
+
+  const parsedRoundTrip = parseMasterCatalogueCsv(roundTripCsv);
+  assert.equal(parsedRoundTrip.errors.length, 0);
+  const rt = parsedRoundTrip.rows[0];
+  assert.equal(rt.gtin, '3389119404723');
+  assert.deepEqual(rt.altPartNumbers, ['LTMR 08 PFM', 'LTMR-08PFM']);
+  assert.equal(rt.seoApproved, true);
+  assert.equal(rt.faq?.[0]?.question, 'What control voltage does LTMR08PFM use?');
+  assert.deepEqual(rt.approvals, ['CE', 'UL', 'CSA']);
+  assert.deepEqual(rt.images, ['https://res.cloudinary.com/demo/image/upload/v1/side.jpg']);
+  assert.deepEqual(rt.imageAlts, ['LTMR08PFM front view', 'LTMR08PFM nameplate']);
 });
 
 test('Site Freshness: formats global constant and per-product update dates cleanly for footer and JSON-LD', () => {

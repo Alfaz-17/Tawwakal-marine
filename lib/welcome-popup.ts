@@ -71,6 +71,7 @@ export function extractProductHintFromLocation(
   const q = String(params?.get('q') || params?.get('search') || '').trim();
   const paramProduct = String(params?.get('product') || '').trim();
   const paramPart = String(params?.get('partNumber') || '').trim();
+  const paramCategory = String(params?.get('category') || '').trim();
 
   if (paramProduct || paramPart) {
     return {
@@ -88,11 +89,52 @@ export function extractProductHintFromLocation(
     };
   }
 
+  if (pathname?.startsWith('/product/')) {
+    const rawSlug = decodeURIComponent(pathname.slice('/product/'.length)).split('/')[0]?.trim() || '';
+    if (rawSlug) {
+      const tokens = rawSlug.split('-').filter(Boolean);
+      const formattedTokens = tokens.map((t) =>
+        /\d/.test(t) ? t.toUpperCase() : t.replace(/^\w/, (c) => c.toUpperCase())
+      );
+      const partTokens = tokens.filter((t) => /\d/.test(t));
+      const detectedPart = partTokens.length >= 2 && rawSlug.includes('-')
+        ? partTokens.join('-').toUpperCase()
+        : partTokens[0]?.toUpperCase();
+      return {
+        productTitle: formattedTokens.join(' '),
+        partNumber: detectedPart || undefined,
+        source: 'product-page',
+      };
+    }
+  }
+
+  if (pathname?.startsWith('/brand/')) {
+    const rawBrand = decodeURIComponent(pathname.slice('/brand/'.length)).split('/')[0]?.trim() || '';
+    if (rawBrand) {
+      const formattedBrand = rawBrand.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      return {
+        productTitle: `${formattedBrand} Spare Parts`,
+        brandName: formattedBrand,
+        source: 'brand',
+      };
+    }
+  }
+
   if (pathname?.startsWith('/products/')) {
     const slug = decodeURIComponent(pathname.replace('/products/', '')).replace(/-/g, ' ').trim();
     if (slug) {
       return {
         productTitle: slug.replace(/\b\w/g, (c) => c.toUpperCase()),
+        source: 'category',
+      };
+    }
+  }
+
+  if (pathname === '/products' && paramCategory && paramCategory.toLowerCase() !== 'all') {
+    const catLabel = decodeURIComponent(paramCategory).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    if (catLabel) {
+      return {
+        productTitle: catLabel,
         source: 'category',
       };
     }

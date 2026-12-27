@@ -7,7 +7,7 @@ import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
 import {
   PUBLISHED_PRODUCT_FILTER,
-  PRODUCT_WITH_IMAGE_FILTER,
+  hasRealProductImage,
   buildFlexiblePartSearchPattern,
   resolveProductWarranty,
 } from '@/lib/seo/product-seo';
@@ -53,7 +53,7 @@ export async function GET(req: Request) {
     const andConditions: Record<string, any>[] = [];
 
     if (!includeUnpublished) {
-      andConditions.push(PUBLISHED_PRODUCT_FILTER, PRODUCT_WITH_IMAGE_FILTER);
+      andConditions.push(PUBLISHED_PRODUCT_FILTER);
     }
 
     // Filter by Division (industrial-automation vs marine-automation)
@@ -145,7 +145,7 @@ export async function GET(req: Request) {
       query.$and = andConditions;
     }
 
-    let productsQuery = Product.find(query)
+    const productsQuery = Product.find(query)
       .select(
         includeUnpublished
           ? 'title slug partNumber modelNumber brandName coreCategory availability condition image images category brand featured division originLocation warranty testingStatus sku status datasheetUrl verificationSource verifiedAt imageRightsConfirmed description metaTitle metaDescription keywords specifications seoApproved noindex seoGeneratedAt seoPromptVersion imageAlts reviews faq gtin focusKeyword secondaryKeywords summary altPartNumbers alternatePartNumbers'
@@ -155,16 +155,22 @@ export async function GET(req: Request) {
       .populate('brand', 'name logo')
       .sort({ featured: -1, createdAt: -1 });
 
-    if (limit > 0) {
-      const skip = (page - 1) * limit;
-      if (skip > 0) {
-        productsQuery = productsQuery.skip(skip);
-      }
-      productsQuery = productsQuery.limit(limit);
+    const rawProducts = await productsQuery.lean();
+    if (!includeUnpublished) {
+      rawProducts.sort((a: any, b: any) => {
+        const featDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+        if (featDiff !== 0) return featDiff;
+        const realDiff = (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0);
+        if (realDiff !== 0) return realDiff;
+        return 0;
+      });
     }
 
-    const rawProducts = await productsQuery.lean();
-    const products = rawProducts.map((p: any) => ({
+    const slicedProducts = limit > 0
+      ? rawProducts.slice((page - 1) * limit, (page - 1) * limit + limit)
+      : rawProducts;
+
+    const products = slicedProducts.map((p: any) => ({
       ...p,
       warranty: resolveProductWarranty(p.warranty),
     }));

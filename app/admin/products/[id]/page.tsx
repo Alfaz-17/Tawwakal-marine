@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
-import { PRODUCT_PLACEHOLDER_IMAGE, resolveProductImage } from '@/lib/product-image';
+import { PRODUCT_PLACEHOLDER_IMAGE, normalizeProductImageSrc, resolveProductImage } from '@/lib/product-image';
 import { requestProductSeoDraft, SeoGeneratorSection } from '@/components/admin/seo-generator-section';
 import { buildDefaultProductImageAlts, DEFAULT_PRODUCT_WARRANTY, resolveProductWarranty } from '@/lib/seo/product-seo';
 import { ProductFormGuide } from '@/components/admin/product-form-guide';
@@ -119,7 +119,7 @@ export default function AdminProductEditPage() {
         if (prod.coreCategory || prod.category?.coreCategory) {
           setSelectedCoreFilter(prod.coreCategory || prod.category?.coreCategory);
         }
-        setExistingImage(prod.image || '');
+        setExistingImage(normalizeProductImageSrc(prod.image) || '');
         setExistingImages(prod.images || []);
         setCategories(catRes.data);
         if (settingsRes) {

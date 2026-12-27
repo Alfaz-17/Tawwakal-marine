@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { MessageSquarePlus, X } from "lucide-react"
 import { OrderForm } from "@/components/order-form"
 import { WelcomeEnquiryPopup } from "@/components/welcome-enquiry-popup"
-import type { ActivePageProductContext } from "@/lib/welcome-popup"
+import { extractProductHintFromLocation, type ActivePageProductContext } from "@/lib/welcome-popup"
 
 export interface QuickEnquiryPayload {
   productId?: string
@@ -41,26 +41,58 @@ export function useQuickEnquiry() {
 
 export function QuickEnquiryProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const currentPath = pathname || ""
   const [payload, setPayload] = useState<QuickEnquiryPayload | null>(null)
-  const [activePageContext, setActivePageContext] = useState<ActivePageProductContext | null>(null)
+  const [contextEntry, setContextEntry] = useState<{
+    pathname: string
+    ctx: ActivePageProductContext | null
+  }>({ pathname: currentPath, ctx: null })
   const [welcomeHandledSignal, setWelcomeHandledSignal] = useState(0)
 
   const isOpen = payload !== null
   const isAdmin = pathname?.startsWith("/admin")
   const hideFloating = isAdmin || pathname === "/contact" || pathname?.startsWith("/product/") || isOpen
 
-  useEffect(() => {
-    setActivePageContext(null)
-  }, [pathname])
+  const activePageContext = contextEntry.pathname === currentPath ? contextEntry.ctx : null
+
+  const setActivePageContext = useCallback(
+    (ctx: ActivePageProductContext | null) => {
+      setContextEntry({ pathname: currentPath, ctx })
+    },
+    [currentPath]
+  )
 
   const closeQuickEnquiry = useCallback(() => {
     setPayload(null)
   }, [])
 
-  const openQuickEnquiry = useCallback((nextPayload?: QuickEnquiryPayload) => {
-    setWelcomeHandledSignal((s) => s + 1)
-    setPayload(nextPayload || {})
-  }, [])
+  const openQuickEnquiry = useCallback(
+    (nextPayload?: QuickEnquiryPayload) => {
+      setWelcomeHandledSignal((s) => s + 1)
+      if (nextPayload && Object.keys(nextPayload).length > 0) {
+        setPayload(nextPayload)
+        return
+      }
+      const fallbackHint =
+        activePageContext ||
+        (typeof window !== "undefined"
+          ? extractProductHintFromLocation(currentPath, window.location.search)
+          : null)
+      if (fallbackHint) {
+        setPayload({
+          productId: fallbackHint.productId,
+          productTitle: fallbackHint.productTitle,
+          partNumber: fallbackHint.partNumber,
+          modelNumber: fallbackHint.modelNumber,
+          brandName: fallbackHint.brandName,
+          conditionLabel: fallbackHint.conditionLabel,
+        })
+        return
+      }
+      setPayload({})
+    },
+    [activePageContext, currentPath]
+  )
 
   useEffect(() => {
     if (!isOpen) return
@@ -120,7 +152,7 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#0B153B]/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            className="fixed inset-0 z-[60] bg-[#0B153B]/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
             onClick={closeQuickEnquiry}
           >
             <motion.div

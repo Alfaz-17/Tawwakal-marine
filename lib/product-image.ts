@@ -1,4 +1,4 @@
-export const PRODUCT_PLACEHOLDER_IMAGE = '/product-placeholder.png';
+export const PRODUCT_PLACEHOLDER_IMAGE = '/product-placeholder.webp';
 export const PRODUCT_OG_FALLBACK_IMAGE = '/og-image.png';
 
 const PLACEHOLDER_TOKENS = new Set([
@@ -14,6 +14,10 @@ const PLACEHOLDER_TOKENS = new Set([
   'placeholder.jpg',
   '/placeholder.png',
   'placeholder.png',
+  '/product-placeholder.png',
+  'product-placeholder.png',
+  '/product-placeholder.webp',
+  'product-placeholder.webp',
   PRODUCT_PLACEHOLDER_IMAGE,
 ]);
 

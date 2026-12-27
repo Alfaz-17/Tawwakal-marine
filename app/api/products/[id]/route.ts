@@ -5,7 +5,7 @@ import { Product, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
 import { getCache, setCache, invalidateCache } from '@/lib/cache';
-import { isProductPublished, hasRealProductImage, resolveProductWarranty } from '@/lib/seo/product-seo';
+import { isProductPublished, resolveProductWarranty } from '@/lib/seo/product-seo';
 import { validateAndNormalizeProductPayload } from '@/lib/product-validation';
 
 function escapeRegex(str: string): string {
@@ -46,7 +46,7 @@ export async function GET(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    if (!isProductPublished(product) || !hasRealProductImage(product)) {
+    if (!isProductPublished(product)) {
       const session = await getSession();
       if (!session) {
         return NextResponse.json({ error: 'Product not found' }, { status: 404 });

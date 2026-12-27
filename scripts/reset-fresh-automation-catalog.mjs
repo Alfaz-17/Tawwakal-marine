@@ -153,7 +153,7 @@ export async function main() {
   console.log('Validated clean local catalog payload:');
   console.log(`  - Target clean categories : ${seedCats.length} (3 core automation sectors only)`);
   console.log(`  - Target published seed   : ${seedProducts.length} products`);
-  console.log(`  - Target CSV batches 1-4  : ${csvRows.length} products (research-candidate)`);
+  console.log(`  - Target CSV batches 1-4  : ${csvRows.length} products (using CSV status or published)`);
   console.log(`  - Target fresh total      : ${seedProducts.length + csvRows.length} products\n`);
 
   const uri = readMongoUri();
@@ -333,7 +333,7 @@ export async function main() {
       specifications: row.specifications,
       ...(row.verificationSource ? { verificationSource: row.verificationSource } : {}),
       imageRightsConfirmed: false,
-      status: 'research-candidate',
+      status: row.status || 'published',
       price: 0,
       featured: false,
       createdAt: now,
