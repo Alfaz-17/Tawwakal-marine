@@ -61,7 +61,7 @@ import {
   repairSeoSlug,
   validateSeo,
 } from '../lib/seo/validate.ts';
-import { SEO_SYSTEM_PROMPT } from '../lib/seo/prompt.ts';
+import { PROMPT_VERSION, SEO_SYSTEM_PROMPT } from '../lib/seo/prompt.ts';
 import {
   ENQUIRY_PURPOSES,
   extractProductHintFromLocation,
@@ -1238,6 +1238,41 @@ test('category SEO handles directory brand detection and dynamic fallback catego
   assert.ok(overridden.metaDescription.startsWith('Custom validated PLC systems'));
   assert.equal(overridden.h1Heading, 'Custom PLC Systems H1 Heading');
   assert.equal(overridden.keywords[0], 'custom admin plc keyword');
+});
+
+test('Marine system SEO overview, FAQs, and v3 prompt cover overlapping competitor segments cleanly', () => {
+  assert.equal(PROMPT_VERSION, 'v3');
+  assert.ok(SEO_SYSTEM_PROMPT.includes('Alternate Part Formats'));
+  assert.ok(SEO_SYSTEM_PROMPT.includes('Marine Vessel / Industrial System Applications'));
+
+  const omdOverview = buildProductOverview({
+    title: 'Graviner MK6 Oil Mist Detector — 44782-K071-02',
+    partNumber: '44782-K071-02',
+    brandName: 'Graviner',
+    condition: 'used-tested',
+    category: { name: 'Oil Mist Detectors' },
+  });
+  assert.ok(omdOverview.applicationNotes.toLowerCase().includes('crankcase'));
+  assert.ok(omdOverview.applicationNotes.toLowerCase().includes('nameplate'));
+
+  const omdFaqs = buildProductFaqs({
+    title: 'Graviner MK6 Oil Mist Detector — 44782-K071-02',
+    partNumber: '44782-K071-02',
+    brandName: 'Graviner',
+    condition: 'used-tested',
+    category: { name: 'Oil Mist Detectors' },
+  });
+  assert.ok(omdFaqs.some((f) => f.question.toLowerCase().includes('compatibility')));
+
+  const purifierOverview = buildProductOverview({
+    title: 'Alfa Laval Heatpac EHS Control Board — 3183045463',
+    partNumber: '3183045463',
+    brandName: 'Alfa Laval',
+    condition: 'used-tested',
+    category: { name: 'Controllers & Control Units' },
+  });
+  assert.ok(purifierOverview.applicationNotes.toLowerCase().includes('purifier'));
+  assert.ok(purifierOverview.applicationNotes.toLowerCase().includes('nameplate'));
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

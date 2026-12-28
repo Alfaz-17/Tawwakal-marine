@@ -620,15 +620,30 @@ export function buildProductOverview(product: any): ProductOverviewContent {
   } else if (/drive|vfd|inverter|servo/i.test(lowerCtx)) {
     applicationNotes =
       `This ${brandName} ${identifier} drive/inverter module supports industrial motor-speed control in pumps, fans, conveyors, winches, and marine auxiliary machinery. Before ordering an exact replacement drive, engineering teams should confirm the mains supply voltage, kW/HP rating, frame code, and option-board suffix printed on the drive chassis nameplate.`;
-  } else if (/plc|logic\s*controller|modicon|simatic|repeater|profibus|cpu/i.test(lowerCtx)) {
+  } else if (/oil mist|visatron|graviner|omd|md-9/i.test(lowerCtx)) {
     applicationNotes =
-      `${brandName} ${identifier} hardware is built for automated machine control, industrial fieldbus segmentation, and marine monitoring cabinets. Confirm the exact catalog suffix, supply voltage (24V DC where applicable), bus communication protocol, and firmware or hardware revision against your existing panel bill of materials prior to installation.`;
+      `This ${brandName} ${identifier} oil mist monitoring unit is designed for two-stroke and four-stroke marine propulsion and auxiliary diesel crankcase protection systems. Before ordering, superintendents should confirm sensor head type, valve/measuring-box interface, operating voltage suffix, and system mark/revision on the engine-room nameplate.`;
+  } else if (/purifier|separator|alfa laval|westfalia|viscochief|heatpac|epc-|mtc60/i.test(lowerCtx)) {
+    applicationNotes =
+      `This ${brandName} ${identifier} spare is used in marine fuel oil, lube oil purifier, separator, and viscosity-control installations. Verify the exact board/valve part code, EPC/control revision, heater or solenoid voltage rating, and nameplate label against your vessel purifier system before dispatch.`;
+  } else if (/fire|smoke|heat detector|salwico|autronica|consilium|bhh-|cs3000|cs4000|flame/i.test(lowerCtx)) {
+    applicationNotes =
+      `This ${brandName} ${identifier} safety component supports shipboard and industrial fire detection, gas/smoke alarm loops, and burner flame supervision panels. Always verify loop protocol, Ex/hazardous-area suffix where specified, detector base pinout, and firmware/board revision on your existing panel nameplate.`;
+  } else if (/autochief|norcontrol|nabco|nabtesco|lyngso|kongsberg|stn atlas|sam electronics|jrcs|telegraph|engine room|alarm|monitoring|geamar|epp |emp /i.test(lowerCtx)) {
+    applicationNotes =
+      `This ${brandName} ${identifier} marine control hardware supports vessel engine-room alarm monitoring systems (AMS), propulsion/telegraph stations, and automated power-management cabinets. Confirm the full PCB/module revision, EPROM or software version, terminal block layout, and cabinet nameplate code prior to replacement.`;
+  } else if (/plc|logic\s*controller|modicon|simatic|repeater|profibus|cpu|i\/o|pcb|board|card/i.test(lowerCtx)) {
+    applicationNotes =
+      `${brandName} ${identifier} hardware is built for automated machine control, industrial fieldbus segmentation, and marine monitoring cabinets. Confirm the exact catalog suffix, supply voltage (such as 24V DC where specified), bus communication protocol, and firmware or hardware revision against your existing panel bill of materials and nameplate prior to installation.`;
   } else if (/hmi|touch|panel|display|wcu|watch cabin/i.test(lowerCtx)) {
     applicationNotes =
-      `${brandName} ${identifier} operator panels are deployed for machine visualization, PLC interface monitoring, and vessel control-room stations. When replacing an existing ${brandName} touch panel, verify supply voltage (e.g., 24V DC where specified), rear communication ports, and front bezel dimensions against your existing cabinet cutout.`;
-  } else if (/kongsberg|alarm|detector|oil mist|radar|navigation|sensor|transmitter/i.test(lowerCtx)) {
+      `${brandName} ${identifier} operator panels are deployed for machine visualization, PLC interface monitoring, and vessel control-room stations. When replacing an existing ${brandName} touch panel, verify supply voltage, rear communication ports, and front bezel dimensions against your existing cabinet cutout and nameplate.`;
+  } else if (/radar|navigation|meter|rpm|synchroscope|indicator|sensor|transmitter|governor|avr|voltage regulator|relay|breaker/i.test(lowerCtx)) {
     applicationNotes =
-      `${brandName} ${identifier} equipment supports critical vessel automation, safety monitoring, and engine-room instrumentation loops. Match the complete hardware code, revision index, and signal rating on your shipboard spare list before confirming dispatch.`;
+      `${brandName} ${identifier} instrumentation and protection hardware supports bridge navigation, generator synchronization, propulsion feedback, and industrial process loops. Match the complete hardware code, scale/range marking, revision index, and signal rating on your equipment nameplate before confirming dispatch.`;
+  } else {
+    applicationNotes =
+      `${brandName} ${identifier} hardware is stocked for drop-in maintenance across marine engine rooms, offshore assets, and industrial automation panels. Confirm the complete part number, revision suffix, and supply rating on your existing unit nameplate before ordering.`;
   }
 
   const conditionVerification =
@@ -725,6 +740,16 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
     faqs.push({
       question: `What details should be confirmed when ordering ${formattedBrand || ''} ${identifier} HMI hardware?`.replace(/\s+/g, ' ').trim(),
       answer: `Confirm the exact HMI part suffix, DC power rating (e.g., 24V DC where applicable), serial/communication ports, and touch-panel revision on your rear nameplate. If your plant uses an older backup project file, check hardware revision compatibility with your commissioning engineer prior to swap.`,
+    });
+  } else if (/oil mist|visatron|graviner|omd|md-9/i.test(lowerCtx)) {
+    faqs.push({
+      question: `How do I verify compatibility for ${formattedBrand || ''} ${identifier} oil mist equipment?`.replace(/\s+/g, ' ').trim(),
+      answer: `Match the complete part code, detector/measuring-head model series, valve box type, and DC power or alarm relay configuration on your engine-room unit nameplate. Request unedited chassis and label photos via Send Enquiry before dispatch.`,
+    });
+  } else if (/autochief|norcontrol|nabco|nabtesco|lyngso|kongsberg|stn atlas|sam electronics|jrcs|fire|salwico|autronica|consilium|purifier|alfa laval|westfalia/i.test(lowerCtx)) {
+    faqs.push({
+      question: `What revision and system checks apply before replacing ${formattedBrand || ''} ${identifier}?`.replace(/\s+/g, ' ').trim(),
+      answer: `Confirm the exact PCB/module part number, hardware revision, EPROM/firmware sticker (where fitted), and vessel control-system family against your shipboard spare list or rear nameplate. You can send a photo of your existing board label with your enquiry for side-by-side matching.`,
     });
   }
 
