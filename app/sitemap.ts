@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: getProductCanonicalUrl(p, p.slug || String(p._id)),
         lastModified: new Date(p.updatedAt || new Date()),
         changeFrequency: 'weekly' as const,
-        priority: 0.9,
+        priority: 1.0,
         ...(productImages.length > 0 ? { images: productImages } : {}),
       }
     })
