@@ -13,8 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: staticLastModified, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${baseUrl}/products`, lastModified: staticLastModified, changeFrequency: 'daily', priority: 0.95 },
-    { url: `${baseUrl}/brands`, lastModified: staticLastModified, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${baseUrl}/products`, lastModified: staticLastModified, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/brands`, lastModified: staticLastModified, changeFrequency: 'weekly', priority: 1.0 },
     { url: `${baseUrl}/about`, lastModified: staticLastModified, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/contact`, lastModified: staticLastModified, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog`, lastModified: staticLastModified, changeFrequency: 'weekly', priority: 0.8 },
@@ -38,12 +38,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? products.filter((p: any) => isProductIndexable(p))
       : []
 
-    const activeCategoryIds = new Set<string>()
     const activeBrandIds = new Set<string>()
     const activeBrandNames = new Set<string>()
 
     for (const p of indexableProducts as any[]) {
-      if (p.category) activeCategoryIds.add(String(p.category))
       if (p.brand) activeBrandIds.add(String(p.brand))
       if (p.brandName && String(p.brandName).trim()) {
         activeBrandNames.add(String(p.brandName).trim().toLowerCase())
@@ -70,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             url: `${baseUrl}/products/${c.slug || c._id}`,
             lastModified: new Date(c.updatedAt || staticLastModified),
             changeFrequency: 'weekly' as const,
-            priority: activeCategoryIds.has(String(c._id)) ? 0.9 : 0.85,
+            priority: 1.0,
           }))
       : []
 
@@ -89,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             url: `${baseUrl}/brand/${encodeURIComponent(b.name)}`,
             lastModified: new Date(b.updatedAt || new Date()),
             changeFrequency: 'monthly' as const,
-            priority: 0.8,
+            priority: 1.0,
           }))
       : []
 
