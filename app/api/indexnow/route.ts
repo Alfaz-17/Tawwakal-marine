@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server'
 import connectToDatabase from '@/lib/db'
-import { Product, Category, Brand } from '@/lib/models'
+import { Product, Category, Brand, Blog } from '@/lib/models'
 import { getSession } from '@/lib/auth'
-import { PUBLISHED_PRODUCT_FILTER, isProductIndexable } from '@/lib/seo/product-seo'
+import {
+  STOREFRONT_PRODUCT_FILTER,
+  getProductCanonicalUrl,
+  isProductIndexable,
+} from '@/lib/seo/product-seo'
+import { isDisallowedOtherLabel } from '@/lib/catalog/taxonomy'
 
 const INDEXNOW_KEY = '41e46c7f8a7d425b966f365bc9fa4219'
 const HOST = 'tawwakalautomation.com'
@@ -39,22 +44,21 @@ async function handleIndexNow(req: Request) {
 
     if (urlList.length === 0) {
       await connectToDatabase()
-      const [products, categories, brands] = await Promise.all([
-        Product.find(PUBLISHED_PRODUCT_FILTER)
-          .select('slug _id title partNumber modelNumber sku description specifications category brand brandName status')
-          .limit(500)
+      const [products, categories, brands, blogs] = await Promise.all([
+        Product.find(STOREFRONT_PRODUCT_FILTER)
+          .select('slug _id title partNumber modelNumber sku description specifications category brand brandName status noindex canonicalOverride')
+          .limit(5000)
           .lean(),
-        Category.find({}).select('slug _id').lean(),
+        Category.find({}).select('slug name _id').lean(),
         Brand.find({}).select('name _id').lean(),
+        Blog.find({}).select('slug _id').lean(),
       ])
 
       const indexableProducts = products.filter(isProductIndexable)
-      const activeCategoryIds = new Set<string>()
       const activeBrandIds = new Set<string>()
       const activeBrandNames = new Set<string>()
 
       for (const p of indexableProducts as any[]) {
-        if (p.category) activeCategoryIds.add(String(p.category))
         if (p.brand) activeBrandIds.add(String(p.brand))
         if (p.brandName) activeBrandNames.add(String(p.brandName).trim().toLowerCase())
       }
@@ -67,9 +71,9 @@ async function handleIndexNow(req: Request) {
         `${baseUrl}/about`,
         `${baseUrl}/contact`,
         `${baseUrl}/blog`,
-        ...indexableProducts.map((p: any) => `${baseUrl}/product/${p.slug || p._id}`),
+        ...indexableProducts.map((p: any) => getProductCanonicalUrl(p, p.slug || String(p._id))),
         ...categories
-          .filter((c: any) => activeCategoryIds.has(String(c._id)))
+          .filter((c: any) => !isDisallowedOtherLabel(c?.slug) && !isDisallowedOtherLabel(c?.name))
           .map((c: any) => `${baseUrl}/products/${c.slug || c._id}`),
         ...brands
           .filter((b: any) => {
@@ -82,6 +86,7 @@ async function handleIndexNow(req: Request) {
             return false
           })
           .map((b: any) => `${baseUrl}/brand/${encodeURIComponent(b.name)}`),
+        ...blogs.map((b: any) => `${baseUrl}/blog/${b.slug || b._id}`),
       ]
     }
 
