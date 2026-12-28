@@ -153,10 +153,14 @@ export async function getProducts(options?: {
     }
 
     const cursor = Product.find(query)
-      .select('title slug partNumber modelNumber brandName condition availability warranty image images category brand division sku status featured createdAt')
+      .select('title slug partNumber modelNumber brandName condition availability warranty image images imageRightsConfirmed category brand division sku status featured createdAt')
       .populate('category', 'name slug division')
       .populate('brand', 'name')
-      .sort({ featured: -1, createdAt: -1 })
+      .sort({ featured: -1, imageRightsConfirmed: -1, createdAt: -1 })
+
+    if (options?.limit && options.limit > 0) {
+      cursor.limit(Math.max(options.limit * 2, 72))
+    }
 
     const rawProducts = (serialize(await cursor.lean()) as any[]).map((p) => ({
       ...p,

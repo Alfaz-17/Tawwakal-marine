@@ -3,9 +3,10 @@
 import { useState, useEffect, useMemo, Suspense } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import { Search, SlidersHorizontal, X, FileText, Cpu, Anchor, Layers } from "lucide-react"
+import { Search, SlidersHorizontal, X, FileText, Cpu, Anchor, Layers, Loader2 } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
+import { ProductGridSkeleton } from "@/components/common/catalog-skeleton"
 import { motion, AnimatePresence } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
 import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
@@ -57,6 +58,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
   const [products, setProducts] = useState<any[]>(initialProducts || [])
   const [categories, setCategories] = useState<any[]>(initialCategories || [])
   const [searchTerm, setSearchTerm] = useState("")
+  const [debouncedSearch, setDebouncedSearch] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedDivision, setSelectedDivision] = useState("all")
   const [selectedCondition, setSelectedCondition] = useState("all")
@@ -66,6 +68,9 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     !hasInitialProducts || (typeof initialTotalCount === 'number' && (initialProducts?.length || 0) >= initialTotalCount)
   )
   const [loadingFullCatalog, setLoadingFullCatalog] = useState(false)
+  const [serverSearchResults, setServerSearchResults] = useState<any[] | null>(null)
+  const [serverSearchTotal, setServerSearchTotal] = useState<number | null>(null)
+  const [searchingServer, setSearchingServer] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
@@ -76,12 +81,22 @@ export default function ProductsContent({ initialProducts, initialCategories, in
       setSelectedCategory(next.category)
       setSelectedDivision(next.division)
       setSearchTerm(next.q)
+      setDebouncedSearch(next.q)
       setSelectedCondition(next.condition)
       setSelectedAvailability(next.availability)
       setCurrentPage(1)
     },
     []
   )
+
+  useEffect(() => {
+    const trimmed = searchTerm.trim()
+    if (trimmed === debouncedSearch.trim()) return
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm)
+    }, trimmed ? 220 : 0)
+    return () => clearTimeout(timer)
+  }, [searchTerm, debouncedSearch])
 
   const updateUrlParam = (updates: Record<string, string | null>) => {
     const rawSearch = typeof window !== "undefined" ? window.location.search : ""
@@ -131,17 +146,58 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     fetchData()
   }, [hasInitialProducts, hasInitialCategories])
 
+  const hasActiveServerFilters =
+    Boolean(debouncedSearch.trim()) ||
+    selectedCategory !== "all" ||
+    selectedDivision !== "all" ||
+    selectedCondition !== "all" ||
+    selectedAvailability !== "all"
+
+  useEffect(() => {
+    if (allLoaded || !hasInitialProducts) return
+    if (!hasActiveServerFilters) {
+      setServerSearchResults(null)
+      setServerSearchTotal(null)
+      setSearchingServer(false)
+      return
+    }
+
+    let cancelled = false
+    setSearchingServer(true)
+
+    const params: Record<string, string | number> = { limit: 500 }
+    if (debouncedSearch.trim()) params.q = debouncedSearch.trim()
+    if (selectedCategory !== "all") params.category = selectedCategory
+    if (selectedDivision !== "all") params.division = selectedDivision
+    if (selectedCondition !== "all") params.condition = selectedCondition
+    if (selectedAvailability !== "all") params.availability = selectedAvailability
+
+    api
+      .get("/products", { params })
+      .then((res) => {
+        if (cancelled) return
+        if (Array.isArray(res.data)) {
+          setServerSearchResults(res.data)
+          const rawHeader = res.headers?.["x-total-count"]
+          const parsedHeader = rawHeader ? parseInt(String(rawHeader), 10) : NaN
+          setServerSearchTotal(Number.isFinite(parsedHeader) ? parsedHeader : res.data.length)
+        }
+      })
+      .catch((error) => {
+        console.error("Error searching products:", error)
+      })
+      .finally(() => {
+        if (!cancelled) setSearchingServer(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [allLoaded, hasInitialProducts, hasActiveServerFilters, debouncedSearch, selectedCategory, selectedDivision, selectedCondition, selectedAvailability])
+
   useEffect(() => {
     if (allLoaded || loadingFullCatalog || !hasInitialProducts) return
-    const needsFullCatalog =
-      Boolean(searchTerm.trim()) ||
-      selectedCategory !== "all" ||
-      selectedDivision !== "all" ||
-      selectedCondition !== "all" ||
-      selectedAvailability !== "all" ||
-      currentPage > 3
-
-    if (!needsFullCatalog) return
+    if (hasActiveServerFilters || currentPage <= 3) return
 
     let cancelled = false
     setLoadingFullCatalog(true)
@@ -163,7 +219,11 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     return () => {
       cancelled = true
     }
-  }, [allLoaded, loadingFullCatalog, hasInitialProducts, searchTerm, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, currentPage])
+  }, [allLoaded, loadingFullCatalog, hasInitialProducts, hasActiveServerFilters, currentPage])
+
+  const sourceProducts = !allLoaded && hasActiveServerFilters && Array.isArray(serverSearchResults)
+    ? serverSearchResults
+    : products
 
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase()
@@ -173,7 +233,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
       : null
     const targetCategoryId = categoryObj ? categoryObj._id : selectedCategory
 
-    return products.filter((product) => {
+    return sourceProducts.filter((product) => {
       const matchesSearch = !q ||
         product.title?.toLowerCase().includes(q) ||
         product.partNumber?.toLowerCase().includes(q) ||
@@ -223,7 +283,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
 
       return matchesSearch && matchesCategory && matchesDivision && matchesCondition && matchesAvailability
     })
-  }, [products, searchTerm, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, categories])
+  }, [sourceProducts, searchTerm, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, categories])
 
   const isFiltering =
     Boolean(searchTerm.trim()) ||
@@ -231,10 +291,14 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     selectedDivision !== "all" ||
     selectedCondition !== "all" ||
     selectedAvailability !== "all"
+  const isWaitingForSearchDebounce = !allLoaded && searchTerm.trim() !== debouncedSearch.trim()
+  const isLoadingResults = searchingServer || loadingFullCatalog || isWaitingForSearchDebounce
   const effectiveTotalCount =
     !isFiltering && !allLoaded && typeof initialTotalCount === "number"
       ? Math.max(initialTotalCount, filteredProducts.length)
-      : filteredProducts.length
+      : !allLoaded && hasActiveServerFilters && typeof serverSearchTotal === "number"
+        ? Math.max(serverSearchTotal, filteredProducts.length)
+        : filteredProducts.length
   const totalPages = Math.ceil(effectiveTotalCount / itemsPerPage)
   const currentItems = useMemo(() => {
     const indexOfLastItem = currentPage * itemsPerPage
@@ -350,18 +414,23 @@ export default function ProductsContent({ initialProducts, initialCategories, in
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-border shadow-2xs mb-6 flex flex-col md:flex-row gap-3 items-center justify-between">
           {/* Search Box */}
           <div className="relative w-full md:max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            {isLoadingResults ? (
+              <Loader2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#008C95] animate-spin" />
+            ) : (
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            )}
             <input
               type="text"
               placeholder="Search by part number, model, brand, or name..."
-              className="w-full pl-10 pr-14 py-2.5 bg-muted/30 border border-border focus:border-accent outline-hidden text-xs sm:text-sm font-medium rounded-xl transition-colors"
+              className="w-full pl-10 pr-16 py-2.5 bg-muted/30 border border-border focus:border-accent outline-hidden text-xs sm:text-sm font-medium rounded-xl transition-colors"
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             />
             {searchTerm && (
               <button
-                onClick={() => { setSearchTerm(""); updateUrlParam({ q: null }); }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                type="button"
+                onClick={() => { setSearchTerm(""); setDebouncedSearch(""); updateUrlParam({ q: null }); }}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs font-semibold cursor-pointer"
               >
                 Clear
               </button>
@@ -452,15 +521,26 @@ export default function ProductsContent({ initialProducts, initialCategories, in
         </div>
 
         {/* Results Counter */}
-        <div className="flex items-center justify-between mb-6 text-xs text-muted-foreground">
-          <span>
-            Showing <strong>{effectiveTotalCount}</strong> equipment records
-            {loadingFullCatalog ? " (loading catalog...)" : ""}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-2">
+            {isLoadingResults && <Loader2 className="w-3.5 h-3.5 text-[#008C95] animate-spin shrink-0" />}
+            <span>
+              {isLoadingResults
+                ? searchTerm.trim()
+                  ? `Searching inventory for "${searchTerm.trim()}"...`
+                  : "Loading matching equipment..."
+                : (
+                    <>
+                      Showing <strong>{effectiveTotalCount}</strong> equipment records
+                    </>
+                  )}
+            </span>
           </span>
           {(selectedCategory !== "all" || selectedDivision !== "all" || selectedCondition !== "all" || selectedAvailability !== "all" || searchTerm) && (
             <button
               onClick={() => {
                 setSearchTerm("")
+                setDebouncedSearch("")
                 setSelectedCategory("all")
                 setSelectedDivision("all")
                 setSelectedCondition("all")
@@ -474,35 +554,30 @@ export default function ProductsContent({ initialProducts, initialCategories, in
           )}
         </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 min-h-[350px]">
-          <AnimatePresence mode="popLayout">
-            {currentItems.map((product, index) => (
-              <motion.div
-                key={product._id}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.2) }}
-              >
-                <ProductCard product={product} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-
-        {/* Loading full catalog notice during search */}
-        {loadingFullCatalog && filteredProducts.length === 0 && (
-          <div className="text-center py-16 border border-border rounded bg-white p-8">
-            <p className="text-xs sm:text-sm font-semibold text-[#0B153B] uppercase tracking-wider">
-              Searching full inventory…
-            </p>
+        {/* Product Grid or Friendly Loading Skeleton */}
+        {isLoadingResults && currentItems.length === 0 ? (
+          <ProductGridSkeleton count={8} />
+        ) : currentItems.length > 0 ? (
+          <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 min-h-[280px] transition-opacity ${isLoadingResults ? "opacity-65" : "opacity-100"}`}>
+            <AnimatePresence mode="popLayout">
+              {currentItems.map((product, index) => (
+                <motion.div
+                  key={product._id}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.2) }}
+                >
+                  <ProductCard product={product} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
-        )}
+        ) : null}
 
         {/* Empty State */}
-        {!loadingFullCatalog && filteredProducts.length === 0 && (
-          <div className="text-center py-24 border border-dashed border-border rounded bg-white p-8">
+        {!isLoadingResults && filteredProducts.length === 0 && (
+          <div className="text-center py-20 border border-dashed border-border rounded-2xl bg-white p-8">
             <h3 className="text-base font-bold text-[#0B153B] uppercase mb-2">No Matching Products Found</h3>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-6">
               If your required part number is not visible in the online catalog yet, contact our sales desk directly to check unlisted warehouse stock.
@@ -516,7 +591,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#008C95] hover:bg-[#061D45] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
             >
               <FileText className="w-4 h-4" />
-              <span>Send Quick Part Enquiry</span>
+              <span>Send Enquiry</span>
             </button>
           </div>
         )}

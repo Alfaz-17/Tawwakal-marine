@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useTransition } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
-import { Menu, X, Search, ChevronDown, ArrowRight, FileText, Mail, ShieldCheck } from "lucide-react"
+import { Menu, X, Search, ChevronDown, ArrowRight, FileText, Mail, ShieldCheck, Loader2 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Logo } from "@/components/common/logo"
 import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
@@ -17,6 +17,7 @@ export function Header() {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const [mobileOpenSector, setMobileOpenSector] = useState<string | null>(null)
+  const [isSearchingNav, startSearchTransition] = useTransition()
 
   useEffect(() => {
     setIsMenuOpen(false)
@@ -43,11 +44,13 @@ export function Header() {
     const query = String(formData.get('q') || '').trim()
     setIsMenuOpen(false)
     setIsMobileSearchOpen(false)
-    if (query) {
-      router.push(`/products?q=${encodeURIComponent(query)}`)
-    } else {
-      router.push('/products')
-    }
+    startSearchTransition(() => {
+      if (query) {
+        router.push(`/products?q=${encodeURIComponent(query)}`)
+      } else {
+        router.push('/products')
+      }
+    })
   }
 
   if (pathname?.startsWith("/admin")) return null
@@ -280,10 +283,11 @@ export function Header() {
             />
             <button
               type="submit"
-              className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#008C95] hover:bg-[#00767E] text-white flex items-center justify-center transition-colors shadow-2xs"
-              aria-label="Submit search"
+              disabled={isSearchingNav}
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#008C95] hover:bg-[#00767E] disabled:opacity-80 text-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+              aria-label={isSearchingNav ? "Searching inventory" : "Submit search"}
             >
-              <Search className="w-3.5 h-3.5" />
+              {isSearchingNav ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
             </button>
           </form>
 
@@ -341,10 +345,11 @@ export function Header() {
             />
             <button
               type="submit"
+              disabled={isSearchingNav}
               className="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#008C95] text-white flex items-center justify-center"
-              aria-label="Submit search"
+              aria-label={isSearchingNav ? "Searching inventory" : "Submit search"}
             >
-              <Search className="w-3.5 h-3.5" />
+              {isSearchingNav ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
             </button>
           </form>
         )}
@@ -576,6 +581,11 @@ export function Header() {
         )}
       </AnimatePresence>
 
+      {isSearchingNav && (
+        <div className="h-0.5 w-full bg-[#E2E8F0] overflow-hidden" role="status" aria-label="Searching catalog">
+          <div className="h-full w-1/2 bg-[#008C95] animate-pulse" />
+        </div>
+      )}
     </header>
   )
 }

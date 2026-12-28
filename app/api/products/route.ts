@@ -27,6 +27,8 @@ export async function GET(req: Request) {
     const brand = searchParams.get('brand');
     const featured = searchParams.get('featured');
     const division = searchParams.get('division');
+    const condition = searchParams.get('condition');
+    const availability = searchParams.get('availability');
     const q = searchParams.get('q') || searchParams.get('search');
     const includeUnpublishedParam = searchParams.get('includeUnpublished') === 'true';
     const parsedLimit = parseInt(searchParams.get('limit') || '0', 10);
@@ -36,13 +38,16 @@ export async function GET(req: Request) {
 
     const includeUnpublished = includeUnpublishedParam ? Boolean(await getSession()) : false;
 
-    const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${q || ''}:${limit}:${page}:${includeUnpublished ? 'all' : 'pub'}`;
-    const cachedData = getCache(cacheKey);
+    const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${condition || ''}:${availability || ''}:${q || ''}:${limit}:${page}:${includeUnpublished ? 'all' : 'pub'}`;
+    const cachedData = getCache<{ items: any[]; total: number } | any[]>(cacheKey);
     if (cachedData) {
-      return NextResponse.json(cachedData, {
+      const items = Array.isArray(cachedData) ? cachedData : cachedData.items;
+      const total = Array.isArray(cachedData) ? cachedData.length : cachedData.total;
+      return NextResponse.json(items, {
         headers: {
           'Cache-Control': includeUnpublished ? 'private, no-store' : 'public, s-maxage=60, stale-while-revalidate=300',
           'X-Cache': 'HIT',
+          'X-Total-Count': String(total),
         },
       });
     }
@@ -56,14 +61,39 @@ export async function GET(req: Request) {
       andConditions.push(PUBLISHED_PRODUCT_FILTER);
     }
 
-    // Filter by Division (industrial-automation vs marine-automation)
-    if (division) {
-      andConditions.push({
-        $or: [
-          { division },
-          { division: 'both' },
-        ],
-      });
+    // Filter by Division (industrial-automation vs marine-automation vs both)
+    if (division && division !== 'all') {
+      if (division === 'both') {
+        andConditions.push({
+          $or: [
+            { division: 'both' },
+            { coreCategory: 'Marine & Industrial Automation' },
+          ],
+        });
+      } else {
+        andConditions.push({
+          $or: [
+            { division },
+            { division: 'both' },
+          ],
+        });
+      }
+    }
+
+    // Filter by Condition
+    if (condition && condition !== 'all') {
+      if (condition === 'new') {
+        andConditions.push({
+          condition: { $in: ['new-unused', 'new', 'brand-new-sealed', 'new-open-box'] },
+        });
+      } else {
+        andConditions.push({ condition });
+      }
+    }
+
+    // Filter by Availability
+    if (availability && availability !== 'all') {
+      andConditions.push({ availability });
     }
 
     // Filter by Category (slug or ObjectId)
@@ -153,7 +183,7 @@ export async function GET(req: Request) {
       )
       .populate('category', 'name slug division')
       .populate('brand', 'name logo')
-      .sort({ featured: -1, createdAt: -1 });
+      .sort({ featured: -1, imageRightsConfirmed: -1, createdAt: -1 });
 
     const rawProducts = await productsQuery.lean();
     if (!includeUnpublished) {
@@ -166,6 +196,7 @@ export async function GET(req: Request) {
       });
     }
 
+    const total = rawProducts.length;
     const slicedProducts = limit > 0
       ? rawProducts.slice((page - 1) * limit, (page - 1) * limit + limit)
       : rawProducts;
@@ -175,12 +206,13 @@ export async function GET(req: Request) {
       warranty: resolveProductWarranty(p.warranty),
     }));
 
-    setCache(cacheKey, products, q ? 30 : 120);
+    setCache(cacheKey, { items: products, total }, q ? 30 : 120);
 
     return NextResponse.json(products, {
       headers: {
         'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
         'X-Cache': 'MISS',
+        'X-Total-Count': String(total),
       },
     });
   } catch (error) {

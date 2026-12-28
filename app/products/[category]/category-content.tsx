@@ -228,10 +228,19 @@ export default function CategoryContent({
             <input
               type="text"
               placeholder={`Search within ${categoryName.toLowerCase()}...`}
-              className="w-full pl-9 pr-3.5 py-2 bg-[#FAF8F5]/60 border border-[#E2E8F0] focus:border-[#008C95] focus:bg-white outline-none text-xs font-medium rounded-xl transition-colors"
+              className="w-full pl-9 pr-14 py-2 bg-[#FAF8F5]/60 border border-[#E2E8F0] focus:border-[#008C95] focus:bg-white outline-none text-xs font-medium rounded-xl transition-colors"
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => { setSearchTerm(""); setCurrentPage(1); }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
           </div>
           <p className="text-xs text-muted-foreground font-semibold">
             {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} listed in {categoryName}
