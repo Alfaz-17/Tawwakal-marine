@@ -70,6 +70,30 @@ export async function PUT(
     if (typeof body.description === 'string') updatePayload.description = body.description;
     if (typeof body.displayOrder === 'number') updatePayload.displayOrder = body.displayOrder;
 
+    let touchedSeo = false;
+    if (typeof body.metaTitle === 'string') {
+      updatePayload.metaTitle = body.metaTitle.trim();
+      touchedSeo = true;
+    }
+    if (typeof body.metaDescription === 'string') {
+      updatePayload.metaDescription = body.metaDescription.trim();
+      touchedSeo = true;
+    }
+    if (typeof body.h1Heading === 'string') {
+      updatePayload.h1Heading = body.h1Heading.trim();
+      touchedSeo = true;
+    }
+    if (Array.isArray(body.keywords)) {
+      updatePayload.keywords = body.keywords.map((k: any) => String(k || '').trim()).filter(Boolean);
+      touchedSeo = true;
+    } else if (typeof body.keywords === 'string') {
+      updatePayload.keywords = body.keywords.split(',').map((k: string) => k.trim()).filter(Boolean);
+      touchedSeo = true;
+    }
+    if (touchedSeo) {
+      updatePayload.seoUpdatedAt = new Date();
+    }
+
     const updatedCategory = await Category.findByIdAndUpdate(id, updatePayload, {
       new: true,
       runValidators: true,

@@ -3,13 +3,14 @@
 import { useState, useEffect, useMemo } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { Search, ChevronRight, ShieldCheck, Globe, FileText } from "lucide-react"
+import { Search, ChevronRight, ShieldCheck, Globe, FileText, CheckCircle2, Layers, Cpu, Wrench } from "lucide-react"
 import api from "@/lib/api"
 import { MarineLoader } from "@/components/common/marine-loader"
 import { motion, AnimatePresence } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
+import { getCategorySeoProfile, isDirectoryBrand } from "@/lib/seo/category-seo"
 
 interface CategoryContentProps {
   initialProducts?: any[]
@@ -128,62 +129,89 @@ export default function CategoryContent({
           }
     )
   }, [searchTerm, categoryName, setActivePageContext])
+
   const normalizedSlug = String(categoryInfo?.slug || categorySlug).toLowerCase()
-  const categoryGuides: Record<string, { intro: string; prompt: string }> = {
-    'plc-systems': { intro: 'Find listed programmable logic controllers, PLC CPUs and related control modules. Match the full manufacturer part number before requesting a quote.', prompt: 'For a PLC enquiry, send the complete CPU or module part number and a clear nameplate photo. Include the quantity and delivery destination.' },
-    'hmi-panels': { intro: 'Browse listed HMI panels and operator displays. Check the full model code and suffix against your existing panel before asking for a quotation.', prompt: 'For an HMI enquiry, send the full model number, a nameplate photo and the quantity required. Add the delivery destination.' },
-    'vfd-inverters': { intro: 'Browse listed variable frequency drives and inverters. Use the complete drive model code from the nameplate so the requested unit can be identified accurately.', prompt: 'For a VFD enquiry, send the complete model code and nameplate photo. Include quantity and delivery destination.' },
-    'ac-dc-drives': { intro: 'Browse listed AC and DC drives by manufacturer and model. Confirm the complete model code and suffix when requesting a quotation.', prompt: 'For a drive enquiry, send the full model number, nameplate photo, quantity and delivery destination.' },
-    'controllers': { intro: 'Browse listed controllers and control units. Use the exact manufacturer part number to help identify the requested model.', prompt: 'For a controller enquiry, send the full part number and nameplate photo, plus quantity and delivery destination.' },
-    'servo-drives': { intro: 'Browse listed servo drives and amplifiers. Share the complete model code so the requested drive can be checked against your requirement.', prompt: 'For a servo drive enquiry, send the model number, nameplate photo, quantity and delivery destination.' },
-    'servo-motors': { intro: 'Browse listed servo motors and feedback equipment. Include the complete model code when asking about a specific replacement.', prompt: 'For a servo motor enquiry, send the complete model number and nameplate photo, plus quantity and delivery destination.' },
-    'io-modules': { intro: 'Browse listed I/O modules and expansion equipment. Check the exact series and module code against your controller documentation.', prompt: 'For an I/O enquiry, send the module part number and a photo of its label. Include quantity and delivery destination.' },
-    'circuit-breakers': { intro: 'Browse listed circuit breakers and switchgear. Include the full model and rating information visible on the device nameplate.', prompt: 'For a switchgear enquiry, send the complete model code and clear rating/nameplate photos, plus quantity and delivery destination.' },
-    'industrial-computers': { intro: 'Browse listed industrial computers and IPC equipment. Share the complete model code and configuration details shown on the unit label.', prompt: 'For an IPC enquiry, send the full model number and label photo. Include quantity and delivery destination.' },
-    'contactors': { intro: 'Browse listed contactors, overload relays and motor control equipment. Use the full model code and rating shown on the device.', prompt: 'For a contactor or relay enquiry, send its complete model and rating details, quantity and delivery destination.' },
-    'detectors': { intro: 'Browse listed detectors and proximity sensing equipment by exact part number. Share the label details to help identify the right variant.', prompt: 'For a sensor enquiry, send the full part number and label photo, plus quantity and delivery destination.' },
-    'indicators': { intro: 'Browse listed indicators and digital panel instruments. Include the exact model code when requesting a quotation.', prompt: 'For an indicator enquiry, send the model number, label photo, quantity and delivery destination.' },
-    'meters': { intro: 'Browse listed meters and panel instruments. Share the exact model code and any visible range or rating information.', prompt: 'For a meter enquiry, send the complete part number and rating details, plus quantity and delivery destination.' },
-    'recorders': { intro: 'Browse listed chart recorders, digital recorders and data loggers. Use the full model number to identify the requested unit.', prompt: 'For a recorder enquiry, send the complete model code and label photo, quantity and delivery destination.' },
-    'scanners': { intro: 'Browse listed scanners and optical reading equipment. Include the exact part number and model suffix in your enquiry.', prompt: 'For a scanner enquiry, send the complete model number and label photo, quantity and delivery destination.' },
-    'power-supplies': { intro: 'Browse listed industrial power supplies and related units. Match the exact model code and electrical ratings to your requirement.', prompt: 'For a power supply enquiry, send the model number and rating/nameplate photo, plus quantity and delivery destination.' },
-    'transmitters': { intro: 'Browse listed pressure and level transmitters. Share the full model number and nameplate details so the required variant can be identified.', prompt: 'For a transmitter enquiry, send the complete part number and nameplate photo, quantity and delivery destination.' },
-    'sensors': { intro: 'Browse listed industrial sensors and pickups. Use the complete model number and label details when asking about a replacement.', prompt: 'For a sensor enquiry, send the full model number and label photo, quantity and delivery destination.' },
-    'adapters': { intro: 'Browse listed adapters and interface modules. Check the exact model and interface type against your equipment documentation.', prompt: 'For an interface module enquiry, send the full part number and photos of the label and connectors, plus quantity and delivery destination.' },
-    'amplifiers': { intro: 'Browse listed amplifiers and signal conditioning equipment by exact model number. Share the device label when asking for a quote.', prompt: 'For an amplifier enquiry, send the complete model number and label photo, quantity and delivery destination.' },
-    'transistors': { intro: 'Browse listed power transistor and IGBT modules. Include the complete component number and package markings in your enquiry.', prompt: 'For a power module enquiry, send clear photos of all markings and the full part number, plus quantity and delivery destination.' },
-    'cables-connectors': { intro: 'Browse listed cables and industrial connectors. Include the exact connector or cable part number and required quantity.', prompt: 'For a cable or connector enquiry, send the part number and connector photos, plus quantity and delivery destination.' },
-    'control-valves': { intro: 'Browse listed control valves and actuators by exact model number. Share the unit label and relevant model details when requesting a quote.', prompt: 'For a valve or actuator enquiry, send the full model number and clear label photos, plus quantity and delivery destination.' },
-    'solenoid-valves': { intro: 'Browse listed solenoid valves by exact manufacturer part number. Include the model code and any markings visible on the unit.', prompt: 'For a solenoid valve enquiry, send the full part number and label photo, plus quantity and delivery destination.' },
-    'pcb-boards': { intro: 'Browse listed electronic PCB boards by manufacturer and part number. Send photos of the board markings and connectors to help identify the requested assembly.', prompt: 'For a PCB enquiry, send clear photos of the board, all visible part numbers and connectors, plus quantity and delivery destination.' },
-    'mtl-intrinsic-safety-modules': { intro: 'Browse listed intrinsic safety modules by exact manufacturer part number. Confirm the model code and required quantity in your enquiry.', prompt: 'For an intrinsic safety module enquiry, send the full part number and label photo, plus quantity and delivery destination.' },
-  }
-  const guide = categoryGuides[normalizedSlug]
-  const categoryIntro = guide?.intro || `Browse the ${categoryName.toLowerCase()} products listed on this page. Enquire using the exact manufacturer part number so we can check your requirement.`
-  const enquiryPrompt = guide?.prompt || `For a ${categoryName.toLowerCase()} enquiry, send the complete part number, a clear nameplate or label photo, quantity and delivery destination.`
-  const faqItems = [
-    { question: `How do I enquire about ${categoryName.toLowerCase()}?`, answer: enquiryPrompt },
-    { question: `What information should I send for a ${categoryName.toLowerCase()} stock check?`, answer: 'Send the complete manufacturer part number, a clear photo of the nameplate or product label, required quantity and delivery destination. If the code has a suffix, include it.' },
-    { question: `Can you confirm the condition and warranty for a ${categoryName.toLowerCase()} item?`, answer: 'Ask us to confirm the condition and warranty for the specific item in the quotation before placing an order.' },
-    { question: `Can you confirm whether a listed item is compatible with my equipment?`, answer: 'Share the equipment model, full part number and relevant nameplate details. Confirm technical compatibility against the manufacturer documentation for your equipment before ordering.' },
-  ]
+  const seoProfile = useMemo(
+    () =>
+      getCategorySeoProfile(
+        {
+          name: categoryInfo?.name || categoryName,
+          slug: normalizedSlug,
+          coreCategory: categoryInfo?.coreCategory,
+          description: categoryInfo?.description,
+          metaTitle: categoryInfo?.metaTitle,
+          metaDescription: categoryInfo?.metaDescription,
+          h1Heading: categoryInfo?.h1Heading,
+          keywords: categoryInfo?.keywords,
+        },
+        normalizedSlug
+      ),
+    [
+      categoryInfo?.name,
+      categoryName,
+      normalizedSlug,
+      categoryInfo?.coreCategory,
+      categoryInfo?.description,
+      categoryInfo?.metaTitle,
+      categoryInfo?.metaDescription,
+      categoryInfo?.h1Heading,
+      categoryInfo?.keywords,
+    ]
+  )
+
+  const relatedCategories = useMemo(() => {
+    const others = allCategories.filter((c) => (c.slug || c._id) !== categorySlug)
+    return [...others].sort((a, b) => {
+      const aMatch = a.coreCategory === seoProfile.coreCategory ? 1 : 0
+      const bMatch = b.coreCategory === seoProfile.coreCategory ? 1 : 0
+      if (aMatch !== bMatch) return bMatch - aMatch
+      return (b.productCount || 0) - (a.productCount || 0)
+    })
+  }, [allCategories, categorySlug, seoProfile.coreCategory])
+
+  const enquiryPrompt = `Send the exact ${categoryName.toLowerCase()} manufacturer part number, hardware or firmware suffix, quantity, and delivery port or city. Clear nameplate or label photos help our team verify stock and compatibility faster.`
 
   if (loading) return <MarineLoader />
 
   return (
     <main className="min-h-screen pb-16">
       {/* Category Hero Header */}
-      <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
+      <div className="pt-8 sm:pt-10 pb-5 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
-            <span>Category Scope</span>
+            <span>{seoProfile.coreCategory}</span>
+            <span aria-hidden="true">·</span>
+            <span>29-Day Warranty</span>
           </div>
-          <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
-            {categoryName}
+          <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-3 max-w-4xl mx-auto">
+            {seoProfile.h1Heading}
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            {categoryIntro}
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            {seoProfile.heroSummary}
           </p>
+
+          {(seoProfile.topBrands.length > 0 || seoProfile.popularSeries.length > 0) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
+              {seoProfile.topBrands.slice(0, 4).map((brand) => (
+                <Link
+                  key={brand}
+                  href={isDirectoryBrand(brand) ? '/brands' : `/products?q=${encodeURIComponent(brand)}`}
+                  className="px-3 py-1 rounded-full bg-white border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-bold text-[#0B153B] hover:text-[#008C95] transition-colors"
+                >
+                  {brand}
+                </Link>
+              ))}
+              {seoProfile.popularSeries.slice(0, 3).map((series) => (
+                <Link
+                  key={series}
+                  href={`/products?q=${encodeURIComponent(series)}`}
+                  className="px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-medium text-muted-foreground hover:text-[#008C95] transition-colors"
+                >
+                  {series}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -211,7 +239,8 @@ export default function CategoryContent({
         </div>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 min-h-[350px]">
+        {filteredProducts.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 min-h-[280px]">
           <AnimatePresence mode="popLayout">
             {currentItems.map((product, index) => (
               <motion.div
@@ -225,16 +254,19 @@ export default function CategoryContent({
               </motion.div>
             ))}
           </AnimatePresence>
-        </div>
+          </div>
+        )}
 
         {/* Empty State */}
         {filteredProducts.length === 0 && (
-          <div className="text-center py-16 border border-dashed border-[#E2E8F0] rounded-2xl bg-white p-6 sm:p-8 mt-6">
+          <div className="text-center py-10 sm:py-12 border border-dashed border-[#E2E8F0] rounded-2xl bg-white p-6 sm:p-8 mt-2">
             <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase mb-2">
-              No Specific Items Found in {categoryName}
+              {searchTerm
+                ? `No matching items in ${categoryName} for "${searchTerm}"`
+                : `Request Any ${categoryName} Part Number`}
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-5">
-              Check our incoming warehouse stock or send your required model or part number directly to our team.
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto mb-5">
+              Incoming warehouse stock and uncatalogued spares are matched manually by part number. Send your required model or nameplate photo to check ready availability and price.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <button
@@ -245,7 +277,7 @@ export default function CategoryContent({
                 })}
                 className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
               >
-                Send Quick Enquiry
+                Send Enquiry
               </button>
               <Link href="/products" className="px-5 py-2.5 border border-[#E2E8F0] text-[#0B153B] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#FAF8F5] transition-colors">
                 All Products
@@ -287,8 +319,131 @@ export default function CategoryContent({
           </div>
         )}
 
+        {/* Technical Buying Guide & Vessel / Plant Applications */}
+        <section className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6" aria-labelledby="buying-guide-heading">
+          <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-3xl p-6 sm:p-8 shadow-2xs min-w-0">
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
+              <Layers className="w-4 h-4 text-[#0095A8]" />
+              <span>Technical Sourcing Guide</span>
+            </div>
+            <h2 id="buying-guide-heading" className="text-lg sm:text-2xl font-black text-[#061D45] tracking-tight mb-4">
+              {categoryName} Buying Guide
+            </h2>
+            <div className="space-y-3.5 text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              {seoProfile.guideParagraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+            <div className="mt-6 pt-5 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="font-bold text-[#061D45]">Drop-In Legacy &amp; Obsolete Match</p>
+                <p className="text-muted-foreground mt-0.5 leading-snug">Preserve cabinet wiring, racks, and existing controller programs.</p>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="font-bold text-[#061D45]">Verified Condition &amp; 29-Day Warranty</p>
+                <p className="text-muted-foreground mt-0.5 leading-snug">New/Unused, Refurbished, and Used Tested grades with real unit photos.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
+            <div className="bg-white border border-[#E2E8F0] rounded-3xl p-6 shadow-2xs">
+              <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
+                <Wrench className="w-4 h-4 text-[#0095A8]" />
+                <span>Applications</span>
+              </div>
+              <h3 className="text-base font-black text-[#061D45] mb-3">
+                Common Marine &amp; Plant Uses
+              </h3>
+              <ul className="space-y-2">
+                {seoProfile.applications.map((app) => (
+                  <li key={app} className="flex items-start gap-2 text-xs sm:text-sm text-foreground/85 leading-snug">
+                    <CheckCircle2 className="w-4 h-4 text-[#008C95] shrink-0 mt-0.5" />
+                    <span>{app}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-white border border-[#E2E8F0] rounded-3xl p-6 shadow-2xs">
+              <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
+                <Cpu className="w-4 h-4 text-[#0095A8]" />
+                <span>Manufacturers &amp; Series</span>
+              </div>
+              <h3 className="text-base font-black text-[#061D45] mb-3">
+                Supported Brands &amp; Families
+              </h3>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {seoProfile.topBrands.map((brand) => (
+                  <Link
+                    key={brand}
+                    href={isDirectoryBrand(brand) ? '/brands' : `/products?q=${encodeURIComponent(brand)}`}
+                    className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#008C95] text-xs font-bold text-[#0B153B] hover:text-[#008C95] transition-colors"
+                  >
+                    {brand}
+                  </Link>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {seoProfile.popularSeries.map((series) => (
+                  <Link
+                    key={series}
+                    href={`/products?q=${encodeURIComponent(series)}`}
+                    className="px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-medium text-muted-foreground hover:text-[#008C95] transition-colors"
+                  >
+                    {series}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Specification Verification Checklist Table */}
+        <section className="mt-8 bg-white border border-[#E2E8F0] rounded-3xl p-6 sm:p-8 shadow-2xs" aria-labelledby="checklist-heading">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+            <div>
+              <p className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-1">
+                Pre-Order Compatibility Check
+              </p>
+              <h2 id="checklist-heading" className="text-lg sm:text-xl font-black text-[#061D45]">
+                Before You Order: {categoryName} Verification Checklist
+              </h2>
+            </div>
+            <span className="text-xs font-semibold text-muted-foreground">
+              29-day functional warranty on supplied units
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                  <th className="py-3 px-4 font-extrabold text-[#061D45] uppercase tracking-wider text-[11px] w-1/3">
+                    Specification Parameter
+                  </th>
+                  <th className="py-3 px-4 font-extrabold text-[#061D45] uppercase tracking-wider text-[11px]">
+                    What to Verify Before Ordering
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {seoProfile.checklist.map((row) => (
+                  <tr key={row.parameter} className="hover:bg-[#FAF8F5]/60 transition-colors">
+                    <td className="py-3 px-4 font-bold text-[#0B153B] align-top">
+                      {row.parameter}
+                    </td>
+                    <td className="py-3 px-4 text-foreground/85 leading-relaxed align-top">
+                      {row.whatToVerify}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         {/* Category enquiry guidance */}
-        <div className="mt-12 p-6 sm:p-8 bg-gradient-to-br from-[#F8FAFC] to-[#EDF6FC] border border-[#CBD5E1] rounded-3xl shadow-sm">
+        <div className="mt-8 p-6 sm:p-8 bg-gradient-to-br from-[#F8FAFC] to-[#EDF6FC] border border-[#CBD5E1] rounded-3xl shadow-sm">
           <div className="max-w-4xl">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0095A8] mb-2">
               <ShieldCheck className="w-4 h-4 text-[#0095A8]" />
@@ -302,10 +457,10 @@ export default function CategoryContent({
             </p>
             <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#061D45]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0095A8]" /> Share a clear product or nameplate photo
+                <ShieldCheck className="w-4 h-4 text-[#0095A8]" /> 29-day warranty included
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-[#0095A8]" /> Enquire for availability and a quote
+                <Globe className="w-4 h-4 text-[#0095A8]" /> Dispatch from Bhavnagar, Gujarat worldwide
               </span>
               <button
                 type="button"
@@ -315,16 +470,18 @@ export default function CategoryContent({
                 })}
                 className="inline-flex items-center gap-1.5 text-[#0095A8] hover:underline cursor-pointer"
               >
-                <FileText className="w-4 h-4" /> Send Quick Enquiry &rarr;
+                <FileText className="w-4 h-4" /> Send Enquiry &rarr;
               </button>
             </div>
           </div>
         </div>
 
         <section className="mt-10 max-w-4xl" aria-labelledby="category-faq-heading">
-          <h2 id="category-faq-heading" className="text-lg sm:text-xl font-black text-[#061D45] mb-4">Frequently asked questions</h2>
+          <h2 id="category-faq-heading" className="text-lg sm:text-xl font-black text-[#061D45] mb-4">
+            Common Questions About {categoryName}
+          </h2>
           <div className="space-y-3">
-            {faqItems.map((item) => (
+            {seoProfile.faqs.map((item) => (
               <details key={item.question} className="group rounded-xl border border-[#E2E8F0] bg-white px-4 py-3">
                 <summary className="cursor-pointer list-none pr-6 text-sm font-bold text-[#0B153B] marker:hidden">{item.question}</summary>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
@@ -334,7 +491,7 @@ export default function CategoryContent({
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: faqItems.map((item) => ({
+            mainEntity: seoProfile.faqs.map((item) => ({
               '@type': 'Question',
               name: item.question,
               acceptedAnswer: { '@type': 'Answer', text: item.answer },
@@ -342,21 +499,30 @@ export default function CategoryContent({
           }).replace(/</g, '\\u003c') }} />
         </section>
 
-        {/* Other Categories Links */}
-        {allCategories.length > 1 && (
+        {/* Related Equipment Categories */}
+        {relatedCategories.length > 0 && (
           <div className="mt-12 pt-8 border-t border-[#E2E8F0]">
-            <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-4">
-              Other Equipment Categories
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider">
+                Related Equipment Categories
+              </h2>
+              <div className="flex items-center gap-4 text-xs font-bold">
+                <Link href="/brands" className="text-[#008C95] hover:underline">
+                  All Supported Brands
+                </Link>
+                <Link href="/products" className="text-[#008C95] hover:underline">
+                  Browse Full Catalog
+                </Link>
+              </div>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-              {allCategories
-                .filter(c => (c.slug || c._id) !== categorySlug)
-                .slice(0, 8)
+              {relatedCategories
+                .slice(0, 12)
                 .map((cat) => (
                   <Link
                     key={cat._id}
                     href={`/products/${cat.slug || cat._id}`}
-                    className="flex items-center justify-between p-3.5 bg-white border border-[#E2E8F0] hover:border-[#008C95] rounded-2xl transition-colors group shadow-2xs"
+                    className="flex items-center justify-between p-3.5 bg-white border border-[#E2E8F0] hover:border-[#008C95] rounded-2xl transition-colors group shadow-2xs min-w-0"
                   >
                     <span className="text-xs font-bold uppercase tracking-wider text-[#0B153B] group-hover:text-[#008C95] transition-colors truncate">
                       {cat.name}
@@ -367,6 +533,10 @@ export default function CategoryContent({
             </div>
           </div>
         )}
+
+        <p className="mt-8 text-[11px] text-muted-foreground leading-relaxed max-w-4xl">
+          Tawwakal Marine &amp; Automation is an independent stockist and exporter of new unused, refurbished, and used tested marine and industrial automation hardware based in Bhavnagar near Alang, Gujarat, India. Manufacturer names, series codes, and trademarks are referenced strictly for part identification and system compatibility.
+        </p>
       </div>
     </main>
   )

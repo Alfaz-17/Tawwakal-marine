@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     }
 
     const categories = await Category.find(query)
-      .select('name slug coreCategory division displayOrder description image')
+      .select('name slug coreCategory division displayOrder description image metaTitle metaDescription h1Heading keywords seoUpdatedAt')
       .sort({ displayOrder: 1, name: 1 })
       .lean();
 
@@ -80,10 +80,28 @@ export async function POST(req: Request) {
       normalizeCoreCategory(body.division) ||
       'Industrial Automation';
 
+    const normalizedKeywords = Array.isArray(body.keywords)
+      ? body.keywords.map((k: any) => String(k || '').trim()).filter(Boolean)
+      : typeof body.keywords === 'string'
+        ? body.keywords.split(',').map((k: string) => k.trim()).filter(Boolean)
+        : [];
+
+    const hasSeoOverrides = Boolean(
+      (typeof body.metaTitle === 'string' && body.metaTitle.trim()) ||
+      (typeof body.metaDescription === 'string' && body.metaDescription.trim()) ||
+      (typeof body.h1Heading === 'string' && body.h1Heading.trim()) ||
+      normalizedKeywords.length > 0
+    );
+
     const categoryPayload = {
       ...body,
       coreCategory: normalizedCore,
       division: categoryDivisionFromCoreCategory(normalizedCore),
+      ...(typeof body.metaTitle === 'string' ? { metaTitle: body.metaTitle.trim() } : {}),
+      ...(typeof body.metaDescription === 'string' ? { metaDescription: body.metaDescription.trim() } : {}),
+      ...(typeof body.h1Heading === 'string' ? { h1Heading: body.h1Heading.trim() } : {}),
+      keywords: normalizedKeywords,
+      ...(hasSeoOverrides ? { seoUpdatedAt: new Date() } : {}),
     };
 
     const category = await Category.create(categoryPayload);

@@ -26,6 +26,13 @@ import {
   STOREFRONT_PRODUCT_FILTER,
 } from '../lib/seo/product-seo.ts';
 import {
+  formatCategoryDocumentTitle,
+  getCategorySeoProfile,
+  getCuratedCategorySlugs,
+  isDirectoryBrand,
+} from '../lib/seo/category-seo.ts';
+import { categories as seedCategories } from '../lib/seed-data.ts';
+import {
   exportProductsToCsv,
   generateMasterCatalogueCsvTemplate,
   parseFaqCell,
@@ -1113,6 +1120,124 @@ test('Site Freshness: formats global constant and per-product update dates clean
   assert.equal(schemaWithDates.primarySchema['@type'], 'WebPage');
   assert.equal(schemaWithDates.primarySchema.datePublished, '2026-11-01');
   assert.equal(schemaWithDates.primarySchema.dateModified, '2026-12-20');
+});
+
+test('category SEO profiles cover all 42 active DB/seed categories cleanly', () => {
+  const extraLiveCategories = [
+    { name: 'Kongsberg Marine Automation', slug: 'kongsberg-marine-automation', coreCategory: 'Marine Automation' },
+    { name: 'Watch & Cabin Units', slug: 'watch-cabin-units', coreCategory: 'Marine Automation' },
+    { name: 'Industrial Ethernet & Network Switches', slug: 'network-switches', coreCategory: 'Industrial Automation' },
+    { name: 'PCB Boards & Spare Cards', slug: 'pcb-boards', coreCategory: 'Marine & Industrial Automation' },
+    { name: 'MTL Intrinsic Safety Modules', slug: 'mtl-intrinsic-safety-modules', coreCategory: 'Industrial Automation' },
+  ];
+
+  const mergedMap = new Map();
+  for (const cat of [...seedCategories, ...extraLiveCategories]) {
+    mergedMap.set(cat.slug, cat);
+  }
+  const allCategories = Array.from(mergedMap.values());
+  assert.ok(allCategories.length >= 42, `expected at least 42 categories, got ${allCategories.length}`);
+  assert.equal(getCuratedCategorySlugs().length, 42, 'all 42 DB categories must have bespoke curated profiles');
+
+  const seenH1s = new Set();
+  const seenDescriptions = new Set();
+  const seenTitles = new Set();
+  const seenGuideLeads = new Set();
+
+  for (const cat of allCategories) {
+    const profile = getCategorySeoProfile({
+      name: cat.name,
+      slug: cat.slug,
+      coreCategory: cat.coreCategory,
+      description: cat.description,
+    });
+    const docTitle = formatCategoryDocumentTitle(profile.seoTitle);
+
+    assert.ok(
+      docTitle.length >= 25 && docTitle.length <= 68,
+      `${cat.slug} docTitle length out of range (${docTitle.length}): ${docTitle}`
+    );
+    assert.ok(
+      profile.seoTitle.length <= 57,
+      `${cat.slug} base seoTitle exceeds 57 chars (${profile.seoTitle.length}) and would truncate: ${profile.seoTitle}`
+    );
+    assert.equal(
+      (docTitle.match(/Tawwakal/gi) || []).length,
+      1,
+      `${cat.slug} docTitle must mention Tawwakal once: ${docTitle}`
+    );
+    assert.ok(
+      profile.metaDescription.length >= 130 && profile.metaDescription.length <= 160,
+      `${cat.slug} metaDescription length out of 130-160 range (${profile.metaDescription.length}): ${profile.metaDescription}`
+    );
+    assert.ok(!seenH1s.has(profile.h1Heading), `Duplicate H1: ${profile.h1Heading}`);
+    assert.ok(!seenDescriptions.has(profile.metaDescription), `Duplicate description on ${cat.slug}`);
+    assert.ok(!seenTitles.has(docTitle), `Duplicate docTitle on ${cat.slug}`);
+    seenH1s.add(profile.h1Heading);
+    seenDescriptions.add(profile.metaDescription);
+    seenTitles.add(docTitle);
+
+    const leadSnippet = (profile.guideParagraphs[0] || '').slice(0, 60);
+    assert.ok(!seenGuideLeads.has(leadSnippet), `Repeated template guide lead on ${cat.slug}: ${leadSnippet}`);
+    seenGuideLeads.add(leadSnippet);
+
+    assert.ok(profile.heroSummary.length >= 90, `${cat.slug} heroSummary too short`);
+    assert.ok(profile.keywords.length >= 12, `${cat.slug} needs >= 12 keywords, got ${profile.keywords.length}`);
+    assert.ok(profile.topBrands.length >= 1, `${cat.slug} needs >= 1 topBrand`);
+    assert.ok(profile.popularSeries.length >= 2, `${cat.slug} needs >= 2 popularSeries`);
+    assert.ok(profile.applications.length >= 3, `${cat.slug} needs >= 3 applications`);
+    assert.ok(profile.checklist.length >= 4, `${cat.slug} needs >= 4 checklist items`);
+    assert.ok(profile.guideParagraphs.length >= 3, `${cat.slug} needs >= 3 unique guideParagraphs`);
+    assert.ok(profile.faqs.length >= 6, `${cat.slug} needs >= 6 FAQs`);
+
+    for (const row of profile.checklist) {
+      assert.ok(row.parameter.trim().length > 0 && row.whatToVerify.trim().length > 15);
+    }
+    for (const faq of profile.faqs) {
+      assert.ok(faq.question.trim().endsWith('?'), `${cat.slug} FAQ missing question mark: ${faq.question}`);
+      assert.ok(faq.answer.trim().length >= 40, `${cat.slug} FAQ answer too short`);
+    }
+
+    const fullCopy = [
+      docTitle,
+      profile.metaDescription,
+      profile.h1Heading,
+      profile.heroSummary,
+      ...profile.guideParagraphs,
+      ...profile.faqs.map((f) => `${f.question} ${f.answer}`),
+    ]
+      .join(' ')
+      .toLowerCase();
+    assert.equal(fullCopy.includes('free shipping'), false, `${cat.slug} must not promise free shipping`);
+    assert.equal(fullCopy.includes('100% original'), false, `${cat.slug} must not claim 100% original`);
+  }
+});
+
+test('category SEO handles directory brand detection and dynamic fallback categories', () => {
+  assert.equal(isDirectoryBrand('Siemens'), true);
+  assert.equal(isDirectoryBrand('ABB'), true);
+  assert.equal(isDirectoryBrand('Multiple OEMs'), false);
+  assert.equal(isDirectoryBrand('Kongsberg Maritime'), false);
+
+  const fallback = getCategorySeoProfile(null, 'custom-safety-relays');
+  assert.equal(fallback.slug, 'custom-safety-relays');
+  assert.ok(fallback.name.toLowerCase().includes('custom safety relays'));
+  assert.ok(fallback.metaDescription.length >= 130 && fallback.metaDescription.length <= 160, `Fallback description length: ${fallback.metaDescription.length}`);
+  assert.ok(fallback.checklist.length >= 4);
+  assert.ok(fallback.faqs.length >= 4);
+
+  const overridden = getCategorySeoProfile({
+    slug: 'plc-systems',
+    name: 'PLC Systems & CPU Modules',
+    metaTitle: 'Custom Admin PLC Systems Title | Siemens & Modicon',
+    metaDescription: 'Custom validated PLC systems meta description spanning more than one hundred thirty characters with 29-day warranty coverage.',
+    h1Heading: 'Custom PLC Systems H1 Heading',
+    keywords: ['custom admin plc keyword'],
+  });
+  assert.equal(overridden.seoTitle, 'Custom Admin PLC Systems Title | Siemens & Modicon');
+  assert.ok(overridden.metaDescription.startsWith('Custom validated PLC systems'));
+  assert.equal(overridden.h1Heading, 'Custom PLC Systems H1 Heading');
+  assert.equal(overridden.keywords[0], 'custom admin plc keyword');
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

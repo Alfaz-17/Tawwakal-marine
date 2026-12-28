@@ -24,7 +24,12 @@ const CategorySchema = new Schema<any>({
   },
   displayOrder: { type: Number, default: 0 },
   description: { type: String },
-  image: { type: String }
+  image: { type: String },
+  metaTitle: { type: String },
+  metaDescription: { type: String },
+  h1Heading: { type: String },
+  keywords: [{ type: String }],
+  seoUpdatedAt: { type: Date }
 }, { timestamps: true });
 
 CategorySchema.pre('save', function(this: any) {

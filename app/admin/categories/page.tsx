@@ -30,6 +30,10 @@ export default function AdminCategoryPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState('');
   const [description, setDescription] = useState('');
+  const [metaTitle, setMetaTitle] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
+  const [h1Heading, setH1Heading] = useState('');
+  const [keywordsText, setKeywordsText] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('All');
 
   const [isUploading, setIsUploading] = useState(false);
@@ -101,12 +105,20 @@ export default function AdminCategoryPage() {
         coreCategory,
         division,
         image: imageUrl,
-        description: description.trim()
+        description: description.trim(),
+        ...(metaTitle.trim() ? { metaTitle: metaTitle.trim() } : {}),
+        ...(metaDescription.trim() ? { metaDescription: metaDescription.trim() } : {}),
+        ...(h1Heading.trim() ? { h1Heading: h1Heading.trim() } : {}),
+        ...(keywordsText.trim() ? { keywords: keywordsText } : {}),
       });
       mutate(created ? [...categories, created] : undefined, { revalidate: !created });
       setName('');
       clearSelectedImage();
       setDescription('');
+      setMetaTitle('');
+      setMetaDescription('');
+      setH1Heading('');
+      setKeywordsText('');
       setMessage({ type: 'success', text: 'Category added successfully.' });
     } catch (error: any) {
       setMessage({ type: 'error', text: error.response?.data?.error || error.message || 'Could not add category.' });
@@ -127,7 +139,11 @@ export default function AdminCategoryPage() {
       coreCategory: normalizedCore,
       division: categoryDivisionFromCoreCategory(normalizedCore),
       image: cat.image || '',
-      description: cat.description || ''
+      description: cat.description || '',
+      metaTitle: cat.metaTitle || '',
+      metaDescription: cat.metaDescription || '',
+      h1Heading: cat.h1Heading || '',
+      keywords: Array.isArray(cat.keywords) ? cat.keywords.join(', ') : '',
     });
     setEditImageFile(null);
     setEditImagePreview('');
@@ -360,6 +376,60 @@ export default function AdminCategoryPage() {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border/60">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5">
+                SEO Meta Title (Optional, &lt;68 chars)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Obsolete & Surplus PLC Systems | Siemens, Modicon"
+                className="w-full px-3.5 py-2 bg-muted/20 border border-border focus:border-accent outline-none text-xs rounded-lg"
+                value={metaTitle}
+                onChange={(e) => setMetaTitle(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5">
+                H1 Page Heading (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. PLC Systems, CPU Processors & Automation Racks"
+                className="w-full px-3.5 py-2 bg-muted/20 border border-border focus:border-accent outline-none text-xs rounded-lg"
+                value={h1Heading}
+                onChange={(e) => setH1Heading(e.target.value)}
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-primary">
+                  SEO Meta Description (130-160 chars)
+                </label>
+                <span className="text-[10px] font-mono text-muted-foreground">{metaDescription.length} chars</span>
+              </div>
+              <textarea
+                rows={2}
+                placeholder="Competitor-style commercial summary mentioning brands, 29-day warranty & dispatch..."
+                className="w-full px-3.5 py-2 bg-muted/20 border border-border focus:border-accent outline-none text-xs rounded-lg resize-none"
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5">
+                Target SEO Keywords (Comma-Separated)
+              </label>
+              <textarea
+                rows={2}
+                placeholder="obsolete PLC supplier, Siemens S7-300 CPU, surplus marine automation..."
+                className="w-full px-3.5 py-2 bg-muted/20 border border-border focus:border-accent outline-none text-xs rounded-lg resize-none"
+                value={keywordsText}
+                onChange={(e) => setKeywordsText(e.target.value)}
+              />
+            </div>
+          </div>
+
           <div className="pt-2 text-right">
             <button 
               type="submit" 
@@ -466,27 +536,78 @@ export default function AdminCategoryPage() {
                   )}
                 </td>
 
-                {/* Name */}
+                {/* Name & SEO */}
                 <td className="py-3 px-6">
                   {editingId === cat._id ? (
-                    <input 
-                      type="text"
-                      className="px-3 py-1.5 border border-accent bg-blue-50/50 outline-none text-xs font-bold rounded-md w-full max-w-xs"
-                      value={editData.name || ''}
-                      onChange={(e) => setEditData({ ...editData, name: e.target.value })}
-                    />
+                    <div className="space-y-2 max-w-md">
+                      <input 
+                        type="text"
+                        placeholder="Category Name"
+                        className="px-3 py-1.5 border border-accent bg-blue-50/50 outline-none text-xs font-bold rounded-md w-full"
+                        value={editData.name || ''}
+                        onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="Category Description"
+                        className="px-3 py-1.5 border border-border bg-white outline-none text-[11px] rounded-md w-full resize-none"
+                        value={editData.description || ''}
+                        onChange={(e) => setEditData({ ...editData, description: e.target.value })}
+                      />
+                      <input
+                        type="text"
+                        placeholder="SEO Meta Title"
+                        className="px-3 py-1 border border-border bg-white outline-none text-[11px] rounded-md w-full"
+                        value={editData.metaTitle || ''}
+                        onChange={(e) => setEditData({ ...editData, metaTitle: e.target.value })}
+                      />
+                      <input
+                        type="text"
+                        placeholder="H1 Heading"
+                        className="px-3 py-1 border border-border bg-white outline-none text-[11px] rounded-md w-full"
+                        value={editData.h1Heading || ''}
+                        onChange={(e) => setEditData({ ...editData, h1Heading: e.target.value })}
+                      />
+                      <div>
+                        <div className="flex justify-between text-[9px] text-muted-foreground font-mono mb-0.5">
+                          <span>Meta Description (130-160)</span>
+                          <span>{(editData.metaDescription || '').length} chars</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          placeholder="SEO Meta Description"
+                          className="px-3 py-1 border border-border bg-white outline-none text-[11px] rounded-md w-full resize-none"
+                          value={editData.metaDescription || ''}
+                          onChange={(e) => setEditData({ ...editData, metaDescription: e.target.value })}
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Keywords (comma separated)"
+                        className="px-3 py-1 border border-border bg-white outline-none text-[11px] rounded-md w-full"
+                        value={editData.keywords || ''}
+                        onChange={(e) => setEditData({ ...editData, keywords: e.target.value })}
+                      />
+                    </div>
                   ) : (
                     <div>
-                      <div className="text-xs font-bold text-primary flex items-center gap-2">
+                      <div className="text-xs font-bold text-primary flex items-center gap-2 flex-wrap">
                         <span>{cat.name}</span>
+                        {cat.metaDescription && Array.isArray(cat.keywords) && cat.keywords.length > 0 && (
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 rounded">
+                            SEO · {cat.keywords.length} KW
+                          </span>
+                        )}
                         {NON_AUTOMATION_CATEGORY_SLUGS.has(String(cat.slug || '').toLowerCase()) && (
                           <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 rounded">
                             Non-Automation Legacy
                           </span>
                         )}
                       </div>
-                      {cat.description && (
-                        <div className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{cat.description}</div>
+                      {(cat.metaDescription || cat.description) && (
+                        <div className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">
+                          {cat.metaDescription || cat.description}
+                        </div>
                       )}
                     </div>
                   )}
