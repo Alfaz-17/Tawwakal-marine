@@ -60,7 +60,7 @@ export function Hero() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#008C95] hover:bg-[#061D45] text-white px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
             >
               <FileText className="w-4 h-4 shrink-0" />
-              <span>Quick Enquiry</span>
+              <span>Send Enquiry</span>
             </button>
 
             <Link

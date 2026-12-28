@@ -22,27 +22,27 @@ export const ENQUIRY_PURPOSES: Array<{
 }> = [
   {
     id: 'product-availability',
-    label: 'Product Availability',
-    headline: 'Check Stock & Unit Photos',
-    hint: 'Verify current warehouse availability and receive unedited unit & label photos.',
+    label: 'Check Stock',
+    headline: 'Need a Part? Check Availability',
+    hint: 'Tell us what you are looking for and we will confirm stock and share photos.',
   },
   {
     id: 'quotation',
-    label: 'Quotation',
-    headline: 'Request B2B Quotation',
-    hint: 'Get current pricing, 29-day warranty confirmation, and global dispatch terms.',
+    label: 'Get Price',
+    headline: 'Ask for Price',
+    hint: 'Share your phone or email to get the current price and shipping details.',
   },
   {
     id: 'technical-support',
-    label: 'Technical Support',
-    headline: 'Confirm Specs & Compatibility',
-    hint: 'Match voltage ratings, protocols, and part suffixes with our team.',
+    label: 'Ask Question',
+    headline: 'Have a Question?',
+    hint: 'Ask us about part matching, voltage, or product condition.',
   },
   {
     id: 'catalogue',
-    label: 'Catalogue',
-    headline: 'Request Stockist Catalogue',
-    hint: 'Receive our stocked marine & industrial automation spare parts list.',
+    label: 'Product List',
+    headline: 'Get Our Product List',
+    hint: 'Request our available marine and industrial spare parts list.',
   },
 ];
 

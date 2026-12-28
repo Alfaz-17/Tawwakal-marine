@@ -133,10 +133,10 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
           type="button"
           onClick={handleFloatingClick}
           className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 rounded-full bg-[#008C95] hover:bg-[#0B153B] text-white px-4 py-2.5 sm:py-3 text-xs font-bold uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer border border-white/25"
-          aria-label="Quick Enquiry"
+          aria-label="Send Enquiry"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" />
-          <span>Quick Enquiry</span>
+          <span>Send Enquiry</span>
         </button>
       )}
 
@@ -175,29 +175,16 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="mb-3.5 pr-8">
+              <div className="mb-4 pr-8">
                 <h2
                   id="quick-enquiry-modal-title"
                   className="text-base font-extrabold text-[#0B153B] uppercase tracking-tight"
                 >
-                  {payload?.heading || "Quick Enquiry"}
+                  {payload?.heading || "Send Enquiry"}
                 </h2>
-                {payload?.productTitle ? (
-                  <div className="mt-2 px-3 py-2 rounded-lg bg-white border border-[#CBD5E1] text-xs">
-                    <div className="font-bold text-[#0B153B] leading-snug">{payload.productTitle}</div>
-                    {(payload.partNumber || payload.conditionLabel) && (
-                      <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-                        {payload.partNumber ? `Part: ${payload.partNumber}` : ""}
-                        {payload.partNumber && payload.conditionLabel ? " · " : ""}
-                        {payload.conditionLabel}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Enter your company name and email or phone below.
-                  </p>
-                )}
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  {payload?.subtitle || "Enter your details below. We will reply with price, stock availability, and photos."}
+                </p>
               </div>
 
               <OrderForm

@@ -180,12 +180,12 @@ export default function ProductDetailContent({
     : /\bwarranty\b/i.test(warrantyLabel)
       ? warrantyLabel
       : `${warrantyLabel} warranty`
-  addSpecRow('Testing & Inspection', product.testingStatus || 'Testing video available with quotation')
+  addSpecRow('Testing & Inspection', product.testingStatus || 'Testing video available on request')
   addSpecRow('Warranty', warrantyLabel)
-  addSpecRow('Returns', 'Easy returns — terms confirmed with quotation')
+  addSpecRow('Returns', 'Easy returns — confirmed before order')
   addSpecRow('Shipping', 'Free shipping')
-  addSpecRow('Price', 'Price on request — ask for a quotation')
-  addSpecRow('Dispatch Hub', product.originLocation)
+  addSpecRow('Price', 'Ask for price via enquiry')
+  addSpecRow('Ships From', product.originLocation)
   if (productOverview.partVariants.length > 1) {
     addSpecRow('Part Number Formats', productOverview.partVariants.join(', '))
   }
@@ -309,7 +309,7 @@ export default function ProductDetailContent({
           <div className="min-w-0 w-full lg:col-span-7 flex flex-col">
             {/* Eyebrow & Bold Heading */}
             <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5 break-words">
-              {brandName ? `${brandName} · Technical Overview` : 'Technical Overview'}
+              {brandName ? `${brandName} · Product Details` : 'Product Details'}
             </div>
 
             <h1 className="font-sans text-xl sm:text-3xl font-black text-[#0B153B] uppercase tracking-tight leading-tight mb-3.5 break-words">
@@ -347,18 +347,18 @@ export default function ProductDetailContent({
             <div className="bg-white border border-[#CBD5E1] p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7 min-w-0">
               <div className="min-w-0">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1">
-                  Stockist Quotation &amp; Availability
+                  Price &amp; Availability
                 </div>
                 <div className="text-lg sm:text-xl font-extrabold text-[#0B153B] tracking-tight">
                   {availabilityLabel}
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">
                   {product.availability === 'in-stock'
-                    ? 'Price on request · Testing video available with quotation · Free shipping'
-                    : 'Request a quotation for price, availability, testing video and delivery'}
+                    ? 'Contact us for price, real unit photos, testing video, and shipping.'
+                    : 'Send an enquiry for price, stock status, testing video, and delivery.'}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2 text-[10px] font-semibold text-[#334155]">
-                  {[warrantyChip, 'Testing video with quote', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
+                  {[warrantyChip, 'Testing video available', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
                 </div>
               </div>
 
@@ -368,7 +368,7 @@ export default function ProductDetailContent({
                   onClick={handleOpenEnquiry}
                   className="w-full sm:w-auto bg-[#008C95] hover:bg-[#0B153B] text-white px-6 sm:px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer text-center"
                 >
-                  Request Price &amp; Quote
+                  Ask for Price &amp; Stock
                 </button>
               </div>
             </div>
@@ -408,7 +408,7 @@ export default function ProductDetailContent({
                   id="datasheet-heading"
                   className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#008C95] pb-2.5 border-b border-[#E2E8F0] mb-4"
                 >
-                  Technical Data Sheet
+                  Product Specifications
                 </h2>
 
                 <div className="bg-white border border-[#CBD5E1] shadow-2xs overflow-x-auto">
@@ -446,7 +446,7 @@ export default function ProductDetailContent({
               </section>
             )}
 
-            {/* Inline Quick Enquiry Form directly on the Product Page */}
+            {/* Inline Product Enquiry Form */}
             <section
               id="rfq-form"
               aria-labelledby="product-rfq-heading"
@@ -454,16 +454,16 @@ export default function ProductDetailContent({
             >
               <div className="mb-4 pb-3 border-b border-[#E2E8F0]">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1">
-                  Product Enquiry
+                  Order &amp; Enquiry
                 </div>
                 <h2
                   id="product-rfq-heading"
                   className="text-sm sm:text-base font-extrabold text-[#0B153B] uppercase tracking-tight"
                 >
-                  Request Price, Availability &amp; Unit Photos
+                  Send Product Enquiry
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                  Product details are pre-filled below. Enter your company name and email or phone number to submit.
+                  Product name is already filled in. Enter your quantity, name, and phone or email to get price and photos.
                 </p>
               </div>
               <OrderForm
@@ -486,7 +486,7 @@ export default function ProductDetailContent({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="min-w-0 p-4 sm:p-6 bg-white border border-[#CBD5E1]">
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
-                Equipment Overview &amp; Industrial Applications
+                About This Product
               </h2>
               <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed mb-2.5 break-words">
                 {productOverview.summary}
@@ -498,7 +498,7 @@ export default function ProductDetailContent({
 
             <div className="min-w-0 p-4 sm:p-6 bg-white border border-[#CBD5E1]">
               <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
-                Condition Grading &amp; Worldwide Dispatch
+                Condition &amp; Delivery
               </h2>
               <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed break-words">
                 {productOverview.conditionVerification}
@@ -506,7 +506,7 @@ export default function ProductDetailContent({
 
               <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] text-xs text-slate-700 leading-relaxed space-y-1.5">
                 <p>
-                  Every product quotation includes the current price and confirms the {warrantyChip}, testing video availability, easy return terms, and free shipping.
+                  Every price reply confirms the {warrantyChip}, testing video availability, easy returns, and free shipping.
                 </p>
                 <p className="text-[11px] text-slate-500">
                   Listing Last Updated:{" "}
@@ -536,10 +536,10 @@ export default function ProductDetailContent({
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
               <div className="min-w-0">
                 <h2 id="unit-photos-heading" className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
-                  Physical Unit &amp; Label Gallery ({imageSeoEntries.length} Photos)
+                  Unit Photos ({imageSeoEntries.length})
                 </h2>
                 <p className="text-xs text-slate-600 mt-1 break-words">
-                  Inspect every uploaded photograph of {product.title}{primaryPartNumber ? ` (${primaryPartNumber})` : ''}. Click any photo to zoom.
+                  Photos of {product.title}{primaryPartNumber ? ` (${primaryPartNumber})` : ''}. Click any photo to zoom.
                 </p>
               </div>
             </div>
@@ -586,7 +586,7 @@ export default function ProductDetailContent({
         {faqs.length > 0 && (
           <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
             <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
-              Procurement &amp; Technical FAQs
+              Common Questions
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {faqs.map((faq, idx) => (
@@ -612,7 +612,7 @@ export default function ProductDetailContent({
         {product.reviews && product.reviews.length > 0 && (
           <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
             <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider mb-4">
-              Verified Operational Feedback
+              Customer Reviews
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {product.reviews.map((rev: any, i: number) => (
@@ -637,7 +637,7 @@ export default function ProductDetailContent({
           <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
               <h2 className="text-base sm:text-lg font-bold text-[#0B153B] uppercase tracking-wider">
-                Related Equipment &amp; Spares
+                Related Products
               </h2>
               {brandName ? (
                 <Link

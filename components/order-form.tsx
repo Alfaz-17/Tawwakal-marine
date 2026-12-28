@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { FileText, Check, Loader2, Mail, Plus, ChevronDown } from "lucide-react"
+import { FileText, Check, Loader2, Mail } from "lucide-react"
 import api from "@/lib/api"
 
 interface OrderFormProps {
@@ -54,7 +54,7 @@ export function OrderForm({
   onClose,
 }: OrderFormProps) {
   const [loading, setLoading] = useState(false)
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null)
+  const [submittedRef, setSubmittedRef] = useState<{ code: string; qty: number; item: string } | null>(null)
   const [error, setError] = useState("")
 
   const initialProductInput = useMemo(
@@ -67,17 +67,17 @@ export function OrderForm({
     conditionLabel ||
     (defaultCondition ? defaultCondition.replace(/-/g, " ") : "")
 
-  const [showNoteField, setShowNoteField] = useState(Boolean(defaultNotes))
   const [companyName, setCompanyName] = useState("")
   const [contactInfo, setContactInfo] = useState("")
   const [productInput, setProductInput] = useState(initialProductInput)
+  const [quantity, setQuantity] = useState("1")
   const [userNote, setUserNote] = useState(defaultNotes || "")
 
   const backendProductSummary = useMemo(() => {
     if (!hasSpecificItem && !productInput.trim()) return ""
     return [
-      productInput.trim() ? `Requested Item: ${productInput.trim()}` : "",
-      productTitle && productTitle !== productInput.trim() ? `Catalog Product: ${productTitle}` : "",
+      productInput.trim() ? `Product: ${productInput.trim()}` : "",
+      productTitle && productTitle !== productInput.trim() ? `Catalog Listing: ${productTitle}` : "",
       partNumber ? `Part Number: ${partNumber}` : "",
       modelNumber && modelNumber !== partNumber ? `Model: ${modelNumber}` : "",
       brandName ? `Brand: ${brandName}` : "",
@@ -89,7 +89,7 @@ export function OrderForm({
 
   useEffect(() => {
     setProductInput(initialProductInput)
-    setShowNoteField(Boolean(defaultNotes))
+    setQuantity("1")
     setUserNote(defaultNotes || "")
   }, [initialProductInput, defaultNotes])
 
@@ -111,17 +111,18 @@ export function OrderForm({
     const company = companyName.trim()
     const contact = contactInfo.trim()
     const enteredProduct = productInput.trim()
+    const parsedQty = Math.max(1, parseInt(quantity, 10) || 1)
 
     if (!company) {
-      setError("Please enter your Name or Company Name.")
+      setError("Please enter your name or company name.")
       return
     }
     if (!contact) {
-      setError("Please enter your Email or Phone number.")
+      setError("Please enter your phone number or email.")
       return
     }
     if (!hasSpecificItem && !enteredProduct && !userNote.trim()) {
-      setError("Please enter the product name, part number, or requirement details.")
+      setError("Please tell us which product or part number you need.")
       return
     }
 
@@ -129,7 +130,7 @@ export function OrderForm({
     const { email, phone } = parseEmailOrPhone(contact)
     const combinedNotes = [backendProductSummary, userNote.trim()]
       .filter(Boolean)
-      .join("\n\nCustomer Note:\n")
+      .join("\n\nCustomer Message:\n")
 
     setLoading(true)
 
@@ -146,7 +147,7 @@ export function OrderForm({
             ...(partNumber ? { partNumber } : {}),
             ...(modelNumber ? { modelNumber } : {}),
             preferredCondition: defaultCondition || "any",
-            quantity: 1,
+            quantity: parsedQty,
           },
         ],
         notes: combinedNotes || finalProductTitle,
@@ -155,12 +156,13 @@ export function OrderForm({
       const refCode = res?.data?._id
         ? `TWK-${String(res.data._id).slice(-6).toUpperCase()}`
         : `TWK-${Date.now().toString(36).toUpperCase()}`
-      setSubmittedRef(refCode)
+      setSubmittedRef({ code: refCode, qty: parsedQty, item: finalProductTitle })
 
       if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
         (window as any).gtag("event", "rfq_submit", {
           product_title: finalProductTitle,
           part_number: partNumber || modelNumber || "",
+          quantity: parsedQty,
         })
       }
     } catch (err: any) {
@@ -179,6 +181,7 @@ export function OrderForm({
     setCompanyName("")
     setContactInfo("")
     setProductInput(initialProductInput)
+    setQuantity("1")
     setUserNote(defaultNotes || "")
     onClose?.()
   }
@@ -191,14 +194,15 @@ export function OrderForm({
         </div>
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#008C95] mb-1">
-            Ref: {submittedRef}
+            Reference: {submittedRef.code}
           </p>
           <h3 className="text-base font-bold text-[#0B153B] mb-1">
-            Enquiry Sent
+            Enquiry Sent Successfully
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-            Thanks, <strong>{companyName}</strong>. We&apos;ll reply to{" "}
-            <strong>{contactInfo}</strong> with availability &amp; unit photos.
+            Thank you, <strong>{companyName}</strong>. We received your enquiry for{" "}
+            <strong>{submittedRef.item}</strong> (Qty: {submittedRef.qty}) and will reply to{" "}
+            <strong>{contactInfo}</strong> with price, stock status, and real photos.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -207,16 +211,16 @@ export function OrderForm({
             onClick={handleReset}
             className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B153B] hover:bg-[#008C95] text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
           >
-            {onClose ? "Done" : "Send Another"}
+            {onClose ? "Done" : "Send Another Enquiry"}
           </button>
           <a
             href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(
-              `Enquiry ${submittedRef}: ${resolvedTitle}`
+              `Enquiry ${submittedRef.code}: ${submittedRef.item}`
             )}`}
             className="flex-1 py-2.5 px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-xs font-bold uppercase tracking-wider text-[#0B153B] inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <Mail className="w-3.5 h-3.5 text-[#008C95]" />
-            <span>Email Desk</span>
+            <span>Email Us</span>
           </a>
         </div>
       </div>
@@ -231,128 +235,97 @@ export function OrderForm({
         </div>
       )}
 
-      {/* Single compact Product Chip (only shown when inline or when header doesn't already show it) */}
-      {hasSpecificItem && !onClose && (
-        <div className="px-3 py-2 rounded-lg bg-white border border-[#CBD5E1] text-xs">
-          <div className="font-bold text-[#0B153B] truncate">{resolvedTitle}</div>
-          {(partNumber || resolvedCondition) && (
-            <div className="text-[11px] text-slate-500 truncate">
-              {partNumber ? `Part: ${partNumber}` : ""}
-              {partNumber && resolvedCondition ? " · " : ""}
-              {resolvedCondition}
-            </div>
-          )}
-        </div>
-      )}
-
-      <div>
-        <label
-          htmlFor={nameInputId}
-          className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
-        >
-          Name / Company Name *
-        </label>
-        <input
-          id={nameInputId}
-          type="text"
-          required
-          value={companyName}
-          onChange={(e) => setCompanyName(e.target.value)}
-          className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
-          placeholder="Your name or company"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor={`${nameInputId}-contact`}
-          className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
-        >
-          Email or Phone *
-        </label>
-        <input
-          id={`${nameInputId}-contact`}
-          type="text"
-          required
-          value={contactInfo}
-          onChange={(e) => setContactInfo(e.target.value)}
-          className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
-          placeholder="email@company.com or +91 98..."
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor={`${nameInputId}-product`}
-          className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
-        >
-          Product Name / Part #{" "}
-          {hasSpecificItem ? (
-            <span className="font-normal text-[#008C95]">(Auto-filled)</span>
-          ) : (
-            <span className="font-normal text-slate-500">(Optional if detailed below)</span>
-          )}
-        </label>
-        <input
-          id={`${nameInputId}-product`}
-          type="text"
-          value={productInput}
-          onChange={(e) => setProductInput(e.target.value)}
-          className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
-          placeholder="e.g. Schneider LTMR08PFM or Siemens S7-300 CPU"
-        />
-      </div>
-
-      {hasSpecificItem || productInput.trim() ? (
-        <div>
-          {!showNoteField ? (
-            <button
-              type="button"
-              onClick={() => setShowNoteField(true)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#008C95] hover:text-[#0B153B] transition-colors cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add note, quantity or port (optional)</span>
-            </button>
-          ) : (
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0B153B]">
-                  Note / Port (Optional)
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowNoteField(false)}
-                  className="text-[10.5px] text-slate-500 hover:text-[#0B153B] inline-flex items-center gap-0.5 cursor-pointer"
-                >
-                  <span>Hide</span>
-                  <ChevronDown className="w-3 h-3 rotate-180" />
-                </button>
-              </div>
-              <textarea
-                value={userNote}
-                onChange={(e) => setUserNote(e.target.value)}
-                placeholder="Required quantity, delivery country, or photo request..."
-                className="w-full px-3 py-2 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-xs rounded-lg resize-none"
-                rows={2}
-              />
-            </div>
-          )}
-        </div>
-      ) : (
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1">
-            Requirement Details <span className="font-normal text-slate-500">(or enter Product Name above)</span>
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div className="sm:col-span-3">
+          <label
+            htmlFor={`${nameInputId}-product`}
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
+          >
+            Product / Part Number {hasSpecificItem ? "" : "*"}
           </label>
-          <textarea
-            value={userNote}
-            onChange={(e) => setUserNote(e.target.value)}
-            placeholder="e.g. Required quantity, brand, voltage, or delivery port..."
-            className="w-full px-3 py-2 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-xs rounded-lg resize-none"
-            rows={2}
+          <input
+            id={`${nameInputId}-product`}
+            type="text"
+            value={productInput}
+            onChange={(e) => setProductInput(e.target.value)}
+            className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
+            placeholder="e.g. Schneider LTMR08PFM or Siemens S7-300"
           />
         </div>
-      )}
+
+        <div>
+          <label
+            htmlFor={`${nameInputId}-qty`}
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
+          >
+            Quantity
+          </label>
+          <input
+            id={`${nameInputId}-qty`}
+            type="number"
+            min={1}
+            inputMode="numeric"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            className="w-full px-3 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label
+            htmlFor={nameInputId}
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
+          >
+            Your Name or Company *
+          </label>
+          <input
+            id={nameInputId}
+            type="text"
+            required
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+            className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
+            placeholder="Your name or company"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`${nameInputId}-contact`}
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
+          >
+            Phone, WhatsApp or Email *
+          </label>
+          <input
+            id={`${nameInputId}-contact`}
+            type="text"
+            required
+            value={contactInfo}
+            onChange={(e) => setContactInfo(e.target.value)}
+            className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
+            placeholder="email@company.com or +91 98..."
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor={`${nameInputId}-note`}
+          className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
+        >
+          Message / Delivery City <span className="font-normal text-slate-500">(Optional)</span>
+        </label>
+        <textarea
+          id={`${nameInputId}-note`}
+          value={userNote}
+          onChange={(e) => setUserNote(e.target.value)}
+          placeholder="Any question, condition check, or delivery city/country..."
+          className="w-full px-3.5 py-2 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg resize-none"
+          rows={2}
+        />
+      </div>
 
       <button
         type="submit"
@@ -362,12 +335,12 @@ export function OrderForm({
         {loading ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            Sending...
+            <span>Sending Enquiry...</span>
           </>
         ) : (
           <>
             <FileText className="w-4 h-4" />
-            Send Quick Enquiry
+            <span>Send Enquiry</span>
           </>
         )}
       </button>

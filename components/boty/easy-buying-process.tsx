@@ -9,26 +9,26 @@ export function EasyBuyingProcess() {
   const steps = [
     {
       step: "01",
-      title: "Send Your Requirement",
-      desc: "Share your required part number, manufacturer, model code, or nameplate details via Quick Enquiry or email.",
+      title: "Send Your Enquiry",
+      desc: "Tell us the product name or part number along with your phone number or email.",
       icon: Search
     },
     {
       step: "02",
-      title: "Verify Stock & Condition",
-      desc: "Our stockist team checks part numbers, warehouse availability, and condition details accurately.",
+      title: "Check Stock & Price",
+      desc: "We check our warehouse stock, confirm the condition, and send you a clear price.",
       icon: ShieldCheck
     },
     {
       step: "03",
-      title: "Photos & Quotation",
-      desc: "Receive clear condition disclosures, live unit/nameplate photographs where stocked, and commercial RFQ terms.",
+      title: "See Photos & Confirm",
+      desc: "We send real product photos and a testing video (if available) before you confirm your order.",
       icon: FileText
     },
     {
       step: "04",
-      title: "Supply & Dispatch",
-      desc: "Upon order confirmation, equipment is packed in protective export crating and coordinated for global delivery.",
+      title: "Fast Worldwide Delivery",
+      desc: "After confirmation, we pack securely and ship to your city or port worldwide.",
       icon: Plane
     }
   ]
@@ -38,13 +38,13 @@ export function EasyBuyingProcess() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
-            Transparent Procurement Workflow
+            Simple Order Process
           </div>
           <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
-            How Our Stockist Supply Process Works
+            How Ordering Works
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-[#475569] max-w-xl mx-auto leading-relaxed">
-            From part-number identification to photo confirmation and international dispatch in 4 clear steps.
+            Four simple steps from your enquiry to doorstep delivery.
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export function EasyBuyingProcess() {
             onClick={() => openQuickEnquiry()}
             className="rounded-xl bg-[#008C95] hover:bg-[#0B153B] text-white px-6 py-3 text-xs font-bold uppercase tracking-wider transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
           >
-            <span>Start Quick Enquiry</span>
+            <span>Send an Enquiry</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

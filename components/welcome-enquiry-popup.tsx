@@ -309,10 +309,10 @@ export function WelcomeEnquiryPopup({
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#008C95] mb-1">
                     Ref: {submittedRef}
                   </p>
-                  <h3 className="text-base font-bold text-[#0B153B] mb-1">Request Received</h3>
+                  <h3 className="text-base font-bold text-[#0B153B] mb-1">Enquiry Sent</h3>
                   <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
                     Thank you, <strong>{companyOrName}</strong>. Our team will reply to{" "}
-                    <strong>{contactInfo}</strong> regarding your {selectedPurposeMeta.label.toLowerCase()} request.
+                    <strong>{contactInfo}</strong> shortly.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -321,7 +321,7 @@ export function WelcomeEnquiryPopup({
                     onClick={dismiss}
                     className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B153B] hover:bg-[#008C95] text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
                   >
-                    Continue Browsing
+                    Done
                   </button>
                   <a
                     href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(
@@ -330,7 +330,7 @@ export function WelcomeEnquiryPopup({
                     className="flex-1 py-2.5 px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-xs font-bold uppercase tracking-wider text-[#0B153B] inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#008C95]" />
-                    <span>Email Desk</span>
+                    <span>Email Us</span>
                   </a>
                 </div>
               </div>
@@ -355,7 +355,7 @@ export function WelcomeEnquiryPopup({
                 {/* Clear Reason Selector */}
                 <div className="mb-4">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    How can we help you?
+                    What do you need?
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {ENQUIRY_PURPOSES.map((item) => {
@@ -390,7 +390,7 @@ export function WelcomeEnquiryPopup({
                       htmlFor="welcome-name-input"
                       className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
                     >
-                      Name / Company Name *
+                      Your Name or Company *
                     </label>
                     <input
                       id="welcome-name-input"
@@ -408,7 +408,7 @@ export function WelcomeEnquiryPopup({
                       htmlFor="welcome-contact-input"
                       className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
                     >
-                      Email / Phone Number *
+                      Phone, WhatsApp or Email *
                     </label>
                     <input
                       id="welcome-contact-input"
@@ -426,7 +426,7 @@ export function WelcomeEnquiryPopup({
                       htmlFor="welcome-product-input"
                       className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
                     >
-                      Product Name / Part # <span className="font-normal text-slate-500">(Optional)</span>
+                      Product Name / Part Number <span className="font-normal text-slate-500">(Optional)</span>
                     </label>
                     <input
                       id="welcome-product-input"

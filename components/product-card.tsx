@@ -111,7 +111,7 @@ export function ProductCard({ product }: ProductCardProps) {
           className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#0B153B] hover:bg-[#008C95] text-white text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
         >
           <FileText className="w-3.5 h-3.5 shrink-0" />
-          <span>Quick Enquiry</span>
+          <span>Ask for Price</span>
         </button>
       </div>
     </div>

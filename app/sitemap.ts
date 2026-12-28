@@ -3,6 +3,7 @@ import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Blog } from '@/lib/models'
 import { SITE_CONTENT_UPDATED_ISO, STOREFRONT_PRODUCT_FILTER, getProductCanonicalUrl, isProductIndexable } from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
+import { isDisallowedOtherLabel } from '@/lib/catalog/taxonomy'
 
 export const dynamic = 'force-dynamic'
 
@@ -64,12 +65,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const categoryRoutes: MetadataRoute.Sitemap = Array.isArray(categories)
       ? categories
-          .filter((c: any) => activeCategoryIds.has(String(c._id)))
+          .filter((c: any) => !isDisallowedOtherLabel(c?.slug) && !isDisallowedOtherLabel(c?.name))
           .map((c: any) => ({
             url: `${baseUrl}/products/${c.slug || c._id}`,
-            lastModified: new Date(c.updatedAt || new Date()),
+            lastModified: new Date(c.updatedAt || staticLastModified),
             changeFrequency: 'weekly' as const,
-            priority: 0.88,
+            priority: activeCategoryIds.has(String(c._id)) ? 0.9 : 0.85,
           }))
       : []
 

@@ -296,7 +296,7 @@ export function Header() {
               className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#0B153B] hover:bg-[#008C95] text-white px-2.5 py-1.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-xs cursor-pointer"
             >
               <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#008C95] shrink-0" />
-              <span className="hidden sm:inline">Quick Enquiry</span>
+              <span className="hidden sm:inline">Send Enquiry</span>
               <span className="sm:hidden">Enquiry</span>
             </button>
 
@@ -568,7 +568,7 @@ export function Header() {
                   }}
                   className="block w-full text-center rounded-full bg-[#0B153B] text-white py-3 text-xs font-bold tracking-wider uppercase hover:bg-[#008C95] transition-colors shadow-xs cursor-pointer"
                 >
-                  Quick Enquiry
+                  Send Enquiry
                 </button>
               </div>
             </div>

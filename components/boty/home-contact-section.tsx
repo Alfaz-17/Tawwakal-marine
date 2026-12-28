@@ -56,13 +56,13 @@ export function HomeContactSection() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8">
           <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#00C4D4] mb-1.5">
-            Fast Enquiry
+            Easy Enquiry
           </div>
           <h2 className="font-sans font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
-            Need a Specific Marine or Industrial Part?
+            Need Any Marine or Industrial Part?
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-white/75 max-w-lg mx-auto">
-            Send your company name, contact details, and required part number—our stockist team will respond promptly.
+            Just tell us what you need along with your phone number or email. We will reply with price and stock status.
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export function HomeContactSection() {
               <CheckCircle2 className="w-11 h-11 text-[#00C4D4] mx-auto mb-2.5" />
               <h3 className="text-base font-bold text-white uppercase">Enquiry Sent</h3>
               <p className="text-xs text-slate-300 max-w-sm mx-auto mt-1">
-                We received your part requirement and will reply shortly.
+                We received your enquiry and will get back to you shortly.
               </p>
               <button
                 type="button"
@@ -87,21 +87,21 @@ export function HomeContactSection() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
-                    Company Name *
+                    Your Name or Company *
                   </label>
                   <input
                     type="text"
                     required
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Your company or name"
+                    placeholder="Your name or company"
                     className="w-full px-3.5 py-2.5 rounded-lg border border-white/20 focus:border-[#00C4D4] bg-[#0B153B] text-white placeholder:text-slate-400 outline-none text-sm sm:text-xs"
                   />
                 </div>
 
                 <div>
                   <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
-                    Email or Phone *
+                    Phone, WhatsApp or Email *
                   </label>
                   <input
                     type="text"
@@ -116,14 +116,14 @@ export function HomeContactSection() {
 
               <div>
                 <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
-                  Part Number, Brand &amp; Details *
+                  Product Name, Part Number &amp; Quantity *
                 </label>
                 <textarea
                   required
                   rows={3}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Enter Part Number, Brand (e.g. Kongsberg RTB-420, Siemens S7-300), and Delivery Location"
+                  placeholder="Enter product name or part number, quantity, and your city/country"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-white/20 focus:border-[#00C4D4] bg-[#0B153B] text-white placeholder:text-slate-400 outline-none text-sm sm:text-xs resize-none"
                 />
               </div>
@@ -134,7 +134,7 @@ export function HomeContactSection() {
                 className="w-full py-3 px-4 rounded-xl bg-[#008C95] hover:bg-[#00767E] text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
-                <span>{status === "loading" ? "Sending..." : "Send Quick Enquiry"}</span>
+                <span>{status === "loading" ? "Sending..." : "Send Enquiry"}</span>
               </button>
 
               {status === "error" && (
