@@ -21,7 +21,7 @@ interface ProductsContentProps {
 function ProductsUrlSync({
   onSync,
 }: {
-  onSync: (params: { category: string; division: string; q: string; condition: string; availability: string }) => void
+  onSync: (params: { category: string; division: string; q: string; condition: string; availability: string; sort: string }) => void
 }) {
   const searchParams = useSearchParams()
   const categoryFromUrl = searchParams.get('category') || "all"
@@ -29,6 +29,7 @@ function ProductsUrlSync({
   const qFromUrl = searchParams.get('q') || ""
   const conditionFromUrl = searchParams.get('condition') || "all"
   const availabilityFromUrl = searchParams.get('availability') || "all"
+  const sortFromUrl = searchParams.get('sort') === 'newest' ? 'newest' : 'featured'
 
   useEffect(() => {
     onSync({
@@ -37,8 +38,9 @@ function ProductsUrlSync({
       q: qFromUrl,
       condition: conditionFromUrl,
       availability: availabilityFromUrl,
+      sort: sortFromUrl,
     })
-  }, [categoryFromUrl, divisionFromUrl, qFromUrl, conditionFromUrl, availabilityFromUrl, onSync])
+  }, [categoryFromUrl, divisionFromUrl, qFromUrl, conditionFromUrl, availabilityFromUrl, sortFromUrl, onSync])
 
   return null
 }
@@ -63,6 +65,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
   const [selectedDivision, setSelectedDivision] = useState("all")
   const [selectedCondition, setSelectedCondition] = useState("all")
   const [selectedAvailability, setSelectedAvailability] = useState("all")
+  const [selectedSort, setSelectedSort] = useState("featured")
   const [loading, setLoading] = useState(!(hasInitialProducts && hasInitialCategories))
   const [allLoaded, setAllLoaded] = useState(
     !hasInitialProducts || (typeof initialTotalCount === 'number' && (initialProducts?.length || 0) >= initialTotalCount)
@@ -77,13 +80,14 @@ export default function ProductsContent({ initialProducts, initialCategories, in
   const itemsPerPage = 12
 
   const handleUrlSync = useMemo(
-    () => (next: { category: string; division: string; q: string; condition: string; availability: string }) => {
+    () => (next: { category: string; division: string; q: string; condition: string; availability: string; sort: string }) => {
       setSelectedCategory(next.category)
       setSelectedDivision(next.division)
       setSearchTerm(next.q)
       setDebouncedSearch(next.q)
       setSelectedCondition(next.condition)
       setSelectedAvailability(next.availability)
+      setSelectedSort(next.sort)
       setCurrentPage(1)
     },
     []
@@ -151,7 +155,8 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     selectedCategory !== "all" ||
     selectedDivision !== "all" ||
     selectedCondition !== "all" ||
-    selectedAvailability !== "all"
+    selectedAvailability !== "all" ||
+    selectedSort === "newest"
 
   useEffect(() => {
     if (allLoaded || !hasInitialProducts) return
@@ -171,6 +176,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     if (selectedDivision !== "all") params.division = selectedDivision
     if (selectedCondition !== "all") params.condition = selectedCondition
     if (selectedAvailability !== "all") params.availability = selectedAvailability
+    if (selectedSort === "newest") params.sort = "newest"
 
     api
       .get("/products", { params })
@@ -193,7 +199,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     return () => {
       cancelled = true
     }
-  }, [allLoaded, hasInitialProducts, hasActiveServerFilters, debouncedSearch, selectedCategory, selectedDivision, selectedCondition, selectedAvailability])
+  }, [allLoaded, hasInitialProducts, hasActiveServerFilters, debouncedSearch, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, selectedSort])
 
   useEffect(() => {
     if (allLoaded || loadingFullCatalog || !hasInitialProducts) return
@@ -285,26 +291,36 @@ export default function ProductsContent({ initialProducts, initialCategories, in
     })
   }, [sourceProducts, searchTerm, selectedCategory, selectedDivision, selectedCondition, selectedAvailability, categories])
 
+  const sortedProducts = useMemo(() => {
+    if (selectedSort !== "newest") return filteredProducts
+    return [...filteredProducts].sort((a, b) => {
+      const aTime = new Date(a?.createdAt || 0).getTime()
+      const bTime = new Date(b?.createdAt || 0).getTime()
+      return bTime - aTime
+    })
+  }, [filteredProducts, selectedSort])
+
   const isFiltering =
     Boolean(searchTerm.trim()) ||
     selectedCategory !== "all" ||
     selectedDivision !== "all" ||
     selectedCondition !== "all" ||
-    selectedAvailability !== "all"
+    selectedAvailability !== "all" ||
+    selectedSort === "newest"
   const isWaitingForSearchDebounce = !allLoaded && searchTerm.trim() !== debouncedSearch.trim()
   const isLoadingResults = searchingServer || loadingFullCatalog || isWaitingForSearchDebounce
   const effectiveTotalCount =
     !isFiltering && !allLoaded && typeof initialTotalCount === "number"
-      ? Math.max(initialTotalCount, filteredProducts.length)
+      ? Math.max(initialTotalCount, sortedProducts.length)
       : !allLoaded && hasActiveServerFilters && typeof serverSearchTotal === "number"
-        ? Math.max(serverSearchTotal, filteredProducts.length)
-        : filteredProducts.length
+        ? Math.max(serverSearchTotal, sortedProducts.length)
+        : sortedProducts.length
   const totalPages = Math.ceil(effectiveTotalCount / itemsPerPage)
   const currentItems = useMemo(() => {
     const indexOfLastItem = currentPage * itemsPerPage
     const indexOfFirstItem = indexOfLastItem - itemsPerPage
-    return filteredProducts.slice(indexOfFirstItem, indexOfLastItem)
-  }, [filteredProducts, currentPage])
+    return sortedProducts.slice(indexOfFirstItem, indexOfLastItem)
+  }, [sortedProducts, currentPage])
 
   useEffect(() => {
     const q = searchTerm.trim()
@@ -470,6 +486,21 @@ export default function ProductsContent({ initialProducts, initialCategories, in
               <option value="all">All Availability</option>
               <option value="in-stock">In Stock</option>
               <option value="on-demand">Available on Order</option>
+            </select>
+
+            <select
+              value={selectedSort}
+              onChange={(e) => {
+                const val = e.target.value === "newest" ? "newest" : "featured"
+                setSelectedSort(val)
+                setCurrentPage(1)
+                updateUrlParam({ sort: val === "newest" ? "newest" : null })
+              }}
+              aria-label="Sort inventory"
+              className="px-3 py-2 bg-[#F8FAFC] border border-border rounded-xl text-xs font-semibold text-[#0B153B] outline-hidden focus:border-[#008C95]"
+            >
+              <option value="featured">Featured First</option>
+              <option value="newest">Newest Added</option>
             </select>
           </div>
         </div>

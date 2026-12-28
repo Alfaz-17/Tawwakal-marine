@@ -29,6 +29,7 @@ export async function GET(req: Request) {
     const division = searchParams.get('division');
     const condition = searchParams.get('condition');
     const availability = searchParams.get('availability');
+    const sortMode = searchParams.get('sort') === 'newest' ? 'newest' : 'featured';
     const q = searchParams.get('q') || searchParams.get('search');
     const includeUnpublishedParam = searchParams.get('includeUnpublished') === 'true';
     const parsedLimit = parseInt(searchParams.get('limit') || '0', 10);
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
 
     const includeUnpublished = includeUnpublishedParam ? Boolean(await getSession()) : false;
 
-    const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${condition || ''}:${availability || ''}:${q || ''}:${limit}:${page}:${includeUnpublished ? 'all' : 'pub'}`;
+    const cacheKey = `products:${category || ''}:${brand || ''}:${featured || ''}:${division || ''}:${condition || ''}:${availability || ''}:${sortMode}:${q || ''}:${limit}:${page}:${includeUnpublished ? 'all' : 'pub'}`;
     const cachedData = getCache<{ items: any[]; total: number } | any[]>(cacheKey);
     if (cachedData) {
       const items = Array.isArray(cachedData) ? cachedData : cachedData.items;
@@ -183,10 +184,14 @@ export async function GET(req: Request) {
       )
       .populate('category', 'name slug division')
       .populate('brand', 'name logo')
-      .sort({ featured: -1, imageRightsConfirmed: -1, createdAt: -1 });
+      .sort(
+        sortMode === 'newest'
+          ? { createdAt: -1, _id: -1 }
+          : { featured: -1, imageRightsConfirmed: -1, createdAt: -1 }
+      );
 
     const rawProducts = await productsQuery.lean();
-    if (!includeUnpublished) {
+    if (!includeUnpublished && sortMode !== 'newest') {
       rawProducts.sort((a: any, b: any) => {
         const featDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
         if (featDiff !== 0) return featDiff;

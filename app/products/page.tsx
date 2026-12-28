@@ -3,7 +3,7 @@ import ProductsContent from './products-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
 import { getAllCategories, getCategoryProductCounts, getProductCount, getProducts } from '@/lib/server-data'
 
-export const revalidate = 3600
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Marine & Industrial Automation Equipment Catalog',

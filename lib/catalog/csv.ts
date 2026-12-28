@@ -250,7 +250,7 @@ export function exportProductsToCsv(products: any[]): string {
         ? p.alternatePartNumbers.join('; ')
         : '',
     p.brandName || p.brand?.name || '',
-    p.category?.slug || '',
+    p.category?.slug || p.categorySlug || '',
     p.coreCategory || p.category?.coreCategory || '',
     p.division ||
       (p.coreCategory === 'Marine Automation'

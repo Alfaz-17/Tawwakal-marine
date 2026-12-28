@@ -14,7 +14,7 @@ export function NewArrivals() {
   useEffect(() => {
     const fetchNewArrivals = async () => {
       try {
-        const res = await api.get("/products?limit=8")
+        const res = await api.get("/products?limit=8&sort=newest")
         if (Array.isArray(res.data)) {
           setProducts(res.data.slice(0, 8))
         }

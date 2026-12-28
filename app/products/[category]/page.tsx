@@ -6,7 +6,7 @@ import { getCategoryBySlug, getAllCategories, getCategoryProductCounts, getProdu
 import { formatCategoryDocumentTitle, getCategorySeoProfile } from '@/lib/seo/category-seo'
 import { isDisallowedOtherLabel } from '@/lib/catalog/taxonomy'
 
-export const revalidate = 3600
+export const revalidate = 300
 
 type Props = {
   params: Promise<{ category: string }>
