@@ -59,6 +59,7 @@ export default function ProductDetailContent({
       modelNumber: product.modelNumber || undefined,
       brandName: product.brandName || product.brand?.name || undefined,
       conditionLabel: formatProductCondition(product.condition),
+      availabilityLabel: product.availability === "in-stock" ? "In Stock" : "Available on Request",
       defaultCondition: product.condition,
     })
   }

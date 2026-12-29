@@ -338,7 +338,7 @@
 .animate-marquee-categories {
   display: flex;
   width: max-content;
-  animation: marquee-categories 36s linear infinite;
+  animation: marquee-categories 140s linear infinite;
   will-change: transform;
 }
 
@@ -350,7 +350,7 @@
 
 @media (max-width: 768px) {
   .animate-marquee-categories {
-    animation-duration: 24s;
+    animation-duration: 110s;
   }
 }
 

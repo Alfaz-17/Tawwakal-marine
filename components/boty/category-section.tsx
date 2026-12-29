@@ -171,6 +171,9 @@ export function CategorySection({
             <div
               className="animate-marquee-categories items-stretch"
               data-paused={isPaused ? "true" : "false"}
+              style={{
+                animationDuration: `${Math.max(48, Math.round(halfTrackItems.length * 4.5))}s`,
+              }}
             >
               {/* Half A */}
               <div className="flex shrink-0 items-stretch">

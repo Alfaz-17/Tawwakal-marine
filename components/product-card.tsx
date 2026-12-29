@@ -57,6 +57,7 @@ export function ProductCard({ product }: ProductCardProps) {
       modelNumber: product.modelNumber || undefined,
       brandName: brandName || undefined,
       conditionLabel,
+      availabilityLabel: product.availability === "in-stock" ? "In Stock" : "Available on Request",
       defaultCondition: product.condition,
     })
   }
