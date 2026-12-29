@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { getBlogBySlug, getAllBlogs } from '@/lib/server-data'
 import BlogDetailContent from './blog-detail-content'
 import BlogStructuredData from '@/components/seo/blog-structured-data'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 3600
 
@@ -54,16 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: blog.excerpt,
         images: [ogImage],
       },
-      robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-          index: true,
-          follow: true,
-          'max-image-preview': 'large',
-          'max-snippet': -1,
-        },
-      },
+      robots: buildRobotsMetadata(true),
     }
   } catch {
     return {

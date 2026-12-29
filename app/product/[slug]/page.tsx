@@ -12,8 +12,9 @@ import {
   isProductIndexable,
 } from '@/lib/seo/product-seo'
 import { getProductGalleryImages } from '@/lib/product-image'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
-export const revalidate = 3600
+export const revalidate = 300
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -44,8 +45,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const indexable = isProductIndexable(product) && product.noindex !== true
 
     const publicSeoProduct = product.seoApproved ? product : { ...product, metaTitle: '', metaDescription: '' }
-    const title = product.seoApproved && product.metaTitle ? product.metaTitle : buildProductSeoTitle(publicSeoProduct)
-    const ogTitle = typeof title === 'string' ? `${title} | Tawwakal Marine & Automation` : title.absolute
+    const title = buildProductSeoTitle(publicSeoProduct)
+    const ogTitle = typeof title === 'string'
+      ? (/tawwakal/i.test(title) ? title : `${title} | Tawwakal Marine & Automation`)
+      : title.absolute
     const description = product.seoApproved && product.metaDescription ? product.metaDescription : buildProductMetaDescription(publicSeoProduct)
 
     const imageEntries = buildProductImageSeoEntries(product, canonicalSlug, getProductGalleryImages(product))
@@ -86,17 +89,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description,
         images: [ogImages[0].url],
       },
-      robots: {
-        index: indexable,
-        follow: true,
-        googleBot: {
-          index: indexable,
-          follow: true,
-          'max-image-preview': 'large',
-          'max-snippet': -1,
-          'max-video-preview': -1,
-        },
-      },
+      robots: buildRobotsMetadata(indexable),
     }
   } catch {
     return {

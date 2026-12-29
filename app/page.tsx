@@ -16,6 +16,7 @@ import {
   getProductCount,
 } from "@/lib/server-data"
 import { Metadata } from 'next'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 300
 
@@ -60,16 +61,7 @@ export const metadata: Metadata = {
     description: 'PLCs, HMIs, VFD drives, PCBs, Kongsberg automation spares, and marine electronics stocked near Alang in Bhavnagar, Gujarat for worldwide B2B dispatch.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: buildRobotsMetadata(true),
 }
 
 export default async function HomePage() {

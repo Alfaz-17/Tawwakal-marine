@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { isNextImageOptimizable } from '@/lib/product-image';
 import { Search, Calendar, ArrowRight, BookOpen } from 'lucide-react';
 import api from '@/lib/api';
 import { MarineLoader } from '@/components/common/marine-loader';
@@ -92,7 +94,15 @@ export default function BlogContent({ initialBlogs }: { initialBlogs?: any[] }) 
             >
               <div className="aspect-[16/10] relative overflow-hidden rounded-xl bg-muted">
                 {filteredBlogs[0].image ? (
-                  <img src={filteredBlogs[0].image} alt={filteredBlogs[0].title} className="w-full h-full object-cover" />
+                  <Image
+                    src={filteredBlogs[0].image}
+                    alt={filteredBlogs[0].title}
+                    fill
+                    preload
+                    sizes="(max-width: 1024px) 92vw, 560px"
+                    unoptimized={!isNextImageOptimizable(filteredBlogs[0].image)}
+                    className="object-cover"
+                  />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-[#FAF8F5] text-muted-foreground">
                     <BookOpen className="w-10 h-10 text-accent" />
@@ -137,7 +147,14 @@ export default function BlogContent({ initialBlogs }: { initialBlogs?: any[] }) 
                   <div>
                     <div className="aspect-[16/10] relative overflow-hidden bg-muted">
                       {blog.image ? (
-                        <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
+                        <Image
+                          src={blog.image}
+                          alt={blog.title}
+                          fill
+                          sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 380px"
+                          unoptimized={!isNextImageOptimizable(blog.image)}
+                          className="object-cover"
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-[#FAF8F5]">
                           <BookOpen className="w-8 h-8 text-accent" />

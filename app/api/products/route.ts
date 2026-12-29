@@ -269,7 +269,9 @@ export async function POST(req: Request) {
 
     revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/products/[category]', 'page');
     revalidatePath('/brands');
+    revalidatePath('/brand/[brandName]', 'page');
     revalidatePath('/sitemap.xml');
     revalidatePath('/image-sitemap.xml');
     if (product.slug) revalidatePath(`/product/${product.slug}`);

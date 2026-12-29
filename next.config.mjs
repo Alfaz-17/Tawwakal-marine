@@ -34,13 +34,28 @@ const nextConfig = {
         destination: '/products',
         permanent: true,
       },
+      {
+        source: '/shop',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/shop/:path*',
+        destination: '/products',
+        permanent: true,
+      },
     ]
   },
   async headers() {
+    const isStagingDeploy =
+      process.env.VERCEL_ENV === 'preview' || process.env.DISABLE_INDEXING === 'true'
     return [
       {
         source: '/(.*)',
         headers: [
+          ...(isStagingDeploy
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }]
+            : []),
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',

@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import BlogContent from './blog-content'
 import { getAllBlogs } from '@/lib/server-data'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 3600
 
@@ -35,16 +36,7 @@ export const metadata: Metadata = {
     description: 'Expert technical guides on marine and industrial automation equipment maintenance and selection.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: buildRobotsMetadata(true),
 }
 
 export default async function BlogPage() {

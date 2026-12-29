@@ -1,10 +1,11 @@
 import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import BrandDetailContent from './brand-detail-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
 import { getAllBrands, getBrandInfoAndProducts } from '@/lib/server-data'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
-export const revalidate = 3600
+export const revalidate = 300
 
 type Props = {
   params: Promise<{ brandName: string }>
@@ -67,16 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: `New, unused & surplus ${displayName} automation and marine spares stocked in Bhavnagar, Gujarat for global dispatch.`,
       images: ['https://tawwakalautomation.com/og-image.png'],
     },
-    robots: {
-      index: shouldIndex,
-      follow: true,
-      googleBot: {
-        index: shouldIndex,
-        follow: true,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
+    robots: buildRobotsMetadata(shouldIndex),
   }
 }
 
@@ -98,6 +90,11 @@ export default async function BrandPage({ params }: Props) {
 
   if (!brandInfo && products.length === 0) {
     notFound()
+  }
+
+  const decodedParam = decodeURIComponent(brandName)
+  if (brandInfo?.name && decodedParam !== brandInfo.name) {
+    permanentRedirect(`/brand/${encodeURIComponent(brandInfo.name)}`)
   }
 
   const displayName =

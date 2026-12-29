@@ -2,6 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { isNextImageOptimizable } from '@/lib/product-image';
 import { ChevronLeft, Calendar, User } from 'lucide-react';
 import Breadcrumbs from '@/components/seo/breadcrumbs';
 
@@ -44,7 +46,15 @@ export default function BlogDetailContent({ blog }: { blog: any }) {
         />
         {blog.image && (
           <div className="aspect-[16/9] relative rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm mb-8 bg-muted">
-            <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
+            <Image
+              src={blog.image}
+              alt={blog.title}
+              fill
+              preload
+              sizes="(max-width: 768px) 92vw, 896px"
+              unoptimized={!isNextImageOptimizable(blog.image)}
+              className="object-cover"
+            />
           </div>
         )}
 

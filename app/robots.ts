@@ -1,6 +1,18 @@
 import { MetadataRoute } from 'next'
- 
+import { isIndexableDeployment } from '@/lib/seo/deployment'
+
 export default function robots(): MetadataRoute.Robots {
+  if (!isIndexableDeployment()) {
+    return {
+      rules: [
+        {
+          userAgent: '*',
+          disallow: ['/'],
+        },
+      ],
+    }
+  }
+
   return {
     rules: [
       {

@@ -350,8 +350,14 @@ export async function POST(req: Request) {
 
     invalidateCache('products');
     invalidateCache('product');
+    invalidateCache('categories');
+    invalidateCache('brands');
     invalidateCache('stats');
+    revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/products/[category]', 'page');
+    revalidatePath('/brands');
+    revalidatePath('/brand/[brandName]', 'page');
     revalidatePath('/sitemap.xml');
     revalidatePath('/image-sitemap.xml');
 

@@ -8,6 +8,8 @@ import { Header } from "@/components/boty/header"
 import { Footer } from "@/components/boty/footer"
 import StructuredData from "@/components/seo/structured-data"
 import { QuickEnquiryProvider } from "@/components/quick-enquiry-provider"
+import { NavigationProgress } from "@/components/common/navigation-progress"
+import { buildRobotsMetadata } from "@/lib/seo/deployment"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,17 +36,7 @@ export const metadata: Metadata = {
   creator: 'Tawwakal Automation',
   publisher: 'Tawwakal Automation',
   category: 'Industrial & Marine Automation Equipment',
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: buildRobotsMetadata(true),
   verification: {
     google: 'googlecc41f5fb723cc252',
   },
@@ -110,9 +102,9 @@ export default function RootLayout({
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-              strategy="afterInteractive"
+              strategy="lazyOnload"
             />
-            <Script id="ga4-init" strategy="afterInteractive">
+            <Script id="ga4-init" strategy="lazyOnload">
               {`
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
@@ -123,6 +115,7 @@ export default function RootLayout({
           </>
         )}
         <StructuredData />
+        <NavigationProgress />
         <QuickEnquiryProvider>
           <Header />
           <div className="flex flex-col min-h-screen min-w-0">

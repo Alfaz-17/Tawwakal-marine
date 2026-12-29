@@ -104,7 +104,9 @@ export async function DELETE(
 
     revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/products/[category]', 'page');
     revalidatePath('/brands');
+    revalidatePath('/brand/[brandName]', 'page');
     revalidatePath('/sitemap.xml');
     revalidatePath('/image-sitemap.xml');
     revalidatePath(`/product/${deletedProduct.slug || id}`);
@@ -180,7 +182,9 @@ export async function PUT(
 
     revalidatePath('/');
     revalidatePath('/products');
+    revalidatePath('/products/[category]', 'page');
     revalidatePath('/brands');
+    revalidatePath('/brand/[brandName]', 'page');
     revalidatePath('/sitemap.xml');
     revalidatePath('/image-sitemap.xml');
     if (existingProduct.slug && existingProduct.slug !== updatedProduct.slug) {

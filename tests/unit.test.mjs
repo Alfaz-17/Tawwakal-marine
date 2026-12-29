@@ -62,6 +62,7 @@ import {
   validateSeo,
 } from '../lib/seo/validate.ts';
 import { PROMPT_VERSION, SEO_SYSTEM_PROMPT } from '../lib/seo/prompt.ts';
+import { buildRobotsMetadata, isIndexableDeployment } from '../lib/seo/deployment.ts';
 import {
   ENQUIRY_PURPOSES,
   extractProductHintFromLocation,
@@ -1240,6 +1241,19 @@ test('category SEO handles directory brand detection and dynamic fallback catego
   assert.equal(overridden.keywords[0], 'custom admin plc keyword');
 });
 
+test('Product SEO title helper prevents duplicate Tawwakal brand suffix on approved custom titles', () => {
+  const withTawwakal = buildProductSeoTitle({
+    title: 'STN Atlas ZSM 401 Central Memory Module — 271.138 133/D',
+    partNumber: '271.138 133/D',
+    metaTitle: 'STN Atlas 271.138 133/D Central Memory Module | Tawwakal',
+    seoApproved: true,
+    condition: 'used-tested',
+  });
+  assert.deepEqual(withTawwakal, {
+    absolute: 'STN Atlas 271.138 133/D Central Memory Module | Tawwakal',
+  });
+});
+
 test('Marine system SEO overview, FAQs, and v3 prompt cover overlapping competitor segments cleanly', () => {
   assert.equal(PROMPT_VERSION, 'v3');
   assert.ok(SEO_SYSTEM_PROMPT.includes('Alternate Part Formats'));
@@ -1273,6 +1287,38 @@ test('Marine system SEO overview, FAQs, and v3 prompt cover overlapping competit
   });
   assert.ok(purifierOverview.applicationNotes.toLowerCase().includes('purifier'));
   assert.ok(purifierOverview.applicationNotes.toLowerCase().includes('nameplate'));
+});
+
+test('Deployment guard: keeps production indexable while blocking preview/staging deployments', () => {
+  const prevVercelEnv = process.env.VERCEL_ENV;
+  const prevDisable = process.env.DISABLE_INDEXING;
+  try {
+    delete process.env.VERCEL_ENV;
+    delete process.env.DISABLE_INDEXING;
+    assert.equal(isIndexableDeployment(), true);
+    assert.equal(buildRobotsMetadata(true).index, true);
+    assert.equal(buildRobotsMetadata(false).index, false);
+    assert.equal(buildRobotsMetadata(false).follow, true);
+
+    process.env.VERCEL_ENV = 'production';
+    assert.equal(isIndexableDeployment(), true);
+    assert.equal(buildRobotsMetadata(true).index, true);
+
+    process.env.VERCEL_ENV = 'preview';
+    assert.equal(isIndexableDeployment(), false);
+    assert.equal(buildRobotsMetadata(true).index, false);
+    assert.equal(buildRobotsMetadata(true).follow, false);
+
+    process.env.VERCEL_ENV = 'production';
+    process.env.DISABLE_INDEXING = 'true';
+    assert.equal(isIndexableDeployment(), false);
+    assert.equal(buildRobotsMetadata(true).index, false);
+  } finally {
+    if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prevVercelEnv;
+    if (prevDisable === undefined) delete process.env.DISABLE_INDEXING;
+    else process.env.DISABLE_INDEXING = prevDisable;
+  }
 });
 
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);

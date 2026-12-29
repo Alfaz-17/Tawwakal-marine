@@ -23,7 +23,7 @@ export function Hero() {
           src="/hero-marine.webp"
           alt="Marine vessel control systems and industrial automation hardware supplied by Tawwakal Marine & Automation"
           fill
-          priority
+          preload
           quality={84}
           sizes="100vw"
           className="object-cover object-[75%_center] sm:object-right lg:object-center select-none"

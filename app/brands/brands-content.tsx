@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { isNextImageOptimizable } from '@/lib/product-image';
 import api from '@/lib/api';
 import { MarineLoader } from '@/components/common/marine-loader';
 import Breadcrumbs from '@/components/seo/breadcrumbs';
@@ -85,11 +87,16 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
                 transition={{ delay: index * 0.04 }}
               >
                 {brand.logo ? (
-                  <img
-                    src={brand.logo}
-                    alt={`${brand.name} - Equipment & Spare Parts`}
-                    className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
+                  <div className="relative w-full h-full">
+                    <Image
+                      src={brand.logo}
+                      alt={`${brand.name} - Equipment & Spare Parts`}
+                      fill
+                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 220px"
+                      unoptimized={!isNextImageOptimizable(brand.logo)}
+                      className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
                 ) : (
                   <span className="text-xs sm:text-sm font-extrabold text-[#0B153B] group-hover:text-[#008C95] text-center uppercase tracking-wider transition-colors">
                     {brand.name}

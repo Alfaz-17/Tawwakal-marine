@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import AboutContent from './about-content'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const metadata: Metadata = {
   title: 'About Us — Marine & Industrial Automation Stockist',
@@ -36,16 +37,7 @@ export const metadata: Metadata = {
     description: 'Direct stockist and global supplier of industrial and marine automation parts from Bhavnagar, Gujarat, India.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: buildRobotsMetadata(true),
 }
 
 export default function AboutPage() {

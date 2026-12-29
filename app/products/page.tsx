@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import ProductsContent from './products-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
 import { getAllCategories, getCategoryProductCounts, getProductCount, getProducts } from '@/lib/server-data'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 300
 
@@ -42,16 +43,7 @@ export const metadata: Metadata = {
     description: 'Browse PLCs, drives, Kongsberg modules, and marine spares for fast B2B enquiry & direct quotation.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: buildRobotsMetadata(true),
 }
 
 export default async function ProductsPage() {

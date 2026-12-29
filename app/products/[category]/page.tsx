@@ -5,6 +5,7 @@ import ItemListStructuredData from '@/components/seo/item-list-structured-data'
 import { getCategoryBySlug, getAllCategories, getCategoryProductCounts, getProducts } from '@/lib/server-data'
 import { formatCategoryDocumentTitle, getCategorySeoProfile } from '@/lib/seo/category-seo'
 import { isDisallowedOtherLabel } from '@/lib/catalog/taxonomy'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 300
 
@@ -66,17 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: seoProfile.metaDescription,
         images: [resolvedImg],
       },
-      robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-          index: true,
-          follow: true,
-          'max-image-preview': 'large',
-          'max-snippet': -1,
-          'max-video-preview': -1,
-        },
-      },
+      robots: buildRobotsMetadata(true),
     }
   } catch {
     const categoryName = decodedCategory.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())

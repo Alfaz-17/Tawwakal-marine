@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import BrandsContent from './brands-content'
 import { getActiveBrands } from '@/lib/server-data'
+import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 3600
 
@@ -41,16 +42,7 @@ export const metadata: Metadata = {
     description: 'Direct stockist of genuine spares from Siemens, ABB, Danfoss, Schneider, Omron, and marine manufacturers.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: buildRobotsMetadata(true),
 }
 
 export default async function BrandsPage() {

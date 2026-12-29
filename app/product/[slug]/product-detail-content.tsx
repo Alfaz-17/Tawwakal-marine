@@ -230,7 +230,6 @@ export default function ProductDetailContent({
                   alt={imageSeoEntries[safeSelectedIndex]?.alt || imageAltBase}
                   title={imageSeoEntries[safeSelectedIndex]?.title || imageAltBase}
                   fill
-                  unoptimized={hasUploadedImages}
                   sizes="(max-width: 768px) 92vw, 560px"
                   className="object-contain group-hover:scale-105 transition-transform duration-300"
                   fallbackClassName="object-contain bg-[#F1F6FA] pb-20 sm:pb-24"
@@ -238,7 +237,7 @@ export default function ProductDetailContent({
                   missingNoticeVariant="detail"
                   onRequestMissingPhoto={handleOpenEnquiry}
                   onFallbackChange={setIsMainImageFallback}
-                  priority
+                  preload
                 />
               </div>
 
@@ -294,7 +293,6 @@ export default function ProductDetailContent({
                       alt={imageSeoEntries[i]?.alt || `${imageAltBase} - View ${i + 1}`}
                       title={imageSeoEntries[i]?.title || imageAltBase}
                       fill
-                      unoptimized={hasUploadedImages}
                       sizes="160px"
                       className="object-cover"
                       fallbackClassName="object-contain bg-[#F1F6FA]"
