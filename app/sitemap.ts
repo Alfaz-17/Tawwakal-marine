@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ])
 
     const indexableProducts = Array.isArray(products)
-      ? products.filter((p: any) => isProductIndexable(p))
+      ? products.filter((p: any) => isProductIndexable(p) && typeof p?.slug === 'string' && p.slug.trim())
       : []
 
     const activeBrandIds = new Set<string>()
@@ -48,24 +48,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
 
-    const productRoutes: MetadataRoute.Sitemap = indexableProducts.map((p: any) => {
-      const productImages = getProductGalleryImages(p).map((img) =>
-        img.startsWith('http') ? img : `${baseUrl}${img}`
-      )
-      return {
-        url: getProductCanonicalUrl(p, p.slug || String(p._id)),
-        lastModified: new Date(p.updatedAt || new Date()),
-        changeFrequency: 'weekly' as const,
-        priority: 1.0,
-        ...(productImages.length > 0 ? { images: productImages } : {}),
-      }
-    })
+    const seenUrls = new Set<string>()
+
+    const productRoutes: MetadataRoute.Sitemap = indexableProducts
+      .map((p: any) => {
+        const productImages = getProductGalleryImages(p).map((img) =>
+          img.startsWith('http') ? img : `${baseUrl}${img}`
+        )
+        const canonical = getProductCanonicalUrl(p, p.slug || String(p._id))
+        const safeUrl = canonical.startsWith(`${baseUrl}/product/`)
+          ? canonical
+          : `${baseUrl}/product/${p.slug}`
+        return {
+          url: safeUrl,
+          lastModified: new Date(p.updatedAt || new Date()),
+          changeFrequency: 'weekly' as const,
+          priority: 1.0,
+          ...(productImages.length > 0 ? { images: productImages } : {}),
+        }
+      })
+      .filter((entry) => {
+        if (seenUrls.has(entry.url)) return false
+        seenUrls.add(entry.url)
+        return true
+      })
 
     const categoryRoutes: MetadataRoute.Sitemap = Array.isArray(categories)
       ? categories
-          .filter((c: any) => !isDisallowedOtherLabel(c?.slug) && !isDisallowedOtherLabel(c?.name))
+          .filter(
+            (c: any) =>
+              typeof c?.slug === 'string' &&
+              c.slug.trim() &&
+              !isDisallowedOtherLabel(c?.slug) &&
+              !isDisallowedOtherLabel(c?.name)
+          )
           .map((c: any) => ({
-            url: `${baseUrl}/products/${c.slug || c._id}`,
+            url: `${baseUrl}/products/${c.slug}`,
             lastModified: new Date(c.updatedAt || staticLastModified),
             changeFrequency: 'weekly' as const,
             priority: 1.0,

@@ -6,7 +6,6 @@ import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import {
   buildCanonicalProductSlug,
-  isProductSlugCanonical,
   normalizeProductSlug,
 } from '@/lib/seo/product-seo';
 
@@ -30,7 +29,7 @@ export async function GET() {
         !currentSlug ||
         currentSlug.length < 5 ||
         /^[0-9a-fA-F]{24}$/.test(currentSlug) ||
-        !isProductSlugCanonical(product);
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(currentSlug);
 
       if (!needsFix) continue;
 

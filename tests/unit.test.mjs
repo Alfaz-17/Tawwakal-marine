@@ -1321,5 +1321,41 @@ test('Deployment guard: keeps production indexable while blocking preview/stagin
   }
 });
 
+test('Sitemap safety: archived, research-candidate, and noindex products stay excluded from indexing', () => {
+  assert.equal(
+    isProductIndexable({
+      title: 'Deleted Legacy Unit',
+      partNumber: 'DEL-100',
+      status: 'archived',
+    }),
+    false
+  );
+  assert.equal(
+    isProductIndexable({
+      title: 'Unpublished Draft Unit',
+      partNumber: 'DRAFT-200',
+      status: 'research-candidate',
+    }),
+    false
+  );
+  assert.equal(
+    isProductIndexable({
+      title: 'Blocked Unit',
+      partNumber: 'NOIDX-300',
+      status: 'published',
+      noindex: true,
+    }),
+    false
+  );
+  assert.equal(
+    isProductIndexable({
+      title: 'MITSUBISHI QY81P OUTPUT MODULE',
+      partNumber: 'QY81P',
+      status: 'published',
+    }),
+    true
+  );
+});
+
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

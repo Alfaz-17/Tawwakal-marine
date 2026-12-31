@@ -69,6 +69,12 @@ export default function AdminSeoCenterPage() {
   const [saveMessage, setSaveMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const handleMigrateSlugs = async () => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm('Only broken or malformed slugs will be fixed and redirected (308). Continue?')
+    ) {
+      return;
+    }
     setMigratingSlugs(true);
     setSaveMessage(null);
     try {
@@ -136,8 +142,7 @@ export default function AdminSeoCenterPage() {
     setSaveMessage(null);
     try {
       const imageCount = (editingProduct.image ? 1 : 0) + (Array.isArray(editingProduct.images) ? editingProduct.images.length : 0);
-      const payload = {
-        slug: quickForm.slug?.trim() || undefined,
+      const payload: Record<string, any> = {
         metaTitle: quickForm.metaTitle,
         metaDescription: quickForm.metaDescription,
         description: quickForm.description,
@@ -153,8 +158,11 @@ export default function AdminSeoCenterPage() {
             : buildDefaultProductImageAlts({ ...editingProduct, ...quickForm }, imageCount),
         seoApproved: Boolean(quickForm.seoApproved),
         seoGeneratedAt: quickForm.seoGeneratedAt || undefined,
-        seoPromptVersion: quickForm.seoPromptVersion || 'v2',
+        seoPromptVersion: quickForm.seoPromptVersion || 'v3',
       };
+      if (!editingProduct.slug && quickForm.slug?.trim()) {
+        payload.slug = quickForm.slug.trim();
+      }
       await api.put(`/products/${editingProduct._id}`, payload);
       await mutate();
       setSaveMessage({ type: 'success', text: `Saved SEO updates for "${editingProduct.title}".` });

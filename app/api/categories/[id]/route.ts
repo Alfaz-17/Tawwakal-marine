@@ -27,6 +27,11 @@ export async function PUT(
     }
 
     await connectToDatabase();
+    const existingCategory = (await Category.findById(id).select('slug previousSlugs').lean()) as any;
+    if (!existingCategory) {
+      return NextResponse.json({ error: 'Category not found' }, { status: 404 });
+    }
+
     const body = await req.json();
 
     if (isDisallowedOtherLabel(body.name) || isDisallowedOtherLabel(body.slug)) {
@@ -39,7 +44,8 @@ export async function PUT(
     const updatePayload: Record<string, any> = {};
     if (typeof body.name === 'string' && body.name.trim()) {
       updatePayload.name = body.name.trim();
-      if (!body.slug) {
+      // Only auto-generate initial slug if this category does not already have a live URL slug.
+      if (!existingCategory.slug && !body.slug) {
         updatePayload.slug = body.name
           .toLowerCase()
           .trim()
@@ -47,8 +53,21 @@ export async function PUT(
           .replace(/ +/g, '-');
       }
     }
-    if (typeof body.slug === 'string' && body.slug.trim()) {
-      updatePayload.slug = body.slug.trim().toLowerCase();
+    if (
+      typeof body.slug === 'string' &&
+      body.slug.trim() &&
+      (!existingCategory.slug || body.allowSlugChangeWithRedirect === true)
+    ) {
+      const nextSlug = body.slug.trim().toLowerCase();
+      updatePayload.slug = nextSlug;
+      if (existingCategory.slug && existingCategory.slug !== nextSlug) {
+        const prevList: string[] = Array.isArray(existingCategory.previousSlugs)
+          ? existingCategory.previousSlugs
+          : [];
+        updatePayload.previousSlugs = Array.from(
+          new Set([...prevList, existingCategory.slug, String(existingCategory.slug).toLowerCase()])
+        ).filter((s) => Boolean(s) && s !== nextSlug);
+      }
     }
     if (body.coreCategory) {
       const normalizedCore = normalizeCoreCategory(body.coreCategory);

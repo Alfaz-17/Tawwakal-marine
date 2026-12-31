@@ -109,6 +109,7 @@ export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
   const isEdit = mode === 'edit';
 
   const [formData, setFormData] = useState<ProductFormState>(createEmptyFormData);
+  const [initialSlug, setInitialSlug] = useState('');
   const [selectedCoreFilter, setSelectedCoreFilter] = useState('All');
 
   const [existingImage, setExistingImage] = useState('');
@@ -170,6 +171,7 @@ export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
         if (isEdit && prodRes?.data) {
           const prod = prodRes.data;
           const resolvedCore = prod.coreCategory || prod.category?.coreCategory || '';
+          setInitialSlug(String(prod.slug || '').trim());
           setFormData({
             title: prod.title || '',
             slug: prod.slug || '',
@@ -453,10 +455,9 @@ export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
 
       setIsUploading(false);
 
-      const payload = {
+      const payload: Record<string, any> = {
         ...formData,
         title: formData.title.trim(),
-        slug: formData.slug.trim() || undefined,
         category: formData.category,
         image: mainImageUrl,
         images: secondaryImageUrls,
@@ -468,6 +469,14 @@ export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
                 (mainImageUrl ? 1 : 0) + secondaryImageUrls.length
               ),
       };
+
+      if (isEdit && initialSlug) {
+        delete payload.slug;
+      } else if (formData.slug.trim()) {
+        payload.slug = formData.slug.trim();
+      } else {
+        delete payload.slug;
+      }
 
       if (isEdit && productId) {
         await api.put(`/products/${productId}`, payload);

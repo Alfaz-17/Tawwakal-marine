@@ -158,10 +158,23 @@ export async function PUT(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    if (body.slug && existingProduct.slug && body.slug !== existingProduct.slug) {
+    const existingSlug = String(existingProduct.slug || '').trim();
+    const hasLockedLiveSlug = Boolean(existingSlug && !/^[0-9a-fA-F]{24}$/.test(existingSlug));
+
+    if (hasLockedLiveSlug && body.slug && body.slug !== existingSlug) {
+      if (rawBody?.allowSlugChangeWithRedirect === true) {
+        const prevList: string[] = Array.isArray(existingProduct.previousSlugs) ? existingProduct.previousSlugs : [];
+        body.previousSlugs = Array.from(
+          new Set([...prevList, existingSlug, existingSlug.toLowerCase()])
+        ).filter((s) => Boolean(s) && s !== body.slug);
+      } else {
+        // Lock live product URLs against silent admin changes that cause 404s.
+        delete body.slug;
+      }
+    } else if (body.slug && existingSlug && body.slug !== existingSlug) {
       const prevList: string[] = Array.isArray(existingProduct.previousSlugs) ? existingProduct.previousSlugs : [];
       body.previousSlugs = Array.from(
-        new Set([...prevList, existingProduct.slug, existingProduct.slug.toLowerCase()])
+        new Set([...prevList, existingSlug, existingSlug.toLowerCase()])
       ).filter((s) => Boolean(s) && s !== body.slug);
     }
 

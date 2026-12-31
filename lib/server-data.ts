@@ -21,13 +21,22 @@ function escapeRegex(str: string): string {
 }
 
 export async function getProductBySlug(slug: string) {
+  let decodedSlug = slug
+  try {
+    decodedSlug = decodeURIComponent(slug)
+  } catch {
+    decodedSlug = slug
+  }
+  const cleanSlug = decodedSlug.trim().replace(/\/+$/, '')
+  if (!cleanSlug) return null
+
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await connectToDatabase()
-      const isObjectId = mongoose.isValidObjectId(slug)
+      const isObjectId = mongoose.isValidObjectId(cleanSlug)
       const query = isObjectId
-        ? { $or: [{ slug }, { _id: slug }] }
-        : { slug }
+        ? { $or: [{ slug: cleanSlug }, { _id: cleanSlug }] }
+        : { slug: cleanSlug }
 
       let product = await Product.findOne(query)
         .select('-price')
@@ -36,7 +45,6 @@ export async function getProductBySlug(slug: string) {
         .lean()
 
       if (!product && !isObjectId) {
-        const cleanSlug = slug.trim()
         const prevTokens = Array.from(new Set([cleanSlug, cleanSlug.toLowerCase()])).filter(Boolean)
         product = await Product.findOne({
           $and: [
@@ -51,35 +59,57 @@ export async function getProductBySlug(slug: string) {
       }
 
       if (!product && !isObjectId) {
-        const partCandidates = extractPartCandidatesFromSlug(slug)
+        const partCandidates = extractPartCandidatesFromSlug(cleanSlug)
+        const slugTokens = new Set(cleanSlug.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 2))
         for (const candidate of partCandidates) {
           const flex = buildFlexiblePartSearchPattern(candidate)
           const rx = flex ? new RegExp(`^${flex}$`, 'i') : new RegExp(`^${escapeRegex(candidate)}$`, 'i')
           const matches = await Product.find({
             $and: [
               PUBLISHED_PRODUCT_FILTER,
+              { slug: { $exists: true, $nin: ['', null] } },
               { $or: [{ partNumber: rx }, { modelNumber: rx }] },
             ],
           })
             .select('-price')
             .populate('category', 'name slug division _id')
             .populate('brand', 'name logo _id')
-            .limit(2)
+            .limit(6)
             .lean()
           if (matches.length === 1) {
             product = matches[0]
             break
           }
+          if (matches.length > 1) {
+            const scored = matches
+              .map((m: any) => {
+                const docTokens = `${m.brandName || ''} ${m.title || ''} ${m.slug || ''}`
+                  .toLowerCase()
+                  .split(/[^a-z0-9]+/)
+                  .filter((t) => t.length >= 2)
+                let overlap = 0
+                for (const dt of new Set(docTokens)) {
+                  if (slugTokens.has(dt)) overlap++
+                }
+                return { doc: m, overlap }
+              })
+              .sort((a, b) => b.overlap - a.overlap)
+            if (scored[0].overlap >= 2 && scored[0].overlap - scored[1].overlap >= 2) {
+              product = scored[0].doc
+              break
+            }
+          }
         }
       }
 
       if (!product && !isObjectId) {
-        const compactSlug = slug.toLowerCase().replace(/[^a-z0-9]/g, '')
+        const compactSlug = cleanSlug.toLowerCase().replace(/[^a-z0-9]/g, '')
         if (compactSlug.length >= 8) {
           const compactPattern = compactSlug.split('').map(escapeRegex).join('-*')
           const matches = await Product.find({
             $and: [
               PUBLISHED_PRODUCT_FILTER,
+              { slug: { $exists: true, $nin: ['', null] } },
               { slug: new RegExp(`^${compactPattern}$`, 'i') },
             ],
           })
@@ -134,7 +164,10 @@ export async function getProducts(options?: {
   try {
     await connectToDatabase()
     const query: Record<string, any> = {}
-    const andConditions: Record<string, any>[] = [PUBLISHED_PRODUCT_FILTER]
+    const andConditions: Record<string, any>[] = [
+      PUBLISHED_PRODUCT_FILTER,
+      { slug: { $exists: true, $nin: ['', null] } },
+    ]
 
     if (options?.categoryId) {
       query.category = options.categoryId
@@ -217,6 +250,7 @@ export async function getRelatedProducts(product: any, limit = 4) {
         await Product.find({
           $and: [
             PUBLISHED_PRODUCT_FILTER,
+            { slug: { $exists: true, $nin: ['', null] } },
             { _id: { $ne: product._id } },
             { $or: brandOr },
           ],
@@ -255,6 +289,7 @@ export async function getRelatedProducts(product: any, limit = 4) {
         await Product.find({
           $and: [
             PUBLISHED_PRODUCT_FILTER,
+            { slug: { $exists: true, $nin: ['', null] } },
             { _id: { $ne: product._id } },
             { category: categoryId },
           ],
@@ -376,8 +411,8 @@ export async function getCategoryBySlug(slugOrName: string) {
     const regex = new RegExp(`^${escaped.replace(/-/g, '[ -]')}$`, 'i')
 
     const query = isObjectId
-      ? { $or: [{ slug: decoded }, { _id: decoded }, { name: regex }] }
-      : { $or: [{ slug: decoded }, { name: regex }] }
+      ? { $or: [{ slug: decoded }, { _id: decoded }, { name: regex }, { previousSlugs: { $in: [decoded, decoded.toLowerCase()] } }] }
+      : { $or: [{ slug: decoded }, { name: regex }, { previousSlugs: { $in: [decoded, decoded.toLowerCase()] } }] }
 
     let category = await Category.findOne(query).lean()
     if (category) return serialize(category)

@@ -67,12 +67,14 @@ export function SeoGeneratorSection({ facts, value, setValue, productId, hasPhot
   const [recommendedUpdates, setRecommendedUpdates] = useState<Array<{field: string; reason: string}>>([]);
 
   const loading = loadingField !== null;
+  const isSlugLocked = Boolean(productId);
   const hasTitle = Boolean(String(facts.title || '').trim());
   const hasPartNumber = Boolean(String(facts.partNumber || '').trim());
   const canGenerateAll = hasTitle && hasPartNumber;
   const canGenerateField = (field?: string) => (field === 'description' ? hasTitle : canGenerateAll);
 
   const generate = async (field?: string) => {
+    if (field === 'slug' && isSlugLocked) return;
     setLoadingField(field || 'all'); setError(''); setErrors([]); setMissing([]);
     try {
       const data = await requestProductSeoDraft({
@@ -86,7 +88,13 @@ export function SeoGeneratorSection({ facts, value, setValue, productId, hasPhot
       const seo = data.seo;
       setCompetitorAnalysis(seo.competitorAnalysis || ''); setRecommendedUpdates(seo.recommendedUpdates || []);
       const all: Record<string, any> = { focusKeyword: seo.focusKeyword, secondaryKeywords: seo.secondaryKeywords, altPartNumbers: seo.alternatePartNumbers, metaTitle: seo.metaTitle, metaDescription: seo.metaDescription, slug: seo.slug, summary: seo.summary, description: seo.description, faq: seo.faq, imageAlts: seo.imageAlts, seoGeneratedAt: data.generatedAt, seoPromptVersion: data.promptVersion };
-      setValue((prev) => field ? { ...prev, [field]: all[field], seoGeneratedAt: data.generatedAt, seoPromptVersion: data.promptVersion } : { ...prev, ...all, seoApproved: false });
+      setValue((prev) => {
+        if (field) {
+          return { ...prev, [field]: all[field], seoGeneratedAt: data.generatedAt, seoPromptVersion: data.promptVersion };
+        }
+        const preservedSlug = isSlugLocked && String(prev?.slug || '').trim() ? prev.slug : seo.slug;
+        return { ...prev, ...all, slug: preservedSlug, seoApproved: false };
+      });
     } catch (e: any) { setError(e.message || 'SEO generation failed.'); }
     finally { setLoadingField(null); }
   };
@@ -122,14 +130,19 @@ export function SeoGeneratorSection({ facts, value, setValue, productId, hasPhot
   };
 
   const renderField = (name: string, label: string, multiline = false) => {
-    const primaryLabel = primaryFieldButtons[name];
+    const isLockedSlugField = name === 'slug';
+    const primaryLabel = isLockedSlugField ? undefined : primaryFieldButtons[name];
     const isBusy = loadingField === name || loadingField === 'all';
     const disabled = loading || !canGenerateField(name);
     return (
       <div className="space-y-1.5" key={name}>
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={`seo-${name}`} className="text-[10px] font-bold uppercase tracking-widest">{label}</label>
-          {primaryLabel ? (
+          {isLockedSlugField ? (
+            <span className="border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
+              {isSlugLocked ? 'URL Locked' : 'Auto-Generated'}
+            </span>
+          ) : primaryLabel ? (
             <button type="button" onClick={() => generate(name)} disabled={disabled} className="border border-[#008C95] px-2.5 py-1 text-[10px] font-bold uppercase text-[#008C95] disabled:opacity-40">
               {isBusy ? 'Generating…' : primaryLabel}
             </button>
@@ -149,20 +162,27 @@ export function SeoGeneratorSection({ facts, value, setValue, productId, hasPhot
         ) : (
           <input
             id={`seo-${name}`}
-            className="w-full border p-3 text-xs"
+            readOnly={isLockedSlugField}
+            disabled={isLockedSlugField}
+            className={`w-full border p-3 text-xs ${isLockedSlugField ? 'cursor-not-allowed bg-slate-100 font-mono text-slate-600' : ''}`}
             value={Array.isArray(value[name]) ? value[name].join(', ') : value[name] || ''}
-            onChange={e => change(name, name === 'secondaryKeywords' ? e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean) : e.target.value)}
+            onChange={e => {
+              if (isLockedSlugField) return;
+              change(name, name === 'secondaryKeywords' ? e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean) : e.target.value);
+            }}
           />
         )}
         {name === 'slug' && (
           <p className={`text-[10px] ${!slugValue ? 'text-slate-500' : slugFormatValid && (!pnToken || slugHasPart) ? 'text-green-700' : 'text-amber-700'}`}>
-            {!slugValue
-              ? 'Lowercase letters, numbers, and hyphens only; must include the part number.'
-              : !slugFormatValid
-                ? 'Slug must use lowercase letters, numbers, and hyphens only.'
-                : pnToken && !slugHasPart
-                  ? `Slug must include the part number (${pnToken}).`
-                  : 'Valid slug format with part number.'}
+            {isSlugLocked
+              ? 'URL slug is locked in Admin to prevent accidental 404 errors.'
+              : !slugValue
+                ? 'Auto-generated from product title & part number on save (not editable).'
+                : !slugFormatValid
+                  ? 'Slug must use lowercase letters, numbers, and hyphens only.'
+                  : pnToken && !slugHasPart
+                    ? `Slug must include the part number (${pnToken}).`
+                    : 'Auto-generated canonical URL ready.'}
           </p>
         )}
         {name === 'metaTitle' && (

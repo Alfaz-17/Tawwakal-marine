@@ -28,8 +28,10 @@ export async function GET() {
 
     for (const product of products) {
       if (!isProductIndexable(product) || !hasRealProductImage(product)) continue
-      const slug = (product as any).slug || (product as any)._id.toString()
+      const slug = typeof (product as any).slug === 'string' ? (product as any).slug.trim() : ''
+      if (!slug) continue
       const productUrl = getProductCanonicalUrl(product as any, slug)
+      if (!productUrl.startsWith('https://tawwakalautomation.com/product/')) continue
 
       const imageEntries = buildProductImageSeoEntries(
         product as any,

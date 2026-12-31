@@ -11,6 +11,7 @@ export const User: Model<any> = (models?.User as Model<any>) || model<any>('User
 const CategorySchema = new Schema<any>({
   name: { type: String, required: true },
   slug: { type: String, unique: true, sparse: true },
+  previousSlugs: [{ type: String, index: true }],
   coreCategory: { 
     type: String, 
     enum: ['Industrial Automation', 'Marine Automation', 'Marine & Industrial Automation'],
