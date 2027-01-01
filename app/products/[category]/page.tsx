@@ -2,7 +2,8 @@ import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import CategoryContent from './category-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
-import { getCategoryBySlug, getAllCategories, getCategoryProductCounts, getProducts } from '@/lib/server-data'
+import { getCategoryBySlug, getAllCategories, getCategoryProductCounts, getProducts, getAllBlogs } from '@/lib/server-data'
+import { CollectionLinks } from '@/components/seo/collection-links'
 import { formatCategoryDocumentTitle, getCategorySeoProfile } from '@/lib/seo/category-seo'
 import { isDisallowedOtherLabel } from '@/lib/catalog/taxonomy'
 import { buildRobotsMetadata } from '@/lib/seo/deployment'
@@ -126,7 +127,9 @@ export default async function CategoryPage({ params }: Props) {
       return (b.productCount || 0) - (a.productCount || 0)
     })
 
-  const products = await getProducts({ categoryId: String((categoryObj as any)._id) })
+  const [products, blogs] = await Promise.all([
+    getProducts({ categoryId: String((categoryObj as any)._id) }), getAllBlogs(),
+  ])
   const seoProfile = getCategorySeoProfile(categoryObj as any, canonicalSlug)
 
   return (
@@ -144,6 +147,7 @@ export default async function CategoryPage({ params }: Props) {
         initialCategory={categoryObj}
         initialAllCategories={cleanCategories}
       />
+      <CollectionLinks products={products} blogs={blogs} kind="category" />
     </>
   )
 }

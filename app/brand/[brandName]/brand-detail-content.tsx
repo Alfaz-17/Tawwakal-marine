@@ -26,6 +26,7 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
   const [loading, setLoading] = useState(!hasInitial);
 
   const displayName = brandInfo?.name || decodeURIComponent(brandName).replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  const categories = Array.from(new Set<string>(products.map(p => p.category?.name).filter(Boolean)))
 
   useEffect(() => {
     if (!displayName) return;
@@ -84,7 +85,9 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
             {displayName} EQUIPMENT &amp; SPARES
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Explore available equipment, modules, and spare parts for <strong>{displayName}</strong>. Submit your specific part number or requirement for commercial review.
+            Browse <strong>{displayName}</strong> equipment and spare parts in our catalog.
+            {categories.length > 0 ? ` Listed categories include ${categories.slice(0, 4).join(', ')}.` : ''}
+            {' '}Select a part to review its details and request availability or a quote.
           </p>
           <div className="mt-2 text-[11px] font-bold text-[#008C95] uppercase tracking-wider">
             {products.length} item(s) cataloged under this manufacturer

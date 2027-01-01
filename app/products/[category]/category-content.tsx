@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ProductCard } from "@/components/product-card"
 import Breadcrumbs from "@/components/seo/breadcrumbs"
 import { useQuickEnquiry } from "@/components/quick-enquiry-provider"
-import { getCategorySeoProfile, isDirectoryBrand } from "@/lib/seo/category-seo"
+import { getCategorySeoProfile } from "@/lib/seo/category-seo"
 
 interface CategoryContentProps {
   initialProducts?: any[]
@@ -113,6 +113,9 @@ export default function CategoryContent({
   }, [filteredProducts, currentPage])
 
   const categoryName = categoryInfo?.name || decodeURIComponent(categorySlug).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
+  const catalogBrands = useMemo(() => Array.from(new Set<string>(
+    products.map(p => p.brand?.name || p.brandName).filter(Boolean)
+  )).sort(), [products])
 
   useEffect(() => {
     const q = searchTerm.trim()
@@ -190,12 +193,12 @@ export default function CategoryContent({
             {seoProfile.heroSummary}
           </p>
 
-          {(seoProfile.topBrands.length > 0 || seoProfile.popularSeries.length > 0) && (
+          {(catalogBrands.length > 0 || seoProfile.popularSeries.length > 0) && (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
-              {seoProfile.topBrands.slice(0, 4).map((brand) => (
+              {catalogBrands.slice(0, 4).map((brand) => (
                 <Link
                   key={brand}
-                  href={isDirectoryBrand(brand) ? `/brand/${encodeURIComponent(brand)}` : '/brands'}
+                  href={`/brand/${encodeURIComponent(brand)}`}
                   className="px-3 py-1 rounded-full bg-white border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-bold text-[#0B153B] hover:text-[#008C95] transition-colors"
                 >
                   {brand}
@@ -384,10 +387,10 @@ export default function CategoryContent({
                 Supported Brands &amp; Families
               </h3>
               <div className="flex flex-wrap gap-2 mb-3">
-                {seoProfile.topBrands.map((brand) => (
+                {catalogBrands.map((brand) => (
                   <Link
                     key={brand}
-                    href={isDirectoryBrand(brand) ? `/brand/${encodeURIComponent(brand)}` : '/brands'}
+                    href={`/brand/${encodeURIComponent(brand)}`}
                     className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#008C95] text-xs font-bold text-[#0B153B] hover:text-[#008C95] transition-colors"
                   >
                     {brand}

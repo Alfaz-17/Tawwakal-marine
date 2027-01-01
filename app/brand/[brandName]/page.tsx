@@ -2,7 +2,8 @@ import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import BrandDetailContent from './brand-detail-content'
 import ItemListStructuredData from '@/components/seo/item-list-structured-data'
-import { getAllBrands, getBrandInfoAndProducts } from '@/lib/server-data'
+import { getAllBrands, getBrandInfoAndProducts, getAllBlogs } from '@/lib/server-data'
+import { CollectionLinks, collectionFacts } from '@/components/seo/collection-links'
 import { buildRobotsMetadata } from '@/lib/seo/deployment'
 
 export const revalidate = 300
@@ -31,16 +32,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalBrandParam = encodeURIComponent(brandInfo?.name || decodeURIComponent(brandName))
   const canonicalUrl = `https://tawwakalautomation.com/brand/${canonicalBrandParam}`
   const shouldIndex = products.length > 0
+  const categories = collectionFacts(products).categories.slice(0, 3).map(c => c.name).join(', ')
 
-  const brandHeadline = `${displayName} Marine & Industrial Automation Spare Parts`
-  const shortTitle = `${displayName} Spare Parts & Spares | Tawwakal`
+  const shortTitle = `${displayName} Spare Parts & Equipment | Tawwakal`
   const docTitle = shortTitle.length <= 62 ? shortTitle : `${displayName} Spare Parts | Tawwakal`
 
   return {
     title: {
       absolute: docTitle,
     },
-    description: `${brandHeadline} stocked in Bhavnagar, India. Check availability, get real photos, and request a quote with 29-day warranty & worldwide shipping.`,
+    description: `Browse ${displayName} ${categories ? categories + ' and other equipment' : 'marine and industrial spare parts'} in the Tawwakal catalog. Request availability, photos and a quote.`,
     keywords: [
       `${displayName} spare parts`,
       `${displayName} stockist India`,
@@ -107,15 +108,20 @@ export default async function BrandPage({ params }: Props) {
     brandInfo?.name ||
     decodeURIComponent(brandName).replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
   const canonicalBrandParam = encodeURIComponent(brandInfo?.name || decodeURIComponent(brandName))
+  const blogs = await getAllBlogs()
 
   return (
     <>
       <ItemListStructuredData
         products={products}
+        asCollectionPage
+        description={`Browse ${displayName} equipment and spare parts in the Tawwakal catalog.`}
+        totalCount={products.length}
         listName={`${displayName} Automation & Marine Spares`}
         listUrl={`https://tawwakalautomation.com/brand/${canonicalBrandParam}`}
       />
       <BrandDetailContent initialProducts={products} initialBrandInfo={brandInfo} />
+      <CollectionLinks products={products} blogs={blogs} kind="brand" />
     </>
   )
 }
