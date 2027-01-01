@@ -4,25 +4,25 @@ import { Cpu, Anchor, ShieldCheck, ArrowRight } from "lucide-react"
 export function StockistOverviewSection() {
   const pillars = [
     {
-      title: "Industrial Automation & Control Systems",
+      title: "Factory & Industrial Automation",
       icon: Cpu,
-      copy: "Direct warehouse stock of PLC CPU racks, I/O modules, HMI operator touch panels, variable frequency drives (VFDs), servo drives, control PCBs, switchgear, contactors, MCCBs, and power supplies for Siemens, Allen-Bradley, ABB, Danfoss, Schneider Electric, Mitsubishi Electric, and Omron platforms.",
+      copy: "Ready-to-ship PLCs, I/O modules, HMI touch screens, VFD drives, servo drives, power supplies, switchgear, and control boards for Siemens, Allen-Bradley, ABB, Danfoss, Schneider Electric, Mitsubishi, and Omron.",
       href: "/products?division=industrial-automation",
-      cta: "Browse Industrial Stock",
+      cta: "Browse Industrial Parts",
     },
     {
-      title: "Marine Electronics & Shipboard Spares",
+      title: "Marine & Ship Spare Parts",
       icon: Anchor,
-      copy: "Marine automation controllers, remote termination units, watch cabin displays, engine-room alarm monitoring hardware, oil mist detectors, marine radar displays, navigation electronics, pressure transmitters, and solenoid valves for Kongsberg, Furuno, Sperry Marine, Graviner, and Woodward systems.",
+      copy: "Marine controllers, alarm panels, oil mist detectors, radar displays, bridge navigation spares, sensors, and solenoid valves for Kongsberg, Furuno, Sperry Marine, Graviner, and Woodward systems.",
       href: "/products?division=marine-automation",
-      cta: "Browse Marine Stock",
+      cta: "Browse Marine Parts",
     },
     {
-      title: "Condition Transparency & Global Dispatch",
+      title: "Photos First & 29-Day Warranty",
       icon: ShieldCheck,
-      copy: "Located in Bhavnagar near the Alang maritime hub in Gujarat, India, Tawwakal Marine & Automation supplies New / Unused, Brand New Sealed, Open-Box, Refurbished, and Pre-Owned equipment. Every item carries its declared condition grade, and unit/nameplate photographs are shared prior to dispatch via international air courier.",
+      copy: "Based in Bhavnagar near Alang, India, we supply new, unused, refurbished, and tested surplus parts worldwide. You receive real unit photos and condition details by email before buying, backed by our 29-day warranty.",
       href: "/contact",
-      cta: "Request Stock Enquiry",
+      cta: "Get Price & Stock",
     },
   ]
 
@@ -34,13 +34,13 @@ export function StockistOverviewSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-8">
           <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
-            Bhavnagar &bull; Alang Region &bull; Worldwide B2B Export
+            Bhavnagar, India &bull; Worldwide Shipping
           </div>
           <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight leading-tight">
-            Global Stockist of Marine &amp; Industrial Automation Spare Parts
+            Marine &amp; Industrial Spare Parts Ready to Ship
           </h2>
           <p className="mt-2.5 text-xs sm:text-sm text-[#475569] leading-relaxed">
-            Whether vessel engineers need hard-to-find obsolete Kongsberg marine boards or factory maintenance teams need Siemens PLC racks and ABB drives, Tawwakal Marine &amp; Automation supplies stocked spare parts directly to commercial fleets, shipyards, and industrial plants across Europe, Asia, the Middle East, and the Americas.
+            Whether your ship needs a hard-to-find Kongsberg board or your plant needs a Siemens PLC or ABB drive, we ship quality-checked spares directly to buyers across Europe, Asia, the Middle East, and the Americas.
           </p>
         </div>
 

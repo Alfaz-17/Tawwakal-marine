@@ -40,7 +40,7 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc pl-5 mt-2 space-y-1 text-slate-600">
                 <li>Contact person name, official company name, and vessel / facility identification.</li>
-                <li>Corporate email address and direct business telephone numbers.</li>
+                <li>Business email address and quote contact details submitted through our forms.</li>
                 <li>Manufacturer part numbers, required technical specifications, and delivery destination ports.</li>
               </ul>
             </section>
@@ -73,7 +73,6 @@ export default function PrivacyPage() {
               <div className="mt-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <p className="font-bold text-[#0B153B]">Tawwakal Automation Compliance</p>
                 <p className="text-slate-600">Email: <a href="mailto:sales@tawwakalautomation.com" className="text-[#008C95] font-semibold underline">sales@tawwakalautomation.com</a></p>
-                <p className="text-slate-600">Phone: <a href="tel:+916356547827" className="text-[#008C95] font-semibold">+91 6356547827</a></p>
                 <p className="text-slate-600">Location: Near Alang Ship Breaking Yard, Bhavnagar, Gujarat 364001, India</p>
               </div>
             </section>

@@ -25,7 +25,7 @@ export default function NotFound() {
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-            The requested link may have moved or is not listed under this URL. Search by part number below or send a quick enquiry and we will check our warehouse stock for you.
+            This link may have moved or is not listed here. Search by part number below or ask for a quote and we will check our stock for you.
           </p>
         </div>
 
@@ -52,7 +52,7 @@ export default function NotFound() {
             Looking for a specific spare part?
           </h2>
           <p className="text-[11px] text-slate-500 mb-3">
-            Submit your contact details and required part number to check unlisted warehouse stock.
+            Enter your email and part number — we will check stock and reply with price and photos.
           </p>
           <OrderForm mode="inline" nameInputId="not-found-rfq-name" />
         </div>

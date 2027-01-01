@@ -44,13 +44,13 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
-            <span>Component Manufacturers</span>
+            <span>All Manufacturers</span>
           </div>
           <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
-            SUPPORTED EQUIPMENT BRANDS
+            BRANDS WE SUPPLY
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            As a specialized marine and industrial automation stockist and supplier, we supply replacement and surplus spares across major OEM platforms.
+            New, unused, and surplus marine &amp; industrial automation parts across trusted brands — with real photos before you order.
           </p>
         </div>
       </div>
@@ -66,10 +66,10 @@ export default function BrandsContent({ initialBrands }: { initialBrands?: any[]
       <section className="py-8 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-6 max-w-2xl">
           <h2 className="text-xl sm:text-2xl font-bold text-[#0B153B] uppercase tracking-tight mb-1.5">
-            Manufacturers &amp; OEM Platforms
+            Pick a Brand
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Browse automation brands held and supplied by Tawwakal Marine &amp; Automation. Select a manufacturer to view stocked spare parts or submit your part number for immediate verification.
+            Select any brand below to see parts we have in stock, or send us your part number for a fast quote.
           </p>
         </div>
         

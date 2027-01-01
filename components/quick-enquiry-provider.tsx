@@ -133,11 +133,13 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
         <button
           type="button"
           onClick={handleFloatingClick}
-          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 rounded-full bg-[#008C95] hover:bg-[#0B153B] text-white px-4 py-2.5 sm:py-3 text-xs font-bold uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer border border-white/25"
-          aria-label="Send Enquiry"
+          className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 items-center gap-2 rounded-full bg-[#008C95] hover:bg-[#0B153B] text-white px-4 py-2.5 sm:py-3 text-xs font-bold uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer border border-white/25 ${
+            pathname?.startsWith("/product/") ? "hidden sm:inline-flex" : "inline-flex"
+          }`}
+          aria-label="Request Quote"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" />
-          <span>Send Enquiry</span>
+          <span>Request Quote</span>
         </button>
       )}
 
@@ -194,12 +196,12 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
                   id="quick-enquiry-modal-title"
                   className="mt-2 font-sans text-base sm:text-lg font-black text-white uppercase tracking-tight leading-snug break-words"
                 >
-                  {payload?.productTitle || payload?.heading || "Request Equipment Quotation"}
+                  {payload?.productTitle || payload?.heading || "Get Today's Price & Real Photos"}
                 </h2>
                 <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                   {payload?.productTitle
-                    ? `${payload?.brandName ? `${payload.brandName} · ` : ""}Fill 3 quick fields below — product name is saved automatically.`
-                    : payload?.subtitle || "Fill 3 quick fields below — tell us what marine or automation part you need."}
+                    ? `${payload?.brandName ? `${payload.brandName} · ` : ""}Enter your name & email below — we reply with price, real unit photos, and shipping options.`
+                    : payload?.subtitle || "Enter your name, email, and part name below — we reply fast with availability and photos."}
                 </p>
               </div>
 
@@ -222,21 +224,14 @@ export function QuickEnquiryProvider({ children }: { children: React.ReactNode }
 
                 {/* Clean Tawwakal Contact Footer Strip */}
                 <div className="mt-5 pt-3.5 border-t border-[#E2E8F0] space-y-2 text-xs text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span>Bhavnagar, Gujarat, India</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-semibold text-[#0B153B]">
-                    <a
-                      href="tel:+916356547827"
-                      className="inline-flex items-center gap-1.5 hover:text-[#008C95] transition-colors"
-                    >
-                      <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>+91 6356547827</span>
-                    </a>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Bhavnagar, Gujarat, India · Ships Worldwide</span>
+                    </div>
                     <a
                       href="mailto:sales@tawwakalautomation.com"
-                      className="inline-flex items-center gap-1.5 hover:text-[#008C95] transition-colors break-all"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#0B153B] hover:text-[#008C95] transition-colors break-all"
                     >
                       <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>sales@tawwakalautomation.com</span>

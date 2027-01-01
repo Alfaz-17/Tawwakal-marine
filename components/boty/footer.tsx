@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Mail, Phone, MapPin, ShieldCheck, CheckCircle2 } from "lucide-react"
+import { Mail, MapPin, ShieldCheck, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/common/logo"
 import { useEffect, useState } from "react"
 import api from "@/lib/api"
@@ -97,12 +97,6 @@ export function Footer() {
               Direct Contact
             </h3>
             <div className="space-y-2 text-xs text-white/80">
-              <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
-                <a href="tel:+916356547827" className="hover:text-[#0095A8] transition-colors font-semibold">
-                  +91 6356547827
-                </a>
-              </div>
               <div className="flex items-center gap-2 min-w-0">
                 <Mail className="w-3.5 h-3.5 text-[#0095A8] shrink-0" />
                 <a href="mailto:sales@tawwakalautomation.com" className="hover:text-[#0095A8] transition-colors font-semibold break-all">
@@ -195,7 +189,7 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-4">
             <Link href="/contact" className="hover:text-white transition-colors">
-              Quick Enquiry
+              Get a Quote
             </Link>
             <Link href="/sitemap.xml" className="hover:text-white transition-colors">
               Sitemap

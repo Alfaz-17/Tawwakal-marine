@@ -9,23 +9,23 @@ export default function AboutContent() {
   const principles = [
     {
       icon: ShieldCheck,
-      title: 'Specification Accuracy',
-      description: 'We review part numbers, nameplates, and technical documentation before proposing equipment solutions.'
+      title: 'Part Number Check',
+      description: 'We check exact part numbers, nameplates, and label photos so you get the right unit.'
     },
     {
       icon: Layers,
-      title: 'Broad Supply Scope',
-      description: 'Covering marine machinery, ship spare parts, industrial automation modules, and electrical hardware.'
+      title: 'Wide Range of Parts',
+      description: 'Marine machinery, ship spares, industrial PLCs, drives, sensors, and electrical parts.'
     },
     {
       icon: Users,
-      title: 'B2B Client Focus',
-      description: 'Serving procurement officers, chief engineers, and facility maintenance managers with responsive communication.'
+      title: 'Easy to Work With',
+      description: 'Direct email replies with real unit photos, pricing, and clear answers — no middlemen.'
     },
     {
       icon: FileText,
-      title: 'Structured Quotations',
-      description: 'Clear commercial terms, condition descriptions, and dispatch parameters for every verified enquiry.'
+      title: '29-Day Warranty',
+      description: 'Every order includes a 29-day warranty plus clear condition notes before you pay.'
     }
   ];
 
@@ -40,13 +40,13 @@ export default function AboutContent() {
             transition={{ duration: 0.4 }}
           >
             <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
-              <span>Corporate Overview</span>
+              <span>About Tawwakal Marine &amp; Automation</span>
               </div>
             <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2">
               ABOUT US
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Marine &amp; Industrial Automation Stockist and Supplier supporting vessel operators and factories with spare parts, control modules, and fleet automation hardware.
+              Marine &amp; Industrial Automation Spare Parts Supplier in Bhavnagar, India — shipping replacement parts worldwide with a 29-day warranty.
             </p>
           </motion.div>
         </div>
@@ -98,7 +98,7 @@ export default function AboutContent() {
                 href="/contact"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white text-xs font-bold uppercase tracking-wider rounded shadow-sm hover:bg-accent/90 transition-colors"
               >
-                <span>Submit an Enquiry</span>
+                <span>Request a Quote</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

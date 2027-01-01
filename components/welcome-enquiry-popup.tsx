@@ -309,7 +309,7 @@ export function WelcomeEnquiryPopup({
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#008C95] mb-1">
                     Ref: {submittedRef}
                   </p>
-                  <h3 className="text-base font-bold text-[#0B153B] mb-1">Enquiry Sent</h3>
+                  <h3 className="text-base font-bold text-[#0B153B] mb-1">Quote Request Sent</h3>
                   <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
                     Thank you, <strong>{companyOrName}</strong>. Our team will reply to{" "}
                     <strong>{contactInfo}</strong> shortly.
@@ -408,7 +408,7 @@ export function WelcomeEnquiryPopup({
                       htmlFor="welcome-contact-input"
                       className="block text-[11px] font-bold uppercase tracking-wider text-[#0B153B] mb-1"
                     >
-                      Phone, WhatsApp or Email *
+                      Your Email *
                     </label>
                     <input
                       id="welcome-contact-input"
@@ -416,7 +416,7 @@ export function WelcomeEnquiryPopup({
                       required
                       value={contactInfo}
                       onChange={(e) => setContactInfo(e.target.value)}
-                      placeholder="email@company.com or +91 98..."
+                      placeholder="you@company.com"
                       className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm sm:text-xs rounded-lg"
                     />
                   </div>

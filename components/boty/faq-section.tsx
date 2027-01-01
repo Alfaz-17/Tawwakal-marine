@@ -11,7 +11,7 @@ export function FAQSection() {
   const faqs = [
     {
       q: "How can I request a marine or industrial spare-part quotation?",
-      a: "Click Quick Enquiry on any product card, header button, or product detail page. Enter your Company Name and Email or Phone Number—the product and part number are automatically pasted for our team."
+      a: "Click Get Price & Photos on any product page or Request Quote in the menu. Enter your name and email—the part name is filled in automatically so we can email you pricing and real photos."
     },
     {
       q: "Do you stock discontinued marine automation parts?",
@@ -19,7 +19,7 @@ export function FAQSection() {
     },
     {
       q: "Can I submit an RFQ using only a part number?",
-      a: "Yes. Click any Quick Enquiry button or enter your exact part number into our catalog search box, add your Company Name and Email or Phone, and our team will confirm warehouse availability and share unit photos."
+      a: "Yes. Click Request Quote or type the part number into our search box, enter your name and email, and we will check our stock and send unit photos."
     },
     {
       q: "Do you supply ABB, Siemens, and Kongsberg marine & industrial automation parts?",

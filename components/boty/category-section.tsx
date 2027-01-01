@@ -122,10 +122,10 @@ export function CategorySection({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
-              Catalogue Taxonomy
+              Browse by Type
             </div>
             <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
-              Product Categories
+              Browse Parts by Category
             </h2>
           </div>
 

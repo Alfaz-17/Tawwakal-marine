@@ -9,10 +9,10 @@ export function Hero() {
   const { openQuickEnquiry } = useQuickEnquiry()
 
   const trustPoints = [
-    { label: "Marine & Industrial Supply", icon: Layers },
-    { label: "Direct Warehouse Stock", icon: ShieldCheck },
-    { label: "Live Nameplate Photos", icon: Camera },
-    { label: "Worldwide Dispatch Support", icon: Globe },
+    { label: "Marine & Industrial Parts", icon: Layers },
+    { label: "29-Day Warranty", icon: ShieldCheck },
+    { label: "Real Photos First", icon: Camera },
+    { label: "Ships Worldwide", icon: Globe },
   ]
 
   return (
@@ -38,18 +38,18 @@ export function Hero() {
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col justify-center">
         <div className="w-full md:max-w-xl lg:max-w-2xl">
           <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold tracking-[0.18em] text-[#008C95] uppercase mb-2.5 bg-[#008C95]/10 px-3 py-1 rounded-md border border-[#008C95]/20">
-            <span>Marine &amp; Industrial Automation Stockist &amp; Supplier</span>
+            <span>Marine &amp; Industrial Spare Parts &bull; Worldwide Shipping</span>
           </div>
 
           <h1 className="font-sans font-black text-2xl sm:text-4xl lg:text-[42px] text-[#0B153B] uppercase leading-[1.12] tracking-tight mb-3">
-            Global Stockist &amp; Supplier of{" "}
+            In-Stock{" "}
             <span className="text-[#008C95]">Marine &amp; Industrial Automation Parts</span>
           </h1>
 
           <div className="w-12 h-1 bg-[#008C95] rounded-full mb-3.5" aria-hidden="true" />
 
           <p className="text-xs sm:text-sm text-[#1E293B] max-w-xl leading-relaxed mb-5 font-medium">
-            Direct stockist in Bhavnagar near Alang, Gujarat, India supplying new, unused, and surplus marine automation systems, ship spare parts, PLCs, HMIs, VFDs, PCBs, and navigation electronics to vessel operators and industrial plants worldwide.
+            Get new, unused, and surplus PLCs, HMIs, VFDs, PCBs, and marine spares from Bhavnagar, India. Ask for a free quote to receive today&apos;s price, real unit photos, and delivery options by email.
           </p>
 
           {/* Primary Conversion Actions */}
@@ -60,14 +60,14 @@ export function Hero() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#008C95] hover:bg-[#061D45] text-white px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
             >
               <FileText className="w-4 h-4 shrink-0" />
-              <span>Send Enquiry</span>
+              <span>Get a Free Quote</span>
             </button>
 
             <Link
               href="/products"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#0B153B] border border-[#CBD5E1] hover:border-[#008C95] px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-2xs"
             >
-              <span>Explore Products</span>
+              <span>Browse Parts</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>

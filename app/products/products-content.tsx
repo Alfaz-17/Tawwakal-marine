@@ -364,13 +364,13 @@ export default function ProductsContent({ initialProducts, initialCategories, in
       <div className="pt-8 sm:pt-10 pb-4 text-center relative overflow-hidden bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.2em] uppercase text-accent mb-2">
-            <span>Stockist Inventory &amp; Part Numbers</span>
+            <span>All Available Parts</span>
           </div>
           <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight text-primary uppercase leading-tight mb-2 max-w-4xl mx-auto">
             {pageHeading}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Browse marine machinery, ship spare parts, industrial automation modules, and electrical components.
+            Search marine and industrial spare parts below. Click any item to see specs and request price and photos.
           </p>
         </div>
       </div>

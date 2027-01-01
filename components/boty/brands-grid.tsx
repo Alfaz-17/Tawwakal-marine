@@ -35,10 +35,10 @@ export function BrandGrid({ initialBrands = [] }: { initialBrands?: any[] }) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <div className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#008C95] mb-1.5">
-              OEM Equipment Platforms
+              Top Brands
             </div>
             <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
-              Brands &amp; Manufacturers Represented
+              Brands We Supply
             </h2>
           </div>
 
@@ -46,7 +46,7 @@ export function BrandGrid({ initialBrands = [] }: { initialBrands?: any[] }) {
             href="/brands"
             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#008C95] hover:text-[#0B153B] transition-colors shrink-0"
           >
-            <span>View All Manufacturers</span>
+            <span>See All Brands</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

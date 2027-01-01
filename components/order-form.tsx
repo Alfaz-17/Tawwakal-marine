@@ -125,7 +125,7 @@ export function OrderForm({
       return
     }
     if (!contact) {
-      setError("Please enter your phone number or email.")
+      setError("Please enter your email address.")
       return
     }
     if (!hasSpecificItem && !enteredProduct && !userNote.trim()) {
@@ -207,9 +207,9 @@ export function OrderForm({
             Enquiry Sent Successfully
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-            Thank you, <strong>{companyName}</strong>. We received your enquiry for{" "}
+            Thank you, <strong>{companyName}</strong>. We received your quote request for{" "}
             <strong>{submittedRef.item}</strong> (Qty: {submittedRef.qty}) and will reply to{" "}
-            <strong>{contactInfo}</strong> with price, stock status, and real photos.
+            <strong>{contactInfo}</strong> with price, availability, and real photos.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -218,11 +218,11 @@ export function OrderForm({
             onClick={handleReset}
             className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B153B] hover:bg-[#008C95] text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
           >
-            {onClose ? "Done" : "Send Another Enquiry"}
+            {onClose ? "Done" : "Ask for Another Part"}
           </button>
           <a
             href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(
-              `Enquiry ${submittedRef.code}: ${submittedRef.item}`
+              `Quote ${submittedRef.code}: ${submittedRef.item}`
             )}`}
             className="flex-1 py-2.5 px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-xs font-bold uppercase tracking-wider text-[#0B153B] inline-flex items-center justify-center gap-1.5 transition-colors"
           >
@@ -265,7 +265,7 @@ export function OrderForm({
       {/* Company / Person Name */}
       <div>
         <label htmlFor={nameInputId} className="sr-only">
-          Company Name / Person Name
+          Your Name / Company
         </label>
         <input
           id={nameInputId}
@@ -274,14 +274,14 @@ export function OrderForm({
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
           className="w-full px-4 py-3 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm text-[#0F172A] placeholder:text-slate-400 rounded-xl transition-colors"
-          placeholder="Company Name / Person Name *"
+          placeholder="Your Name / Company *"
         />
       </div>
 
-      {/* Email / Contact Number */}
+      {/* Email */}
       <div>
         <label htmlFor={`${nameInputId}-contact`} className="sr-only">
-          Email / Contact Number
+          Your Email
         </label>
         <input
           id={`${nameInputId}-contact`}
@@ -290,7 +290,7 @@ export function OrderForm({
           value={contactInfo}
           onChange={(e) => setContactInfo(e.target.value)}
           className="w-full px-4 py-3 bg-white border border-[#CBD5E1] focus:border-[#008C95] focus:outline-none text-sm text-[#0F172A] placeholder:text-slate-400 rounded-xl transition-colors"
-          placeholder="Email / Contact Number *"
+          placeholder="Your Email (you@company.com) *"
         />
       </div>
 
@@ -378,6 +378,9 @@ export function OrderForm({
           </>
         )}
       </button>
+      <p className="text-[11px] text-slate-500 text-center leading-snug">
+        Fast reply by email &middot; Real photos before ordering &middot; 29-day warranty
+      </p>
     </form>
   )
 }

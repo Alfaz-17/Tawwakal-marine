@@ -33,8 +33,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact Tawwakal Automation | Instant RFQ',
-    description: 'Request availability, nameplate photos, and dispatch timelines for marine and industrial automation spares.',
+    title: 'Request a Quote & Contact | Tawwakal Automation',
+    description: 'Request prices, real unit photos, and shipping options for marine and industrial automation spares.',
     images: ['https://tawwakalautomation.com/og-image.png'],
   },
 }

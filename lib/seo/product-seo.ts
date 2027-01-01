@@ -755,7 +755,7 @@ export function buildProductFaqs(product: any): ProductFaqItem[] {
 
   faqs.push({
     question: `How can I request photos and a quotation for ${identifier}?`,
-    answer: `Click the Send Enquiry button on this page, enter your Company Name and Email or Phone Number with the auto-attached part details, or email sales@tawwakalautomation.com for current warehouse availability and international shipping options.`,
+    answer: `Click the Get Price & Photos button on this page, enter your name and email address with the auto-attached part details, or email sales@tawwakalautomation.com for current stock availability and worldwide shipping options.`,
   });
 
   const seenQuestions = new Set<string>();

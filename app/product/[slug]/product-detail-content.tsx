@@ -185,7 +185,7 @@ export default function ProductDetailContent({
   addSpecRow('Warranty', warrantyLabel)
   addSpecRow('Returns', 'Easy returns — confirmed before order')
   addSpecRow('Shipping', 'Free shipping')
-  addSpecRow('Price', 'Ask for price via enquiry')
+  addSpecRow('Price', 'Request quote above')
   addSpecRow('Ships From', product.originLocation)
   if (productOverview.partVariants.length > 1) {
     addSpecRow('Part Number Formats', productOverview.partVariants.join(', '))
@@ -198,7 +198,7 @@ export default function ProductDetailContent({
   }
 
   return (
-    <main className="min-h-screen w-full overflow-x-clip bg-[#F8FAFC] pb-16 pt-4 sm:pt-8">
+    <main className="min-h-screen w-full overflow-x-clip bg-[#F8FAFC] pb-24 sm:pb-16 pt-4 sm:pt-8">
       <article className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-w-0">
 
         {/* Clean Breadcrumb Navigation */}
@@ -353,11 +353,11 @@ export default function ProductDetailContent({
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">
                   {product.availability === 'in-stock'
-                    ? 'Contact us for price, real unit photos, testing video, and shipping.'
-                    : 'Send an enquiry for price, stock status, testing video, and delivery.'}
+                    ? 'Ask below for today’s price, real unit photos, testing video, and shipping cost.'
+                    : 'Ask below to check price, stock timing, real unit photos, and delivery.'}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2 text-[10px] font-semibold text-[#334155]">
-                  {[warrantyChip, 'Testing video available', 'Easy returns', 'Free shipping'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
+                  {[warrantyChip, 'Real photos before shipping', 'Easy returns', 'Worldwide delivery'].map((item) => <span key={item} className="border border-[#DCE5EB] bg-[#F8FAFC] px-2 py-1">{item}</span>)}
                 </div>
               </div>
 
@@ -365,17 +365,50 @@ export default function ProductDetailContent({
                 <button
                   type="button"
                   onClick={handleOpenEnquiry}
-                  className="w-full sm:w-auto bg-[#008C95] hover:bg-[#0B153B] text-white px-6 sm:px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer text-center"
+                  className="w-full sm:w-auto bg-[#008C95] hover:bg-[#0B153B] text-white px-6 sm:px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition-colors shadow-xs cursor-pointer text-center rounded-xl"
                 >
-                  Ask for Price &amp; Stock
+                  Get Price &amp; Photos
                 </button>
               </div>
             </div>
 
-            {/* Quiet Direct Contact / Datasheet Links (Zero Button Competition) */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 mb-8 min-w-0">
+            {/* Direct Quote Box (Placed Immediately Below Availability for Higher Conversion) */}
+            <section
+              id="rfq-form"
+              aria-labelledby="product-rfq-heading"
+              className="mb-7 bg-white border border-[#CBD5E1] rounded-2xl p-4 sm:p-6 shadow-xs scroll-mt-24 min-w-0"
+            >
+              <div className="mb-4 pb-3 border-b border-[#E2E8F0]">
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1">
+                  Fast Free Quote
+                </div>
+                <h2
+                  id="product-rfq-heading"
+                  className="text-sm sm:text-base font-extrabold text-[#0B153B] uppercase tracking-tight"
+                >
+                  Get Today&apos;s Price &amp; Real Photos
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  Product name is already filled in. Enter quantity, your name, and email to get price and unit photos.
+                </p>
+              </div>
+              <OrderForm
+                mode="inline"
+                nameInputId="rfq-company-name"
+                productId={product._id}
+                productTitle={product.title}
+                partNumber={primaryPartNumber || undefined}
+                modelNumber={product.modelNumber || undefined}
+                brandName={brandName || undefined}
+                conditionLabel={conditionLabel}
+                defaultCondition={product.condition}
+              />
+            </section>
+
+            {/* Quiet Direct Contact / Datasheet Links */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 mb-7 min-w-0">
               <a
-                href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`Enquiry: ${product.title} (${primaryPartNumber || product.modelNumber || slug})`)}&body=${encodeURIComponent(`Hello Tawwakal Automation,\n\nPlease share availability confirmation, quotation, and unit/nameplate photos for:\nProduct: ${product.title}\nPart/Model: ${primaryPartNumber || product.modelNumber || "N/A"}\nDelivery Country / Port:\n`)}`}
+                href={`mailto:sales@tawwakalautomation.com?subject=${encodeURIComponent(`Quote Request: ${product.title} (${primaryPartNumber || product.modelNumber || slug})`)}&body=${encodeURIComponent(`Hello Tawwakal Automation,\n\nPlease share availability confirmation, quotation, and unit/nameplate photos for:\nProduct: ${product.title}\nPart/Model: ${primaryPartNumber || product.modelNumber || "N/A"}\nDelivery Country / Port:\n`)}`}
                 onClick={() => {
                   if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
                     (window as any).gtag('event', 'email_rfq_click', { product_slug: slug, product_title: product.title })
@@ -395,7 +428,7 @@ export default function ProductDetailContent({
                   className="inline-flex items-center gap-1.5 font-semibold text-[#0B153B] hover:text-[#008C95] transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#008C95] shrink-0" />
-                  <span>OEM Datasheet</span>
+                  <span>Product Datasheet</span>
                 </a>
               )}
             </div>
@@ -444,39 +477,6 @@ export default function ProductDetailContent({
                 </div>
               </section>
             )}
-
-            {/* Inline Product Enquiry Form */}
-            <section
-              id="rfq-form"
-              aria-labelledby="product-rfq-heading"
-              className="mt-6 sm:mt-8 bg-white border border-[#CBD5E1] p-4 sm:p-6 shadow-xs scroll-mt-24 min-w-0"
-            >
-              <div className="mb-4 pb-3 border-b border-[#E2E8F0]">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1">
-                  Order &amp; Enquiry
-                </div>
-                <h2
-                  id="product-rfq-heading"
-                  className="text-sm sm:text-base font-extrabold text-[#0B153B] uppercase tracking-tight"
-                >
-                  Send Product Enquiry
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                  Product name is already filled in. Enter your quantity, name, and phone or email to get price and photos.
-                </p>
-              </div>
-              <OrderForm
-                mode="inline"
-                nameInputId="rfq-company-name"
-                productId={product._id}
-                productTitle={product.title}
-                partNumber={primaryPartNumber || undefined}
-                modelNumber={product.modelNumber || undefined}
-                brandName={brandName || undefined}
-                conditionLabel={conditionLabel}
-                defaultCondition={product.condition}
-              />
-            </section>
           </div>
         </div>
 
@@ -505,7 +505,7 @@ export default function ProductDetailContent({
 
               <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] text-xs text-slate-700 leading-relaxed space-y-1.5">
                 <p>
-                  Every price reply confirms the {warrantyChip}, testing video availability, easy returns, and free shipping.
+                  Every price reply includes the {warrantyChip}, real product photos, easy returns, and worldwide shipping options.
                 </p>
                 <p className="text-[11px] text-slate-500">
                   Listing Last Updated:{" "}
@@ -663,6 +663,25 @@ export default function ProductDetailContent({
         )}
 
       </article>
+
+      {/* Mobile Sticky Bottom Quote Bar for Higher Product Conversion */}
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#CBD5E1] px-3 py-2.5 shadow-[0_-4px_16px_rgba(11,21,59,0.08)] flex items-center justify-between gap-2.5">
+        <div className="min-w-0">
+          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#008C95] truncate">
+            {availabilityLabel}
+          </div>
+          <div className="text-xs font-bold text-[#0B153B] truncate">
+            {primaryPartNumber || product.title}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleOpenEnquiry}
+          className="shrink-0 bg-[#008C95] hover:bg-[#0B153B] text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs cursor-pointer"
+        >
+          Get Price &amp; Photos
+        </button>
+      </div>
 
       {/* Lightbox Modal */}
       {lightboxImage && (

@@ -30,7 +30,7 @@ export const ENQUIRY_PURPOSES: Array<{
     id: 'quotation',
     label: 'Get Price',
     headline: 'Ask for Price',
-    hint: 'Share your phone or email to get the current price and shipping details.',
+    hint: 'Share your email to get today’s price, photos, and shipping details.',
   },
   {
     id: 'technical-support',

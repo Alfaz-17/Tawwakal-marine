@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Phone, Mail, MapPin, Send, CheckCircle2, Check } from "lucide-react";
+import { Mail, MapPin, Send, CheckCircle2, Check } from "lucide-react";
 import api from "@/lib/api";
 
 export default function ContactFormSection() {
@@ -80,10 +80,10 @@ export default function ContactFormSection() {
           Get in Touch
         </div>
         <h1 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl text-[#0B153B] uppercase tracking-tight leading-tight mb-2">
-          Contact &amp; Product Enquiry
+          Request a Quote &amp; Contact Us
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-          Tell us which product or part number you need and we will reply with stock, price, and photos.
+          Tell us which part you need and your email — we will reply with price, real unit photos, and shipping options.
         </p>
       </section>
 
@@ -94,7 +94,7 @@ export default function ContactFormSection() {
             <div className="bg-white p-5 sm:p-8 rounded-2xl border border-[#CBD5E1] shadow-xs">
               <div className="mb-5 pb-3 border-b border-[#E2E8F0]">
                 <h2 className="font-sans text-lg sm:text-xl font-bold text-[#0B153B] uppercase tracking-tight">
-                  Send Enquiry
+                  Get Today&apos;s Price &amp; Photos
                 </h2>
               </div>
 
@@ -102,17 +102,17 @@ export default function ContactFormSection() {
                 <div className="text-center py-10 bg-[#F8FAFC] rounded-xl border border-[#CBD5E1] p-4">
                   <CheckCircle2 className="w-12 h-12 text-[#008C95] mx-auto mb-3" />
                   <h3 className="text-base font-bold text-[#0B153B] uppercase mb-1.5">
-                    Enquiry Sent
+                    Quote Request Sent
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-                    Thank you. Our team will check your product and reply shortly.
+                    Thank you! We received your request and will reply by email soon.
                   </p>
                   <button
                     type="button"
                     onClick={() => setStatus("idle")}
                     className="mt-4 px-5 py-2.5 bg-[#008C95] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#0B153B] transition-colors cursor-pointer"
                   >
-                    Send Another Enquiry
+                    Ask for Another Part
                   </button>
                 </div>
               ) : (
@@ -133,7 +133,7 @@ export default function ContactFormSection() {
 
                   <div>
                     <label className="text-[11px] font-bold text-[#0B153B] uppercase tracking-wider block mb-1">
-                      Phone, WhatsApp or Email *
+                      Your Email *
                     </label>
                     <input
                       type="text"
@@ -141,7 +141,7 @@ export default function ContactFormSection() {
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       className="w-full px-3.5 py-2.5 border border-[#CBD5E1] focus:border-[#008C95] outline-none bg-[#F8FAFC] focus:bg-white text-sm sm:text-xs rounded-xl transition-colors"
-                      placeholder="email@company.com or +91 98..."
+                      placeholder="you@company.com"
                     />
                   </div>
 
@@ -169,7 +169,7 @@ export default function ContactFormSection() {
 
                   {status === "error" && (
                     <p className="text-red-600 font-medium text-center text-xs mt-2">
-                      {errorMsg || "Unable to send. Please email sales@tawwakalautomation.com or call +91 6356547827."}
+                      {errorMsg || "Unable to send. Please email sales@tawwakalautomation.com."}
                     </p>
                   )}
                 </form>
@@ -193,13 +193,13 @@ export default function ContactFormSection() {
 
             <div className="flex gap-3.5 p-4 rounded-xl bg-white border border-[#CBD5E1]">
               <div className="w-10 h-10 rounded-lg bg-[#0B153B] text-[#00C4D4] flex items-center justify-center shrink-0">
-                <Phone className="w-5 h-5" />
+                <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-[#0B153B] uppercase text-xs mb-0.5">Phone / WhatsApp</h3>
-                <a href="tel:+916356547827" className="text-xs text-[#008C95] hover:underline font-semibold">
-                  +91 6356547827
-                </a>
+                <h3 className="font-bold text-[#0B153B] uppercase text-xs mb-0.5">What You Receive</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Price, real product photos, and shipping options sent by email — plus a 29-day warranty.
+                </p>
               </div>
             </div>
 

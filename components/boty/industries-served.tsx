@@ -58,13 +58,13 @@ export function IndustriesServed() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#008C95] mb-1.5">
-            Sector Focus
+            Who We Help
           </div>
           <h2 className="font-sans font-black text-2xl sm:text-3xl text-[#0B153B] uppercase tracking-tight">
-            Industries We Supply
+            Who Buys From Us
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-[#475569] max-w-xl mx-auto leading-relaxed">
-            Supporting maritime and industrial engineering teams with part identification and international dispatch.
+            Helping marine engineers, factories, and buyers find exact replacement parts and ship them worldwide.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export function IndustriesServed() {
                       })}
                       className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#0B153B] hover:text-[#008C95] transition-colors cursor-pointer"
                     >
-                      <span>Quick Enquiry</span>
+                      <span>Request Quote</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

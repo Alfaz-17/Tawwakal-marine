@@ -56,13 +56,13 @@ export function HomeContactSection() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8">
           <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#00C4D4] mb-1.5">
-            Easy Enquiry
+            Fast Price &amp; Stock Check
           </div>
           <h2 className="font-sans font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
-            Need Any Marine or Industrial Part?
+            Need a Specific Part?
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-white/75 max-w-lg mx-auto">
-            Just tell us what you need along with your phone number or email. We will reply with price and stock status.
+            Just tell us what you need and your email. We will reply with price, real photos, and stock status.
           </p>
         </div>
 
@@ -70,9 +70,9 @@ export function HomeContactSection() {
           {status === "success" ? (
             <div className="text-center py-8 bg-[#0B153B] rounded-xl border border-[#008C95]/40 p-4">
               <CheckCircle2 className="w-11 h-11 text-[#00C4D4] mx-auto mb-2.5" />
-              <h3 className="text-base font-bold text-white uppercase">Enquiry Sent</h3>
+              <h3 className="text-base font-bold text-white uppercase">Quote Request Sent</h3>
               <p className="text-xs text-slate-300 max-w-sm mx-auto mt-1">
-                We received your enquiry and will get back to you shortly.
+                Thanks! We received your request and will reply by email soon.
               </p>
               <button
                 type="button"
@@ -101,14 +101,14 @@ export function HomeContactSection() {
 
                 <div>
                   <label className="text-[11px] font-bold text-slate-200 uppercase tracking-wider block mb-1">
-                    Phone, WhatsApp or Email *
+                    Your Email *
                   </label>
                   <input
                     type="text"
                     required
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
-                    placeholder="email@company.com or +91..."
+                    placeholder="you@company.com"
                     className="w-full px-3.5 py-2.5 rounded-lg border border-white/20 focus:border-[#00C4D4] bg-[#0B153B] text-white placeholder:text-slate-400 outline-none text-sm sm:text-xs"
                   />
                 </div>
@@ -134,7 +134,7 @@ export function HomeContactSection() {
                 className="w-full py-3 px-4 rounded-xl bg-[#008C95] hover:bg-[#00767E] text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
-                <span>{status === "loading" ? "Sending..." : "Send Enquiry"}</span>
+                <span>{status === "loading" ? "Sending..." : "Get Price & Stock"}</span>
               </button>
 
               {status === "error" && (

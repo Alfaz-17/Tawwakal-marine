@@ -34,7 +34,6 @@ export default function StructuredData() {
       "Ship Spare Parts Supply"
     ],
     "email": "sales@tawwakalautomation.com",
-    "telephone": "+916356547827",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Near Alang Ship Breaking Yard Road, Kumbharwada",
@@ -47,7 +46,6 @@ export default function StructuredData() {
       {
         "@type": "ContactPoint",
         "contactType": "sales",
-        "telephone": "+916356547827",
         "email": "sales@tawwakalautomation.com",
         "areaServed": "Worldwide",
         "availableLanguage": ["English", "Hindi", "Gujarati"]
@@ -55,7 +53,6 @@ export default function StructuredData() {
       {
         "@type": "ContactPoint",
         "contactType": "customer service",
-        "telephone": "+916356547827",
         "email": "sales@tawwakalautomation.com",
         "areaServed": "Worldwide"
       }
@@ -69,7 +66,6 @@ export default function StructuredData() {
     "alternateName": "Tawwakal Marine",
     "image": "https://tawwakalautomation.com/og-image.png",
     "url": "https://tawwakalautomation.com",
-    "telephone": "+916356547827",
     "email": "sales@tawwakalautomation.com",
     "address": {
       "@type": "PostalAddress",
@@ -174,8 +170,8 @@ export default function StructuredData() {
       {
         "@type": "SiteNavigationElement",
         "position": 5,
-        "name": "Contact & Rapid RFQ Desk",
-        "description": "24/7 technical inquiry and international express air freight quotation.",
+        "name": "Request a Quote & Contact",
+        "description": "Fast price quotes, real product photos, and worldwide shipping options by email.",
         "url": "https://tawwakalautomation.com/contact"
       },
       {

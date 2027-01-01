@@ -33,13 +33,12 @@ Your goal is to assist customers with enquiries regarding marine equipment, ship
 Always be polite, professional, and helpful. 
 When a user asks for a product, ALWAYS use the 'searchProducts' tool to search the database.
 When you find products using the tool, provide them to the user using markdown links in the format: [Product Title](/product/slug). Include brief specifications and invite them to use the Quick Enquiry button for availability and quotation. Never display or quote product prices.
-If no products are found in the database, politely inform the user that the item is not currently listed in our online catalog. Invite them to click Quick Enquiry with their company name, email or phone, and part details so our team can check warehouse stock for them.
+If no products are found in the database, politely inform the user that the item is not currently listed in our online catalog. Invite them to click Request Quote with their name or company, email address, and part details so our team can check warehouse stock for them.
 Our business details:
 - Business: Tawwakal Marine & Automation - Marine & Industrial Equipment Supplier.
 - Core areas: Marine equipment, ship spare parts, industrial automation, electrical and mechanical components.
 - Contact email: sales@tawwakalautomation.com
-- Phone: +91 6356547827
-- We handle B2B supply enquiries with prompt quotation and worldwide air dispatch.
+- We handle B2B supply requests with prompt quotation and worldwide shipping.
 `;
 
 function escapeRegex(str: string): string {
@@ -80,7 +79,7 @@ export async function POST(req: Request) {
     if (rateLimit.count > 10) {
       return NextResponse.json({ 
         role: "model",
-        content: "I apologize, but you have reached the maximum number of daily messages (10). Please contact us directly at sales@tawwakalautomation.com or call +91 6356547827 for immediate assistance!"
+        content: "I apologize, but you have reached the maximum number of daily messages (10). Please email us directly at sales@tawwakalautomation.com or use our Request Quote form for fast help!"
       });
     }
 
@@ -120,7 +119,7 @@ export async function POST(req: Request) {
 
     if (!isAskingForProduct) {
       if (lastMessage.includes("email") || lastMessage.includes("contact") || lastMessage.includes("phone")) {
-        return NextResponse.json({ role: "model", content: "You can reach our team directly at sales@tawwakalautomation.com, call +91 6356547827, or use our Contact Us page." });
+        return NextResponse.json({ role: "model", content: "You can reach our team directly by email at sales@tawwakalautomation.com or use our Contact Us quote form." });
       }
       if (lastMessage.includes("shipping") || lastMessage.includes("ship") || lastMessage.includes("delivery")) {
         return NextResponse.json({ role: "model", content: "We supply and deliver equipment and spare parts to domestic and international facilities with secure logistics and full documentation." });
