@@ -183,9 +183,11 @@ export default function ProductDetailContent({
   addSpecRow('Part Number', product.partNumber)
   addSpecRow('Model Number', product.modelNumber && product.modelNumber !== product.partNumber ? product.modelNumber : null)
   addSpecRow('SKU', product.sku && product.sku !== product.partNumber ? product.sku : null)
+  addSpecRow('GTIN / EAN', product.gtin)
   addSpecRow('Category', categoryName)
   addSpecRow('Condition', conditionLabel)
   addSpecRow('Availability', availabilityLabel)
+  addSpecRow('Lead Time', product.leadTime)
   const warrantyLabel = resolveProductWarranty(product.warranty)
   const warrantyChip = /^\d+\s*days?$/i.test(warrantyLabel)
     ? `${warrantyLabel.replace(/\s+/g, '-').replace(/days$/i, 'day')} warranty`
@@ -193,17 +195,37 @@ export default function ProductDetailContent({
       ? warrantyLabel
       : `${warrantyLabel} warranty`
   addSpecRow('Testing & Inspection', product.testingStatus || 'Testing video available on request')
+  addSpecRow('Test / Verification Method', product.testMethod)
   addSpecRow('Warranty', warrantyLabel)
   addSpecRow('Returns', 'Easy returns — confirmed before order')
   addSpecRow('Shipping', 'Free shipping')
   addSpecRow('Price', 'Request quote above')
   addSpecRow('Ships From', product.originLocation)
+  addSpecRow('Country of Origin', product.countryOfOrigin)
+  addSpecRow('Hardware Revision', product.hardwareRevision)
+  addSpecRow('Firmware Revision', product.firmwareRevision)
+  addSpecRow('Weight', product.weight)
+  addSpecRow('Dimensions', product.dimensions)
+  if (Array.isArray(product.approvals) && product.approvals.length > 0) {
+    addSpecRow('Standards / Approvals', product.approvals.join(', '))
+  }
+  if (Array.isArray(product.replaces) && product.replaces.length > 0) {
+    addSpecRow('Replaces', product.replaces.join(', '))
+  }
+  if (Array.isArray(product.successorParts) && product.successorParts.length > 0) {
+    addSpecRow('Successor Parts', product.successorParts.join(', '))
+  }
   if (productOverview.partVariants.length > 1) {
     addSpecRow('Part Number Formats', productOverview.partVariants.join(', '))
   }
+  addSpecRow('Inspection Reference', product.verificationSource)
 
   if (product.specifications && typeof product.specifications === 'object') {
     for (const [key, val] of Object.entries(product.specifications)) {
+      const kLow = key.trim().toLowerCase()
+      if (brandName && kLow === 'manufacturer') continue
+      if (categoryName && kLow === 'equipment category') continue
+      if (primaryPartNumber && kLow === 'part / model number') continue
       addSpecRow(key, val !== null && val !== undefined ? String(val) : '')
     }
   }

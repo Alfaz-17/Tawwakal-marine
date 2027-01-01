@@ -645,11 +645,20 @@ export function buildProductOverview(product: any): ProductOverviewContent {
   const conditionLabel = formatProductCondition(product?.condition);
   const availabilityLabel = formatProductAvailability(product?.availability);
   const identifier = partNumber || modelNumber || title;
-  const variants = buildPartNumberVariants(partNumber, modelNumber);
+  const storedAlts = [
+    ...(Array.isArray(product?.altPartNumbers) ? product.altPartNumbers : []),
+    ...(Array.isArray(product?.alternatePartNumbers) ? product.alternatePartNumbers : []),
+  ]
+    .map((x) => String(x || '').trim())
+    .filter(Boolean);
+  const variants = Array.from(new Set([...buildPartNumberVariants(partNumber, modelNumber), ...storedAlts]));
   const lowerCtx = `${title} ${categoryName} ${modelNumber}`.toLowerCase();
 
+  const customSummary = String(product?.summary || '').trim();
   const summary =
-    `Tawwakal Marine & Automation supplies the ${brandName} ${identifier}${modelNumber && modelNumber !== identifier ? ` (${modelNumber})` : ''} under ${categoryName} as a direct B2B stockist in Bhavnagar near Alang, Gujarat, India. This unit is listed in ${conditionLabel} condition (${availabilityLabel}) for marine vessels, shipyards, and industrial maintenance teams requiring exact model-matched hardware.`;
+    customSummary.length >= 40
+      ? customSummary
+      : `Tawwakal Marine & Automation supplies the ${brandName} ${identifier}${modelNumber && modelNumber !== identifier ? ` (${modelNumber})` : ''} under ${categoryName} from Bhavnagar near Alang, Gujarat, India. Listed in ${conditionLabel} condition (${availabilityLabel}) for marine vessels, shipyards, and industrial maintenance teams requiring exact model-matched hardware.`;
 
   let applicationNotes =
     `${brandName} ${identifier} units are commonly procured as direct drop-in replacements for existing automation control cabinets, engine-room panels, and production machinery where matching firmware, footprint, or electrical ratings avoids costly cabinet rewiring.`;
@@ -943,6 +952,13 @@ export function buildProductStructuredDataPayload(
         }
       : null;
 
+  const mergedKeywords = Array.from(new Set([
+    ...(Array.isArray(product?.keywords) ? product.keywords : []),
+    ...(Array.isArray(product?.secondaryKeywords) ? product.secondaryKeywords : []),
+    ...(Array.isArray(product?.altPartNumbers) ? product.altPartNumbers : []),
+    ...(Array.isArray(product?.alternatePartNumbers) ? product.alternatePartNumbers : []),
+  ].map((k) => String(k || '').trim()).filter(Boolean))).slice(0, 16);
+
   // Google Search Console flags `Product` markup missing offers, review, AND aggregateRating
   // as "1 invalid item detected". For quote-only B2B products without prices or reviews,
   // emit valid WebPage markup alongside BreadcrumbList and FAQPage instead of invalid Product markup.
@@ -956,14 +972,13 @@ export function buildProductStructuredDataPayload(
       '@type': 'WebPage',
       '@id': canonicalUrl,
       name: product?.title || slug,
+      ...(partNumber ? { alternativeHeadline: `${brandName ? `${brandName} ` : ''}${partNumber}` } : {}),
       url: canonicalUrl,
-      description: resolvedDescription,
+      description: product?.summary || resolvedDescription,
       inLanguage: 'en',
       dateModified,
       ...(datePublished ? { datePublished } : {}),
-      ...(Array.isArray(product?.keywords) && product.keywords.length > 0
-        ? { keywords: product.keywords.slice(0, 12).join(', ') }
-        : {}),
+      ...(mergedKeywords.length > 0 ? { keywords: mergedKeywords.join(', ') } : {}),
       speakable: {
         '@type': 'SpeakableSpecification',
         cssSelector: ['h1', '#product-overview-heading'],
