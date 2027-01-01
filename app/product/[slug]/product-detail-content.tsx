@@ -27,10 +27,12 @@ export default function ProductDetailContent({
   slug,
   initialProduct,
   initialRelatedProducts,
+  relatedBlogs = [],
 }: {
   slug: string
   initialProduct?: any
   initialRelatedProducts?: any[]
+  relatedBlogs?: any[]
 }) {
   const { openQuickEnquiry, setActivePageContext } = useQuickEnquiry()
   const [product, setProduct] = useState<any>(initialProduct || null)
@@ -661,6 +663,17 @@ export default function ProductDetailContent({
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {(brandName || categorySlug || relatedBlogs.length > 0) && (
+          <section className="mt-12 pt-8 border-t border-[#E2E8F0]">
+            <h2 className="text-lg font-bold text-[#0B153B] mb-4">Explore related pages</h2>
+            <ul className="flex flex-wrap gap-3 text-sm text-[#008C95] font-semibold">
+              {brandName && <li><Link className="hover:underline" href={`/brand/${encodeURIComponent(brandName)}`}>All {brandName} products</Link></li>}
+              {categorySlug && <li><Link className="hover:underline" href={`/products/${encodeURIComponent(categorySlug)}`}>All {categoryName}</Link></li>}
+              {relatedBlogs.map(blog => <li key={blog.slug}><Link className="hover:underline" href={`/blog/${encodeURIComponent(blog.slug)}`}>{blog.title}</Link></li>)}
+            </ul>
           </section>
         )}
 

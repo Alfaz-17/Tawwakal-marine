@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { getProductBySlug, getAllProductSlugs, getRelatedProducts } from "@/lib/server-data"
+import { getProductBySlug, getAllProductSlugs, getRelatedProducts, getAllBlogs } from "@/lib/server-data"
+import { findRelatedBlogs } from '@/lib/related-blogs'
 import ProductDetailContent from './product-detail-content'
 import ProductStructuredData from '@/components/seo/product-structured-data'
 import {
@@ -132,7 +133,8 @@ export default async function ProductDetailPage({ params }: Props) {
     permanentRedirect(`/product/${product.slug}`)
   }
 
-  const relatedProducts = await getRelatedProducts(product, 8)
+  const [relatedProducts, blogs] = await Promise.all([getRelatedProducts(product, 8), getAllBlogs()])
+  const relatedBlogs = findRelatedBlogs(product, blogs)
 
   const canonicalSlug = product?.slug || slug
 
@@ -143,6 +145,7 @@ export default async function ProductDetailPage({ params }: Props) {
         slug={canonicalSlug}
         initialProduct={product}
         initialRelatedProducts={relatedProducts}
+        relatedBlogs={relatedBlogs}
       />
     </>
   )
