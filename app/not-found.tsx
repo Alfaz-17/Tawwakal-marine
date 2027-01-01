@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft, Search } from 'lucide-react'
-import { OrderForm } from '@/components/order-form'
+import { MissingPageEnquiry } from '@/components/missing-page-enquiry'
 
 export const metadata = {
   title: 'Page Not Found (404) | Tawwakal Automation',
@@ -46,16 +46,7 @@ export default function NotFound() {
           </button>
         </form>
 
-        {/* Direct Lead Capture Right on 404 */}
-        <div className="max-w-md mx-auto bg-white border border-[#CBD5E1] rounded-2xl p-5 sm:p-6 text-left shadow-xs">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B153B] mb-1">
-            Looking for a specific spare part?
-          </h2>
-          <p className="text-[11px] text-slate-500 mb-3">
-            Enter your email and part number — we will check stock and reply with price and photos.
-          </p>
-          <OrderForm mode="inline" nameInputId="not-found-rfq-name" />
-        </div>
+        <MissingPageEnquiry />
 
         {/* Quick Links */}
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold uppercase tracking-wider text-[#008C95]">

@@ -40,8 +40,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const activeBrandIds = new Set<string>()
     const activeBrandNames = new Set<string>()
+    const activeCategoryIds = new Set<string>()
 
     for (const p of indexableProducts as any[]) {
+      if (p.category) activeCategoryIds.add(String(p.category))
       if (p.brand) activeBrandIds.add(String(p.brand))
       if (p.brandName && String(p.brandName).trim()) {
         activeBrandNames.add(String(p.brandName).trim().toLowerCase())
@@ -80,7 +82,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               typeof c?.slug === 'string' &&
               c.slug.trim() &&
               !isDisallowedOtherLabel(c?.slug) &&
-              !isDisallowedOtherLabel(c?.name)
+              !isDisallowedOtherLabel(c?.name) &&
+              (activeCategoryIds.size === 0 || activeCategoryIds.has(String(c._id)))
           )
           .map((c: any) => ({
             url: `${baseUrl}/products/${c.slug}`,

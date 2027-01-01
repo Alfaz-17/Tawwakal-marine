@@ -114,7 +114,7 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
                   })}
                   className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
                 >
-                  Request {displayName} Quote
+                  Get {displayName} Price &amp; Photos
                 </button>
                 <Link href="/products" className="px-5 py-2.5 border border-[#E2E8F0] text-[#0B153B] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#FAF8F5] transition-colors">
                   View All Products
@@ -157,7 +157,7 @@ export default function BrandDetailContent({ initialProducts, initialBrandInfo }
             })}
             className="px-5 py-3 bg-[#0B153B] hover:bg-[#008C95] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors shrink-0 shadow-sm cursor-pointer"
           >
-            Quick {displayName} Enquiry
+            Get {displayName} Price &amp; Photos
           </button>
         </div>
       </div>

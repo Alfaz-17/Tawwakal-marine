@@ -203,9 +203,11 @@ export const LEGACY_SLUG_PART_HINTS: Record<string, string> = {
   'messung-ms100tpe-smart-touch-hmi': 'MS-100T-PE',
   schneiderlogiccontroller: 'TM251MESE',
   siemenssimaticdp: '6ES7 972-0AA01-0XA0',
+  'siemens-6es7-972-0aa01-0xa0-profibus-repeater': '6ES7 972-0AA01-0XA0',
   schneidermotorcontroller: 'LTMR08PFM',
   'schneider-ltmr08pfm-tesys-t-motor-controller': 'LTMR08PFM',
   allenbradleysoftstarter: '150-C3NBD',
+  'allen-bradley-150-c3nbd-smc-3-soft-starter': '150-C3NBD',
 };
 
 export function normalizeProductSlug(value?: unknown): string {
@@ -250,9 +252,19 @@ export function extractPartCandidatesFromSlug(slug: string): string[] {
   const hinted = LEGACY_SLUG_PART_HINTS[lower];
   if (hinted) candidates.push(hinted);
 
-  for (const token of lower.split(/[^a-z0-9]+/).filter(Boolean)) {
+  const tokens = lower.split(/[^a-z0-9]+/).filter(Boolean);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
     if (token.length >= 4 && /[a-z]/.test(token) && /\d/.test(token)) {
       candidates.push(token);
+    }
+    if (/\d/.test(token)) {
+      for (let len = 2; len <= 4 && i + len <= tokens.length; len++) {
+        const slice = tokens.slice(i, i + len);
+        if (slice.some((t) => /\d/.test(t)) && slice.join('').length >= 5) {
+          candidates.push(slice.join('-'));
+        }
+      }
     }
   }
   return Array.from(new Set(candidates));
@@ -418,13 +430,14 @@ function formatShortConditionWord(condition?: string): string {
 
 function extractConciseProductType(product: any, brandName: string, partNumber: string): string {
   const title = String(product?.title || '').trim();
+  const modelNumber = String(product?.modelNumber || '').trim();
   let rest = title;
   if (brandName) {
     rest = rest.replace(new RegExp(brandName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
   }
-  if (partNumber) {
-    rest = rest.replace(new RegExp(partNumber.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
-    const flex = buildFlexiblePartSearchPattern(partNumber);
+  for (const code of [partNumber, modelNumber].filter(Boolean)) {
+    rest = rest.replace(new RegExp(code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), ' ');
+    const flex = buildFlexiblePartSearchPattern(code);
     if (flex) {
       rest = rest.replace(new RegExp(flex, 'ig'), ' ');
     }
@@ -443,6 +456,25 @@ function extractConciseProductType(product: any, brandName: string, partNumber: 
   return rest;
 }
 
+function dedupeTitleTokens(rawTitle: string): string {
+  let clean = rawTitle
+    .replace(/(\|\s*Tawwakal(?:\s+Marine(?:\s*&\s*Automation)?)?)+/gi, (m) => {
+      const first = m.match(/\|\s*Tawwakal(?:\s+Marine(?:\s*&\s*Automation)?|\s+Automation)?/i);
+      return first ? first[0] : ' | Tawwakal';
+    })
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  const words = clean.split(' ');
+  const collapsed: string[] = [];
+  for (const w of words) {
+    const prev = collapsed[collapsed.length - 1];
+    if (prev && w.length >= 2 && prev.toLowerCase() === w.toLowerCase()) continue;
+    collapsed.push(w);
+  }
+  return collapsed.join(' ').trim();
+}
+
 export function buildProductSeoTitle(product: any): string | { absolute: string } {
   const title = String(product?.title || '').trim();
   const rawBrand = String(product?.brandName || product?.brand?.name || '').trim();
@@ -450,13 +482,18 @@ export function buildProductSeoTitle(product: any): string | { absolute: string 
   const partNumber = String(product?.partNumber || product?.modelNumber || product?.sku || '').trim();
 
   if (product?.metaTitle && String(product.metaTitle).trim()) {
-    const customTitle = String(product.metaTitle).trim();
+    const customTitle = dedupeTitleTokens(String(product.metaTitle).trim());
     if (/tawwakal/i.test(customTitle)) {
-      return { absolute: customTitle };
+      const compactTawwakal = customTitle.length > 65
+        ? customTitle.replace(/\s*\|\s*Tawwakal\s+(?:Marine\s*&\s*)?Automation/i, ' | Tawwakal')
+        : customTitle;
+      return { absolute: compactTawwakal };
     }
     const matchesPart = !partNumber || compactPartToken(customTitle).includes(compactPartToken(partNumber));
     if (matchesPart && (customTitle.includes('|') || customTitle.length >= 35)) {
-      return customTitle;
+      return {
+        absolute: customTitle.length <= 51 ? `${customTitle} | Tawwakal` : customTitle,
+      };
     }
   }
 
@@ -543,7 +580,10 @@ function extractKeySpecsForMeta(product: any, partNumber: string): string {
 }
 
 export function buildProductMetaDescription(product: any): string {
-  const rawCustomMeta = String(product?.metaDescription || '').trim();
+  const rawCustomMeta = String(product?.metaDescription || '')
+    .trim()
+    .replace(/Request photos & price quote\.\s*Request quotation today\.?/i, 'Request photos & price quote.')
+    .trim();
   if (isCuratedReadableMeta(rawCustomMeta)) {
     return rawCustomMeta.length > 160 ? `${rawCustomMeta.slice(0, 157)}...` : rawCustomMeta;
   }
@@ -921,6 +961,13 @@ export function buildProductStructuredDataPayload(
       inLanguage: 'en',
       dateModified,
       ...(datePublished ? { datePublished } : {}),
+      ...(Array.isArray(product?.keywords) && product.keywords.length > 0
+        ? { keywords: product.keywords.slice(0, 12).join(', ') }
+        : {}),
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '#product-overview-heading'],
+      },
       ...(imageObjectNodes.length > 0
         ? {
             primaryImageOfPage: imageObjectNodes[0],

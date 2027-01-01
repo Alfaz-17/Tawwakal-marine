@@ -149,7 +149,18 @@ export default function ProductDetailContent({
   const brandName = product.brandName || product.brand?.name || null
   const categoryName = product.category?.name || "Marine & Industrial Equipment"
   const categorySlug = product.category?.slug || product.category?._id
-  const primaryPartNumber = product.partNumber || product.sku || ''
+  const primaryPartNumber = product.partNumber || product.modelNumber || product.sku || ''
+  const rawDescriptionClean = String(product.description || '')
+    .replace(/^#{1,4}\s+/gm, '')
+    .trim()
+  const displayTitle =
+    product.title && product.title.length > 5 && product.title === product.title.toUpperCase()
+      ? product.title.replace(/\b([A-Za-z]{2,})\b/g, (w: string) =>
+          ['HMI', 'PLC', 'VFD', 'PCB', 'OMD', 'CPU', 'DC', 'AC', 'QX41', 'QX82', 'QY81P'].includes(w.toUpperCase())
+            ? w.toUpperCase()
+            : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+        )
+      : product.title
   const conditionLabel = formatProductCondition(product.condition)
   const availabilityLabel = formatProductAvailability(product.availability)
   const imageAltBase = `${product.title}${primaryPartNumber ? ` (${primaryPartNumber})` : ''}${brandName ? ` by ${brandName}` : ''} - ${categoryName}`
@@ -312,7 +323,7 @@ export default function ProductDetailContent({
             </div>
 
             <h1 className="font-sans text-xl sm:text-3xl font-black text-[#0B153B] uppercase tracking-tight leading-tight mb-3.5 break-words">
-              {product.title}
+              {displayTitle}
             </h1>
 
             {/* Crisp Dark Primary Spec / Part Chip */}
@@ -339,7 +350,7 @@ export default function ProductDetailContent({
 
             {/* Clean Left-Bordered Overview Text */}
             <p className="text-sm text-[#475569] leading-relaxed border-l-2 border-[#008C95] pl-3.5 sm:pl-4 mb-6 whitespace-pre-line break-words">
-              {product.description || productOverview.summary}
+              {rawDescriptionClean || productOverview.summary}
             </p>
 
             {/* Primary Conversion Box (Clean Single Action — No Clutter) */}
@@ -484,7 +495,7 @@ export default function ProductDetailContent({
         <section className="mt-10 pt-8 border-t border-[#E2E8F0]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="min-w-0 p-4 sm:p-6 bg-white border border-[#CBD5E1]">
-              <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
+              <h2 id="product-overview-heading" className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-2.5">
                 About This Product
               </h2>
               <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed mb-2.5 break-words">

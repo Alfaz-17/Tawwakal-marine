@@ -18,7 +18,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decodedCategory = decodeURIComponent(category)
 
   try {
-    const categoryObj = await getCategoryBySlug(decodedCategory)
+    const [categoryObj, categoryCounts] = await Promise.all([
+      getCategoryBySlug(decodedCategory),
+      getCategoryProductCounts(),
+    ])
     if (!categoryObj) {
       return {
         title: 'Category Not Found',
@@ -29,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
+    const categoryCount = categoryCounts[String((categoryObj as any)._id)] || 0
     const canonicalSlug = (categoryObj as any)?.slug || category
     const seoProfile = getCategorySeoProfile(categoryObj as any, canonicalSlug)
     const fullTitle = formatCategoryDocumentTitle(seoProfile.seoTitle)
@@ -67,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: seoProfile.metaDescription,
         images: [resolvedImg],
       },
-      robots: buildRobotsMetadata(true),
+      robots: buildRobotsMetadata(categoryCount > 0),
     }
   } catch {
     const categoryName = decodedCategory.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())

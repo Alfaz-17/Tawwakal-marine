@@ -48,16 +48,20 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const [products, categories, categoryCounts, totalCount] = await Promise.all([
-    getProducts({ limit: 36 }),
+    getProducts({ limit: 60 }),
     getAllCategories(),
     getCategoryProductCounts(),
     getProductCount(),
   ])
 
   const hasCountMap = Object.keys(categoryCounts).length > 0
-  const activeCategories = hasCountMap
+  const activeCategories = (hasCountMap
     ? categories.filter((c: any) => c._id && (categoryCounts[String(c._id)] || 0) > 0)
     : categories
+  ).map((c: any) => ({
+    ...c,
+    productCount: categoryCounts[String(c._id)] || 0,
+  }))
 
   return (
     <>

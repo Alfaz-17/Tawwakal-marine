@@ -201,7 +201,7 @@ export async function POST(request: Request) {
   const input: SeoInput = {
     name: String(body.name || '').trim(),
     brand: String(body.brand || '').trim(),
-    partNumber: String(body.partNumber || '').trim(),
+    partNumber: String(body.partNumber || body.modelNumber || '').trim(),
     condition: String(body.condition || '').trim() || 'used-tested',
     specs: Array.isArray(body.specs) ? body.specs.filter((x: any) => x && typeof x.label === 'string' && typeof x.value === 'string').slice(0, 100).map((x: any) => ({ label: x.label.slice(0, 120), value: x.value.slice(0, 500) })) : [],
     price: typeof body.price === 'number' && Number.isFinite(body.price) ? body.price : null,

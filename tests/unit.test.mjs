@@ -1357,5 +1357,45 @@ test('Sitemap safety: archived, research-candidate, and noindex products stay ex
   );
 });
 
+test('Product SEO 10/10 hardening: caps custom titles without duplicate suffix, dedupes tokens, and matches hyphenated legacy slugs', () => {
+  const capped = buildProductSeoTitle({
+    title: 'Lenze E82EV751_4C040 8200 Vector Drive Inverter',
+    partNumber: 'E82EV751_4C040',
+    metaTitle: 'Lenze E82EV751_4C040 Used 8200 Vector Drive Inverter',
+  });
+  assert.deepEqual(capped, {
+    absolute: 'Lenze E82EV751_4C040 Used 8200 Vector Drive Inverter',
+  });
+
+  const withAddedBrand = buildProductSeoTitle({
+    title: 'Autronica BS-420G2 Fire Alarm Control Panel',
+    partNumber: 'BS-420G2',
+    metaTitle: 'Autronica BS-420G2 Fire Alarm Control Panel',
+  });
+  assert.deepEqual(withAddedBrand, {
+    absolute: 'Autronica BS-420G2 Fire Alarm Control Panel | Tawwakal',
+  });
+
+  const dedupedToken = buildProductSeoTitle({
+    title: 'Kongsberg OMC139 Wind Display',
+    partNumber: 'OMC139',
+    metaTitle: 'Kongsberg OMC139 OMC139 Wind Display | Tawwakal',
+  });
+  assert.deepEqual(dedupedToken, {
+    absolute: 'Kongsberg OMC139 Wind Display | Tawwakal',
+  });
+
+  const cleanedMetaDesc = buildProductMetaDescription({
+    title: 'JRCS SMS-TB650A PCB Card',
+    partNumber: 'SMS-TB650A',
+    metaDescription: 'JRCS SMS-TB650A — Used, 29 days warranty, Tawwakal India. Worldwide DHL/FedEx shipping. Request photos & price quote. Request quotation today.',
+  });
+  assert.equal(cleanedMetaDesc.includes('Request quotation today'), false);
+  assert.ok(cleanedMetaDesc.includes('Request photos & price quote.'));
+
+  assert.ok(extractPartCandidatesFromSlug('siemens-6es7-972-0aa01-0xa0-profibus-repeater').includes('6ES7 972-0AA01-0XA0'));
+  assert.ok(extractPartCandidatesFromSlug('allen-bradley-150-c3nbd-smc-3-soft-starter').includes('150-C3NBD'));
+});
+
 console.log(`\nUnit Tests Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

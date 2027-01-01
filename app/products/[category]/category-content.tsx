@@ -34,7 +34,7 @@ export default function CategoryContent({
   const [searchTerm, setSearchTerm] = useState("")
   const [loading, setLoading] = useState(!hasInitial)
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 12
+  const itemsPerPage = 24
 
   useEffect(() => {
     setCurrentPage(1)
@@ -195,20 +195,21 @@ export default function CategoryContent({
               {seoProfile.topBrands.slice(0, 4).map((brand) => (
                 <Link
                   key={brand}
-                  href={isDirectoryBrand(brand) ? '/brands' : `/products?q=${encodeURIComponent(brand)}`}
+                  href={isDirectoryBrand(brand) ? `/brand/${encodeURIComponent(brand)}` : '/brands'}
                   className="px-3 py-1 rounded-full bg-white border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-bold text-[#0B153B] hover:text-[#008C95] transition-colors"
                 >
                   {brand}
                 </Link>
               ))}
               {seoProfile.popularSeries.slice(0, 3).map((series) => (
-                <Link
+                <button
                   key={series}
-                  href={`/products?q=${encodeURIComponent(series)}`}
-                  className="px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-medium text-muted-foreground hover:text-[#008C95] transition-colors"
+                  type="button"
+                  onClick={() => { setSearchTerm(series); setCurrentPage(1); }}
+                  className="px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-medium text-muted-foreground hover:text-[#008C95] transition-colors cursor-pointer"
                 >
                   {series}
-                </Link>
+                </button>
               ))}
             </div>
           )}
@@ -281,12 +282,12 @@ export default function CategoryContent({
               <button
                 type="button"
                 onClick={() => openQuickEnquiry({
-                  productTitle: `${categoryName} Enquiry`,
+                  productTitle: `${categoryName} Quote Request`,
                   defaultNotes: `Category: ${categoryName}\nRequired Part Number / Model:\nDelivery Location:`,
                 })}
                 className="px-5 py-2.5 bg-[#008C95] hover:bg-[#007077] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
               >
-                Send Enquiry
+                Get Price &amp; Photos
               </button>
               <Link href="/products" className="px-5 py-2.5 border border-[#E2E8F0] text-[#0B153B] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#FAF8F5] transition-colors">
                 All Products
@@ -386,7 +387,7 @@ export default function CategoryContent({
                 {seoProfile.topBrands.map((brand) => (
                   <Link
                     key={brand}
-                    href={isDirectoryBrand(brand) ? '/brands' : `/products?q=${encodeURIComponent(brand)}`}
+                    href={isDirectoryBrand(brand) ? `/brand/${encodeURIComponent(brand)}` : '/brands'}
                     className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#008C95] text-xs font-bold text-[#0B153B] hover:text-[#008C95] transition-colors"
                   >
                     {brand}
@@ -395,13 +396,14 @@ export default function CategoryContent({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {seoProfile.popularSeries.map((series) => (
-                  <Link
+                  <button
                     key={series}
-                    href={`/products?q=${encodeURIComponent(series)}`}
-                    className="px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-medium text-muted-foreground hover:text-[#008C95] transition-colors"
+                    type="button"
+                    onClick={() => { setSearchTerm(series); setCurrentPage(1); window.scrollTo({ top: 220, behavior: 'smooth' }); }}
+                    className="px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] hover:border-[#008C95] text-[11px] font-medium text-muted-foreground hover:text-[#008C95] transition-colors cursor-pointer"
                   >
                     {series}
-                  </Link>
+                  </button>
                 ))}
               </div>
             </div>
@@ -507,6 +509,26 @@ export default function CategoryContent({
             })),
           }).replace(/</g, '\\u003c') }} />
         </section>
+
+        {/* Crawlable Part Number Index for Multi-Page Categories */}
+        {products.length > itemsPerPage && (
+          <section className="mt-10 bg-white border border-[#E2E8F0] rounded-3xl p-6 shadow-2xs" aria-labelledby="all-category-parts-heading">
+            <h2 id="all-category-parts-heading" className="text-sm sm:text-base font-black text-[#061D45] uppercase tracking-wider mb-3">
+              Complete {categoryName} Part List ({products.length})
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2 text-xs">
+              {products.map((item) => (
+                <Link
+                  key={`dir-${item._id}`}
+                  href={`/product/${item.slug || item._id}`}
+                  className="py-1 text-[#0B153B] hover:text-[#008C95] hover:underline truncate border-b border-[#F1F5F9]"
+                >
+                  {item.title}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Related Equipment Categories */}
         {relatedCategories.length > 0 && (

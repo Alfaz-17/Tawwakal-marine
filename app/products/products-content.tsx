@@ -77,7 +77,7 @@ export default function ProductsContent({ initialProducts, initialCategories, in
   const [showFilters, setShowFilters] = useState(false)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 12
+  const itemsPerPage = 24
 
   const handleUrlSync = useMemo(
     () => (next: { category: string; division: string; q: string; condition: string; availability: string; sort: string }) => {
@@ -716,6 +716,29 @@ export default function ProductsContent({ initialProducts, initialCategories, in
           </>
         )}
       </AnimatePresence>
+
+      {/* Crawlable Category Directory Links for Search Engines */}
+      {categories.length > 0 && (
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 mt-12 pt-8 border-t border-border">
+          <h2 className="text-sm sm:text-base font-bold text-[#0B153B] uppercase tracking-wider mb-4">
+            Browse All Stocked Categories ({categories.length})
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
+            {categories.map((cat) => (
+              <Link
+                key={`cat-dir-${cat._id}`}
+                href={`/products/${cat.slug || cat._id}`}
+                className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#008C95] text-[#0B153B] hover:text-[#008C95] font-semibold transition-colors"
+              >
+                <span className="truncate">{cat.name}</span>
+                {typeof cat.productCount === 'number' && cat.productCount > 0 && (
+                  <span className="text-[10px] font-bold text-slate-400 shrink-0">{cat.productCount}</span>
+                )}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Sourcing Guide / Bottom Informational Section */}
       <div className="max-w-7xl mx-auto px-6 lg:px-8 mt-24 pt-12 border-t border-border">

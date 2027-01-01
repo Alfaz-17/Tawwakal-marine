@@ -13,48 +13,48 @@ export function SolutionsCapabilities() {
       desc: "Simatic S7-300/400/1200/1500, Allen-Bradley ControlLogix, Omron CJ/CS, Mitsubishi Q series CPUs & racks.",
       icon: Cpu,
       tag: "Process & Logic",
-      image: "/categories/plc-systems.png",
-      href: "/products?category=plc-systems"
+      image: "/categories/plc-systems.webp",
+      href: "/products/plc-systems"
     },
     {
       title: "Human-Machine Interfaces (HMI)",
       desc: "Industrial touchscreens, keypad display panels, Beijer, Pro-face, Siemens Comfort, and Hakko monitors.",
       icon: Monitor,
       tag: "Visualization",
-      image: "/categories/hmi.png",
-      href: "/products?category=hmi-panels"
+      image: "/categories/hmi.webp",
+      href: "/products/hmi-panels"
     },
     {
       title: "Variable Frequency Drives (VFD)",
       desc: "Danfoss VLT, ABB ACS800/880, Yaskawa, and Siemens Sinamics frequency inverters for motors & pumps.",
       icon: Activity,
       tag: "Speed Control",
-      image: "/categories/vfd.png",
-      href: "/products?category=vfd-inverters"
+      image: "/categories/vfd.webp",
+      href: "/products/vfd-inverters"
     },
     {
       title: "Navigation & Bridge Electronics",
       desc: "Commercial marine radar parts, Sperry gyrocompasses, GPS heading sensors, and Furuno communication sets.",
       icon: Radio,
       tag: "Maritime Bridge",
-      image: "/categories/navigation-radar.png",
-      href: "/products?category=navigation-radar"
+      image: "/categories/navigation-radar.webp",
+      href: "/products/bridge-navigation"
     },
     {
       title: "Marine & Plant Instrumentation",
       desc: "Pressure transmitters, level probes, 4-20mA smart sensors, and temperature RTDs from Rosemount and Danfoss.",
       icon: Gauge,
       tag: "Sensors & Transmitters",
-      image: "/categories/pressure-transmitters.png",
-      href: "/products?category=pressure-transmitters"
+      image: "/categories/pressure-transmitters.webp",
+      href: "/products/transmitters"
     },
     {
       title: "Servo Drives & Precision Motion",
       desc: "Multi-axis servo packs, high-resolution rotary encoders, and servo controllers for automated packaging & cranes.",
       icon: Server,
       tag: "Precision Motion",
-      image: "/categories/servo-drive.png",
-      href: "/products?category=servo-drives"
+      image: "/categories/servo-drive.webp",
+      href: "/products/servo-drives"
     }
   ]
 

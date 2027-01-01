@@ -44,6 +44,20 @@ const nextConfig = {
         destination: '/products',
         permanent: true,
       },
+      // Legacy category URLs removed during taxonomy consolidation -> 308 permanent redirects to stocked equivalents
+      { source: '/products/oil-separators', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/pressure-gauges', destination: '/products/meters', permanent: true },
+      { source: '/products/cooling-fans', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/pump-spares', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/bulbs-lamps', destination: '/products/indicators', permanent: true },
+      { source: '/products/injectors', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/seals-gaskets', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/seal-repair-kits', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/fuses', destination: '/products/circuit-breakers', permanent: true },
+      { source: '/products/rectifiers', destination: '/products/power-supplies', permanent: true },
+      { source: '/products/heaters', destination: '/products/controllers', permanent: true },
+      { source: '/products/marine-filters', destination: '/products/engine-room-controls', permanent: true },
+      { source: '/products/navigation-radar', destination: '/products/bridge-navigation', permanent: true },
     ]
   },
   async headers() {

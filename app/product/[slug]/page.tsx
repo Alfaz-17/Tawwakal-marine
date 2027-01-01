@@ -49,7 +49,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const ogTitle = typeof title === 'string'
       ? (/tawwakal/i.test(title) ? title : `${title} | Tawwakal Marine & Automation`)
       : title.absolute
-    const description = product.seoApproved && product.metaDescription ? product.metaDescription : buildProductMetaDescription(publicSeoProduct)
+    const description = product.seoApproved && product.metaDescription ? buildProductMetaDescription(product) : buildProductMetaDescription(publicSeoProduct)
+    const pageKeywords = Array.from(new Set([
+      ...(Array.isArray(product.keywords) ? product.keywords : []),
+      ...(Array.isArray(product.alternatePartNumbers) ? product.alternatePartNumbers : []),
+      brandName ? `${brandName} ${partNumber}`.trim() : '',
+      partNumber,
+      categoryName,
+    ].map((k) => String(k || '').trim()).filter(Boolean))).slice(0, 14)
 
     const imageEntries = buildProductImageSeoEntries(product, canonicalSlug, getProductGalleryImages(product))
     const ogImages =
@@ -72,6 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title,
       description,
+      ...(pageKeywords.length > 0 ? { keywords: pageKeywords } : {}),
       alternates: {
         canonical: canonicalUrl,
       },
@@ -124,7 +132,7 @@ export default async function ProductDetailPage({ params }: Props) {
     permanentRedirect(`/product/${product.slug}`)
   }
 
-  const relatedProducts = await getRelatedProducts(product, 4)
+  const relatedProducts = await getRelatedProducts(product, 8)
 
   const canonicalSlug = product?.slug || slug
 

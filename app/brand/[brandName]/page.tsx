@@ -32,9 +32,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalUrl = `https://tawwakalautomation.com/brand/${canonicalBrandParam}`
   const shouldIndex = products.length > 0
 
+  const brandHeadline = `${displayName} Marine & Industrial Automation Spare Parts`
+  const shortTitle = `${displayName} Spare Parts & Spares | Tawwakal`
+  const docTitle = shortTitle.length <= 62 ? shortTitle : `${displayName} Spare Parts | Tawwakal`
+
   return {
-    title: `${displayName} Spare Parts Stockist, Drives & Modules`,
-    description: `Global stockist and supplier of new, unused & surplus ${displayName} marine and industrial automation spare parts: PLCs, HMIs, VFD drives, PCBs, and control modules shipped worldwide from Gujarat, India.`,
+    title: {
+      absolute: docTitle,
+    },
+    description: `${brandHeadline} stocked in Bhavnagar, India. Check availability, get real photos, and request a quote with 29-day warranty & worldwide shipping.`,
     keywords: [
       `${displayName} spare parts`,
       `${displayName} stockist India`,
