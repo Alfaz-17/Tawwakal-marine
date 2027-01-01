@@ -134,7 +134,7 @@ export default async function ProductDetailPage({ params }: Props) {
   }
 
   const [relatedProducts, blogs] = await Promise.all([getRelatedProducts(product, 8), getAllBlogs()])
-  const relatedBlogs = findRelatedBlogs(product, blogs)
+  const relatedBlogs = findRelatedBlogs(product, blogs).map(({ title, slug }: any) => ({ title, slug }))
 
   const canonicalSlug = product?.slug || slug
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
+import { findOrCreateBrand } from '@/lib/catalog/linked-records';
 import { Product, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
@@ -141,9 +142,8 @@ export async function PUT(
     if (body.brandName) {
       const brandRegex = new RegExp(`^${escapeRegex(String(body.brandName)).replace(/[\s-]+/g, '[\\s-]*')}(?:\\s+.*)?$`, 'i');
       const matchedBrand = await Brand.findOne({ name: brandRegex }).select('_id').lean() as any;
-      if (matchedBrand) {
-        body.brand = matchedBrand._id;
-      }
+      const brand = matchedBrand || await findOrCreateBrand(body.brandName);
+      if (brand) body.brand = brand._id;
     }
 
     if ((body.status === 'verified' || body.status === 'published') && !body.verifiedAt) {

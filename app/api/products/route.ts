@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
+import { findOrCreateBrand } from '@/lib/catalog/linked-records';
 import { Product, Category, Brand } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 import { isValidObjectId } from 'mongoose';
@@ -245,9 +246,8 @@ export async function POST(req: Request) {
     if (body.brandName && !body.brand) {
       const brandRegex = new RegExp(`^${escapeRegex(body.brandName).replace(/[\s-]+/g, '[\\s-]*')}(?:\\s+.*)?$`, 'i');
       const matchedBrand = await Brand.findOne({ name: brandRegex }).select('_id').lean() as any;
-      if (matchedBrand) {
-        body.brand = matchedBrand._id;
-      }
+      const brand = matchedBrand || await findOrCreateBrand(body.brandName);
+      if (brand) body.brand = brand._id;
     }
 
     // Ensure unique slug before insert

@@ -7,7 +7,7 @@ import { isNextImageOptimizable } from '@/lib/product-image';
 import { ChevronLeft, Calendar, User } from 'lucide-react';
 import Breadcrumbs from '@/components/seo/breadcrumbs';
 
-export default function BlogDetailContent({ blog }: { blog: any }) {
+export default function BlogDetailContent({ blog, relatedProducts = [] }: { blog: any; relatedProducts?: any[] }) {
   const formattedDate = blog?.date && !isNaN(new Date(blog.date).getTime())
     ? new Date(blog.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
     : 'Technical Briefing';
@@ -89,6 +89,20 @@ export default function BlogDetailContent({ blog }: { blog: any }) {
             Enquire About This Subject
           </Link>
         </div>
+        {relatedProducts.length > 0 && (
+          <section className="mt-8 border-t border-[#E2E8F0] pt-6">
+            <h2 className="text-lg font-bold text-[#0B153B] mb-3">Related equipment</h2>
+            <ul className="space-y-2 text-sm text-[#008C95]">
+              {relatedProducts.map(product => (
+                <li key={product.slug}>
+                  <Link className="font-semibold hover:underline" href={`/product/${encodeURIComponent(product.slug)}`}>{product.title}</Link>
+                  {product.brand && <> · <Link className="hover:underline" href={`/brand/${encodeURIComponent(product.brand)}`}>{product.brand}</Link></>}
+                  {product.categorySlug && <> · <Link className="hover:underline" href={`/products/${encodeURIComponent(product.categorySlug)}`}>{product.category}</Link></>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
     </main>
   );

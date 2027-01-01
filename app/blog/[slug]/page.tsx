@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { getBlogBySlug, getAllBlogs } from '@/lib/server-data'
+import { getBlogBySlug, getAllBlogs, getProducts } from '@/lib/server-data'
+import { findRelatedBlogs } from '@/lib/related-blogs'
 import BlogDetailContent from './blog-detail-content'
 import BlogStructuredData from '@/components/seo/blog-structured-data'
 import { buildRobotsMetadata } from '@/lib/seo/deployment'
@@ -93,11 +94,18 @@ export default async function BlogDetailPage({ params }: Props) {
   }
 
   const canonicalSlug = blog.slug || slug
+  const products = await getProducts()
+  const relatedProducts = products.filter(product => findRelatedBlogs(product, [blog]).length > 0)
+    .slice(0, 8).map((product: any) => ({
+      title: product.title, slug: product.slug,
+      brand: product.brand?.name || product.brandName,
+      category: product.category?.name, categorySlug: product.category?.slug,
+    }))
 
   return (
     <>
       <BlogStructuredData blog={blog} slug={canonicalSlug} />
-      <BlogDetailContent blog={blog} />
+      <BlogDetailContent blog={blog} relatedProducts={relatedProducts} />
     </>
   )
 }

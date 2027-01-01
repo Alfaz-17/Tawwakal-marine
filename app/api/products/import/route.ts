@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/db';
 import { Product, Category, Brand } from '@/lib/models';
+import { findOrCreateBrand, findOrCreateCategory } from '@/lib/catalog/linked-records';
 import { getSession } from '@/lib/auth';
 import { invalidateCache } from '@/lib/cache';
 import { parseMasterCatalogueCsv, CatalogueRowInput } from '@/lib/catalog/csv';
@@ -137,7 +138,7 @@ export async function POST(req: Request) {
           continue;
         }
 
-        const matchedCategory =
+        let matchedCategory =
           (catKey && categoryBySlug.get(catKey)) ||
           (catToken && categoryBySlug.get(catToken)) ||
           (catKey && categoryByName.get(catKey)) ||
@@ -165,7 +166,18 @@ export async function POST(req: Request) {
         }
 
         const brandKey = String(row.brandName || '').trim().toLowerCase();
-        const matchedBrand = brandKey ? brandByName.get(brandKey) : null;
+        const matchedBrand = brandKey ? (brandByName.get(brandKey) || await findOrCreateBrand(String(row.brandName))) : null;
+        if (matchedBrand) brandByName.set(brandKey, matchedBrand);
+        if (!matchedCategory && effectiveCatRaw) {
+          matchedCategory = await findOrCreateCategory(effectiveCatRaw, {
+            coreCategory: classification.coreCategory,
+            division: classification.division === 'marine-automation' ? 'marine' : classification.division === 'industrial-automation' ? 'industrial' : 'both',
+          });
+          if (matchedCategory) {
+            categoryBySlug.set(String(matchedCategory.slug).toLowerCase(), matchedCategory);
+            categoryByName.set(String(matchedCategory.name).toLowerCase(), matchedCategory);
+          }
+        }
 
         const partNumber = row.partNumber ? String(row.partNumber).trim() : undefined;
         const modelNumber = row.modelNumber ? String(row.modelNumber).trim() : undefined;
